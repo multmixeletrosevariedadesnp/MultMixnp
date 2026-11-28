@@ -1,5 +1,5 @@
 {
- "version": "1.95.55",
- "date": "2026-11-25",
- "notes": "Devolver ao fornecedor: busca de notas com prévia dos produtos e baixa automática do estoque."
+ "version": "1.95.59",
+ "date": "2026-11-27",
+ "notes": "Recibo para impressora térmica 58/80 mm (logo em preto e branco, valor em destaque)."
 }
