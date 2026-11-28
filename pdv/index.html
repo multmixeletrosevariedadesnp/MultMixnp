@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.25'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.26'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -119,6 +119,8 @@ nav button:focus-visible{outline:2px solid var(--tag);outline-offset:-2px;opacit
 .pgh{grid-column:1/-1;margin:4px 2px}
 .pcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;font:inherit;min-width:0;position:relative;transition:transform .12s,box-shadow .12s}.pcard:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.18)}.pcard:active{transform:scale(.98)}
 .pcard:hover,.pcard:focus-visible{border-color:var(--pri)}.pcard.off{opacity:.65}
+.favg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:6px 0 10px}.fchip{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;cursor:pointer;min-height:64px;position:relative}.fchip span{font-size:13px;line-height:1.25}.fchip b{font-size:14px;color:var(--pri)}.fchip:hover,.fchip:focus-visible{border-color:var(--pri)}.fchip.off{opacity:.55}.fchip i{position:absolute;top:6px;right:8px;font-style:normal;font-size:12px;color:#c58a00}
+
 .pcard .pimg{position:relative;width:100%;aspect-ratio:5/4;border-radius:10px;background:#fff;overflow:hidden;display:grid;place-items:center}.pcard .pimg img{width:100%;height:100%;object-fit:contain;display:block}.pcard .pno{font-size:12px;color:#667085;display:grid;place-items:center;text-align:center;width:100%;height:100%;background:#eef1f6}.pcard .pdis{position:absolute;top:6px;right:6px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px}.pcard .pst{position:absolute;left:6px;bottom:6px;background:rgba(16,24,40,.78);color:#fff;font-size:11px;border-radius:8px;padding:2px 7px}.pcard .pst.low{background:#b54708;color:#fff}.pcard .pst.bad{background:#b42318;color:#fff}
 .pcard .pt{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}.pn2{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
 .pcard .pp{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}.pcard .pp>b{font-size:17px}.offt{color:var(--bad)}.low{color:#b54708}
@@ -288,6 +290,7 @@ async function sync(){
     await loadCx();
     const r2=await sb.rpc('pdv_eu');if(r2.error&&/Sem permiss/i.test(r2.error.message)){loginMsg='Seu acesso foi desativado. Fale com o administrador.';syncing=false;return logout(true)}
     if(r2.data&&r2.data[0]){ME=r2.data[0];LS.set('pdv_me',ME)}
+    try{const rq=await sb.rpc('pdv_perm');if(!rq.error&&rq.data){const on=!!rq.data.can_receber;if(on!==!!ME.can_receber){ME={...ME,can_receber:on};LS.set('pdv_me',ME);if(!on&&view==='receber')view='venda';render()}}}catch(e){}
     const r3=await sb.from('company').select('*').eq('id',1).maybeSingle();if(r3.data){CO=r3.data;LS.set('pdv_co',CO)}
     await loadMine();lastSync=Date.now();
     setSync('sincronizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
@@ -1522,8 +1525,8 @@ function render(){
   if(!ME||view==='login'){view='login';return vLogin()}
   document.body.className='in L-'+LAY();
   const item=(v,l,i)=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${ic(i)}<span>${l}</span></button>`,pend=mine().length+FAIL.filter(f=>f.s._by===ME.id).length;
-  $('#nav').innerHTML=item('venda','Nova venda','cart')+item('caixa','Caixa'+(CX&&CX.aberto?' <b class="bdg" style="background:var(--ok);color:#fff">●</b>':((ME.cfg||{}).exige_caixa?' <b class="bdg" style="background:var(--bad);color:#fff">!</b>':'')),'coin')+item('minhas','Minhas vendas'+(pend?` <b class="bdg" style="background:var(--tag);color:#222">${pend}</b>`:''),'coin')+item('arte','Arte e cartão','img')+`<button onclick="ajudaOpen()" title="Ajuda (F1)">${ic('help')}<span>Ajuda</span></button><button onclick="temaOpen()">${ic('img')}<span>Aparência</span></button><button class="out" onclick="logout()">${ic('logout')}<span>Sair (${esc((ME.name||'').split(' ')[0])})</span></button>`;
-  ({venda:vPdv,caixa:vCx,minhas:vMin,arte:vArte}[view]||vPdv)();
+  $('#nav').innerHTML=item('venda','Nova venda','cart')+item('caixa','Caixa'+(CX&&CX.aberto?' <b class="bdg" style="background:var(--ok);color:#fff">●</b>':((ME.cfg||{}).exige_caixa?' <b class="bdg" style="background:var(--bad);color:#fff">!</b>':'')),'coin')+(ME.can_receber?item('receber','Receber parcela','coin'):'')+item('minhas','Minhas vendas'+(pend?` <b class="bdg" style="background:var(--tag);color:#222">${pend}</b>`:''),'coin')+item('arte','Arte e cartão','img')+`<button onclick="ajudaOpen()" title="Ajuda (F1)">${ic('help')}<span>Ajuda</span></button><button onclick="temaOpen()">${ic('img')}<span>Aparência</span></button><button class="out" onclick="logout()">${ic('logout')}<span>Sair (${esc((ME.name||'').split(' ')[0])})</span></button>`;
+  ({venda:vPdv,caixa:vCx,minhas:vMin,arte:vArte,receber:(ME.can_receber?vRec:vPdv)}[view]||vPdv)();
 }
 
 /* ----- preço (só para mostrar; quem manda no preço é o servidor) ----- */
@@ -1619,7 +1622,7 @@ function pdvList(){
   return P.filter(p=>!(PT&&pVis()==='ponto'&&p.sl!=null&&(+p.stock||0)<=0)).filter(p=>!k.trim()||norm([p.name,p.category,p.supplier_code,p.internal_code].join(' ')).includes(k)||(d.length>=6&&p.ean===d))
     .sort((a,b)=>(pAv(b)>0)-(pAv(a)>0)||a.name.localeCompare(b.name,'pt-BR')).slice(0,12);
 }
-function pdvSearch(){
+function pdvSearch0(){
   if(!$('#p_res'))return;
   const t=($('#s_t')||{}).value||'avista',qv=$('#p_q').value.trim();
   if(!qv&&pdvNarrow()){$('#p_res').innerHTML='<p class="sm pgh">Digite o nome, escaneie ou use o leitor para achar um produto.</p>';return}
@@ -1630,6 +1633,35 @@ function pdvSearch(){
     <span class="pp"><b>${R(unit(p,t))}</b>${pr?`<span class="sm"><s>${R(unit0(p,t))}</s></span>`:''}</span></button>`}).join('')
     :(P.length?'<p class="sm pgh">Nenhum produto encontrado.</p>':'<p class="sm pgh">Nenhum produto carregado ainda. Conecte-se à internet para baixar a lista.</p>');
 }
+
+/* ========= Favoritos na Nova venda: os que o vendedor fixou + os que ele mais vendeu no mês ========= */
+const FAVK=()=>'pdv_fav_'+(ME&&ME.id),favPins=()=>LS.get(FAVK(),[]);
+function favItems(){
+  const pins=favPins().map(id=>P.find(p=>p.id===id)).filter(Boolean),cnt={},add=x=>{if(!x||x.canceled_at)return;(x.items||[]).forEach(it=>{if(it&&it.id)cnt[it.id]=(cnt[it.id]||0)+(+it.qty||1)})};
+  MY.forEach(add);mine().forEach(add);
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(id=>P.find(p=>p.id===id)).filter(p=>p&&!pins.includes(p));
+  return[...pins.map(p=>({p,pin:true})),...top.map(p=>({p,pin:false}))].slice(0,12);
+}
+function favBlock(){
+  const t=($('#s_t')||{}).value||'avista',L=favItems();
+  const head=`<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Favoritos</b><button type="button" class="btn g s" onclick="favEdit()">Escolher favoritos</button></div>`;
+  if(!L.length)return`<div style="grid-column:1/-1">${head}<p class="sm">Os produtos que você mais vender aparecem aqui em botões grandes. Toque em "Escolher favoritos" para fixar os seus.</p></div>`;
+  return`<div style="grid-column:1/-1">${head}<div class="favg">${L.map(({p,pin})=>`<button type="button" class="fchip ${pAv(p)>0?'':'off'}" onclick="pdvPick('${p.id}')">${pin?'<i title="Fixado">★</i>':''}<span>${esc(p.name)}</span><b>${R(unit(p,t))}</b></button>`).join('')}</div></div>`;
+}
+function pdvSearch(){
+  pdvSearch0();const b=$('#p_res'),q=$('#p_q');if(!b||!q||q.value.trim()||!P.length)return;
+  b.insertAdjacentHTML('afterbegin',favBlock());
+}
+function favEdit(){
+  modal(`<h2>Favoritos</h2><p class="sm">Fixe os produtos que você quer ver em botões na tela de venda. Os que você mais vende no mês entram sozinhos depois dos fixados.</p>
+  <input id="fe_q" placeholder="Buscar produto para fixar" autocomplete="off" oninput="favEditList()"><div id="fe_r" style="margin-top:8px"></div><div class="bar"><button class="btn" onclick="closeM();pdvSearch()">Concluir</button></div>`);
+  favEditList();
+}
+function favEditList(){
+  const k=norm(($('#fe_q')||{}).value||''),pins=favPins(),l=(k?P.filter(p=>norm([p.name,p.category,p.internal_code].join(' ')).includes(k)):pins.map(id=>P.find(p=>p.id===id)).filter(Boolean)).slice(0,15);
+  $('#fe_r').innerHTML=l.length?l.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)}</span><button type="button" class="btn ${pins.includes(p.id)?'':'g'} s" onclick="favTog('${p.id}')">${pins.includes(p.id)?'★ Fixado':'☆ Fixar'}</button></div>`).join(''):`<p class="sm">${k?'Nenhum produto encontrado.':'Nenhum favorito fixado ainda. Busque um produto acima.'}</p>`;
+}
+function favTog(id){const l=favPins(),i=l.indexOf(id);if(i>=0)l.splice(i,1);else{if(l.length>=12)return alert('Máximo de 12 favoritos fixados.');l.push(id)}LS.set(FAVK(),l);favEditList()}
 function pdvPick(id){addProd(id);const q=$('#p_q');q.value='';pdvSearch();if(!pdvNarrow())q.focus()}
 function addProd(id){
   const q=Math.max(1,Math.round(+($('#s_q')||{}).value||1)),i=cart.find(x=>x.id===id);
@@ -2017,6 +2049,110 @@ function printHtml(html){
   fr.srcdoc=html;fr.onload=()=>{setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){alert('Não foi possível abrir a impressão.')}setTimeout(()=>fr.remove(),60000)},300)};
 }
 
+
+/* ========= Receber parcela do carnê no PDV (só para quem o administrador liberou) ========= */
+let REC={cli:null,list:[],sel:{},meth:'Dinheiro',rid:null,done:null,busy:false,q:''};
+const recKey=i=>String(i.id);
+function extensoR(v){
+  const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],
+    D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const t=n=>{if(n===100)return'cem';const c=Math.floor(n/100),r=n%100,p=[];if(c)p.push(C[c]);if(r){if(r<20)p.push(U[r]);else{const d=Math.floor(r/10),u=r%10;p.push(D[d]+(u?' e '+U[u]:''))}}return p.join(' e ')};
+  const num=n=>{const m=Math.floor(n/1e6),k=Math.floor(n%1e6/1e3),r=n%1e3,P=[];
+    if(m)P.push([m,t(m)+(m===1?' milhão':' milhões')]);if(k)P.push([k,k===1?'mil':t(k)+' mil']);if(r)P.push([r,t(r)]);
+    return P.map((x,i)=>(i?((i===P.length-1&&(x[0]<100||x[0]%100===0))?' e ':' '):'')+x[1]).join('')};
+  v=Math.round((+v||0)*100);const re=Math.floor(v/100),ce=v%100,o=[];
+  if(re)o.push(num(re)+(re===1?' real':(re%1e6===0?' de reais':' reais')));if(ce)o.push(num(ce)+(ce===1?' centavo':' centavos'));
+  const x=o.join(' e ')||'zero real';return x.charAt(0).toUpperCase()+x.slice(1);
+}
+function vRec(){
+  if(!ME.can_receber){view='venda';return render()}
+  if(REC.done)return recDone();
+  const c=REC.cli,L=REC.list,tot=recTotal();
+  $('#app').innerHTML=`<div class="box" style="max-width:760px;margin:0 auto"><h2>Receber parcela</h2>
+  <label for="r_q">Cliente (nome ou CPF)</label><div class="bar"><input id="r_q" autocomplete="off" placeholder="Digite o nome do cliente" value="${esc(REC.q)}" oninput="recBusca()" style="flex:1"></div>
+  <div id="r_cs" class="cs" aria-live="polite" style="margin:6px 0"></div>
+  ${c?`<h3 style="margin:10px 0 4px">${esc(c.name)}${c.phone?` <span class="sm">· ${esc(c.phone)}</span>`:''}</h3>
+   ${L.length?`<div style="overflow:auto"><table><tr><th></th><th>Parcela</th><th>Vencimento</th><th style="text-align:right">Deve hoje</th><th style="text-align:right">Receber</th></tr>
+   ${L.map(i=>{const on=REC.sel[recKey(i)]!=null;return`<tr><td><input type="checkbox" style="width:22px;height:22px" ${on?'checked':''} onchange="recTog('${i.id}',this.checked)" aria-label="Escolher parcela ${i.number}"></td>
+   <td>${i.number}/${i.de}</td><td>${fmtD(i.due_date)}${i.dias>0?`<div class="sm bad">${i.dias} dia${i.dias>1?'s':''} de atraso</div>`:''}</td>
+   <td style="text-align:right"><b>${R(i.total)}</b>${+i.fee>0?`<div class="sm">com ${R(i.fee)} de multa e juros</div>`:''}${+i.paid_total>0?`<div class="sm">já pagou ${R(i.paid_total)}</div>`:''}</td>
+   <td style="text-align:right">${on?`<input type="number" step="0.01" min="0.01" max="${i.total}" inputmode="decimal" style="width:110px;text-align:right" value="${REC.sel[recKey(i)]}" oninput="recVal('${i.id}',this.value)" aria-label="Valor da parcela ${i.number}">`:'<span class="sm">—</span>'}</td></tr>`}).join('')}</table></div>
+   <div class="f" style="margin-top:10px"><div><label for="r_m">Forma de pagamento</label><select id="r_m" onchange="REC.meth=this.value"><option ${REC.meth==='Dinheiro'?'selected':''}>Dinheiro</option><option ${REC.meth==='Pix'?'selected':''}>Pix</option><option ${REC.meth==='Cartão débito'?'selected':''}>Cartão débito</option><option ${REC.meth==='Cartão crédito'?'selected':''}>Cartão crédito</option></select></div></div>
+   <p class="sm">Para pagar só uma parte, mude o valor da parcela. Desconto na multa e nos juros só o administrador dá, no Sistema.</p>
+   <button class="btn fin" id="r_go" style="width:100%;font-size:18px;padding:14px" onclick="recGo()" ${tot>0&&!REC.busy?'':'disabled'}>${REC.busy?'Registrando…':tot>0?'Receber '+R(tot):'Marque as parcelas'}</button>`
+   :'<p class="sm">Este cliente não tem parcelas em aberto.</p>'}`:'<p class="sm">Busque o cliente para ver as parcelas em aberto.</p>'}
+  <p id="r_msg" class="sm bad" role="alert" style="min-height:1.2em"></p></div>`;
+}
+const recTotal=()=>Object.values(REC.sel).reduce((a,v)=>a+(+v||0),0);
+let recT=null;
+function recBusca(){
+  clearTimeout(recT);const v=$('#r_q').value.trim();REC.q=v;const box=$('#r_cs');if(!box)return;
+  if(v.length<3){box.innerHTML='';return}
+  box.innerHTML='<span class="sm">Buscando…</span>';
+  recT=setTimeout(async()=>{
+    if(navigator.onLine===false){box.innerHTML='<span class="sm bad">Sem internet: para receber parcela o aparelho precisa estar conectado.</span>';return}
+    let r;try{r=await sb.rpc('pdv_find_customer',{q:v})}catch(e){r={error:e}}
+    if(!$('#r_cs')||$('#r_q').value.trim()!==v)return;
+    if(r.error){$('#r_cs').innerHTML='<span class="sm bad">'+esc(String(r.error.message||r.error))+'</span>';return}
+    window.RCLIS=r.data||[];
+    $('#r_cs').innerHTML=window.RCLIS.length?window.RCLIS.map((c,i)=>`<button type="button" class="btn g s" onclick="recPick(${i})">${esc(c.name)}${c.cpf?' · '+esc(c.cpf):''}</button>`).join(' '):'<span class="sm">Nenhum cliente encontrado.</span>';
+  },350);
+}
+async function recPick(i){
+  const c=(window.RCLIS||[])[i];if(!c)return;REC.cli=c;REC.list=[];REC.sel={};REC.rid=uid();REC.q=c.name;
+  $('#r_cs').innerHTML='<span class="sm">Buscando parcelas…</span>';
+  const{data,error}=await sb.rpc('pdv_parcelas',{p_customer:c.id});
+  if(error){vRec();$('#r_msg').textContent=String(error.message||error);return}
+  REC.list=data||[];
+  const first=REC.list[0];if(first)REC.sel[recKey(first)]=+first.total; // já vem marcada a parcela mais antiga
+  vRec();
+}
+function recTog(id,on){const i=REC.list.find(x=>x.id===id);if(!i)return;if(on)REC.sel[recKey(i)]=+i.total;else delete REC.sel[recKey(i)];vRec()}
+function recVal(id,v){const i=REC.list.find(x=>x.id===id);if(!i)return;let n=Math.round((+v||0)*100)/100;if(n>+i.total)n=+i.total;REC.sel[recKey(i)]=n;const b=$('#r_go');if(b){const t=recTotal();b.disabled=!(t>0);b.textContent=t>0?'Receber '+R(t):'Marque as parcelas'}}
+async function recGo(){
+  if(REC.busy)return;const items=REC.list.filter(i=>REC.sel[recKey(i)]!=null&&+REC.sel[recKey(i)]>0).map(i=>({id:i.id,valor:+REC.sel[recKey(i)]}));
+  if(!items.length)return;
+  if(navigator.onLine===false)return($('#r_msg').textContent='Sem internet: para receber parcela o aparelho precisa estar conectado.');
+  REC.busy=true;vRec();
+  try{
+    const{data,error}=await sb.rpc('pdv_receber',{p:{receipt:REC.rid,method:REC.meth,items}});
+    if(error)throw error;
+    REC.busy=false;REC.done={...data,phone:REC.cli&&REC.cli.phone,cliente:data.cliente||(REC.cli&&REC.cli.name)||''};
+    if(data.repetido){REC.done.repetido=true}
+    try{await loadCx()}catch(e){}
+    render();
+  }catch(e){REC.busy=false;vRec();const m=String(e&&e.message||e);$('#r_msg').textContent=/fetch|network/i.test(m)?'Sem conexão. Confira se o recebimento já aparece no cliente antes de tentar de novo.':m}
+}
+function recDone(){
+  const d=REC.done;
+  $('#app').innerHTML=`<div class="box" style="max-width:560px;margin:0 auto;text-align:center"><h2 style="color:var(--ok)">${d.repetido?'Este recebimento já estava registrado':'Recebido!'}</h2>
+  ${d.total!=null?`<div style="font-size:34px;font-weight:700;margin:6px 0">${R(d.total)}</div><p class="sm">${esc(d.cliente)} · ${esc(d.method||'')}${d.saldo!=null?` · saldo em aberto ${R(d.saldo)}`:''}</p>`:''}
+  ${d.rows?`<div style="text-align:left;margin:10px 0">${d.rows.map(r=>`<div class="sm">Parcela ${r.number}/${r.de} (venc. ${fmtD(r.due_date)}): ${r.quit?'<b class="ok">quitada</b>':'resta '+R(r.rest)} · ${R(r.pago)}</div>`).join('')}</div>`:''}
+  <div class="bar" style="justify-content:center;flex-wrap:wrap">${d.rows?`<button class="btn" onclick="recPrint()">Imprimir recibo</button><button class="btn g" onclick="recWa()">Enviar no WhatsApp</button>`:''}<button class="btn g" onclick="recNovo()">Novo recebimento</button></div></div>`;
+}
+function recNovo(){REC={cli:null,list:[],sel:{},meth:'Dinheiro',rid:null,done:null,busy:false,q:''};vRec()}
+function recHtml(d){
+  const c=CO||{},a=c.street?`${c.street}${c.number?', '+c.number:''}${c.district?' - '+c.district:''}, ${c.city||''}${c.uf?'/'+c.uf:''}`:'',num=String(d.receipt||'').slice(0,8).toUpperCase(),dt=new Date(d.at||Date.now());
+  return`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ${esc(num)}</title><style>@page{size:80mm auto;margin:3mm 3mm 0}*{box-sizing:border-box}body{width:74mm;margin:0 auto;padding-bottom:14mm;font:bold 12px/1.32 'Courier New',monospace;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .c{text-align:center}.r{display:flex;justify-content:space-between;gap:6px}.hr{border-top:1px dashed #000;margin:5px 0}.dd{border-top:3px double #000;margin:5px 0}.sm{font-size:10px;font-weight:normal}.tt{background:#000;color:#fff;text-align:center;padding:3px;margin:4px 0}
+  .vl{border:2.5px solid #000;padding:4px;text-align:center;margin:5px 0}.vl b{display:block;font-size:20px}.vl .ex{font-size:10px;font-weight:normal}.sd{border:2px solid #000;padding:3px 4px;margin:5px 0}.sg{margin-top:11mm;border-top:1px solid #000;padding-top:2px;text-align:center;font-weight:normal}</style></head><body>
+  <div class="c"><div style="font-size:16px">${esc(c.trade_name||c.legal_name||'MultMix')}</div>${c.cnpj?`<div class="sm">CNPJ ${esc(c.cnpj)}</div>`:''}${a?`<div class="sm">${esc(a)}</div>`:''}${c.phone?`<div class="sm">Fone ${esc(c.phone)}</div>`:''}</div>
+  <div class="dd"></div><div class="tt">RECIBO DE PAGAMENTO</div><div class="r"><span>Nº</span><span>${esc(num)}</span></div><div class="r"><span>Data</span><span>${fmtDH(dt.toISOString())}</span></div>
+  <div class="hr"></div><div class="sm">RECEBEMOS DE</div><div>${esc(d.cliente||'Cliente')}</div>
+  <div class="vl"><span class="sm">VALOR RECEBIDO</span><b>${R(d.total)}</b><div class="ex">${esc(extensoR(d.total))}</div></div>
+  <div class="r"><span>Pagamento</span><span>${esc(d.method||'')}</span></div><div class="hr"></div><div class="sm">PARCELAS</div>
+  ${(d.rows||[]).map(r=>`<div style="margin:3px 0"><div>${String(r.number).padStart(2,'0')}/${String(r.de).padStart(2,'0')} · venc. ${fmtD(r.due_date)}</div><div class="r"><span>&nbsp;&nbsp;Recebido</span><span>${R(r.pago)}</span></div><div>&nbsp;&nbsp;${r.quit?'*** QUITADA ***':'Resta '+R(r.rest)}</div>${+r.fee>0?`<div class="sm" style="text-align:right">multa/juros ${R(r.fee)}</div>`:''}</div>`).join('')}
+  <div class="sd"><div class="r"><span>SALDO EM ABERTO</span><span>${R(d.saldo)}</span></div></div>
+  <div class="sg">${esc(d.user||'Responsável')}</div><div class="dd"></div><div class="c sm">Recibo sem valor fiscal.</div><div class="c">Obrigado pela preferência!</div></body></html>`;
+}
+function recPrint(){if(REC.done&&REC.done.rows)printHtml(recHtml(REC.done))}
+function recWa(){
+  const d=REC.done;if(!d||!d.rows)return;const c=CO||{},num=String(d.receipt||'').slice(0,8).toUpperCase();
+  const tx=`🧾 *RECIBO DE PAGAMENTO*\n*${c.trade_name||c.legal_name||'MultMix'}*\n${c.cnpj?'CNPJ '+c.cnpj+'\n':''}Nº ${num} · ${fmtDH(new Date(d.at||Date.now()).toISOString())}\n\nRecebemos de *${d.cliente||'cliente'}*\n💰 Valor: *${R(d.total)}* (${d.method})\n\n📌 *Parcelas*\n`+
+   d.rows.map(r=>`${r.quit?'✅':'⏳'} ${r.number}/${r.de} · venc. ${fmtD(r.due_date)} · ${r.quit?'quitada':'resta '+R(r.rest)}`).join('\n')+`\n\n📊 Saldo em aberto: *${R(d.saldo)}*\n\nObrigado pela preferência! 💙\n_Recibo sem valor fiscal._`;
+  const t=digits(d.phone||'');window.open('https://wa.me/'+(t?(t.length<=11?'55'+t:t):'')+'?text='+encodeURIComponent(tx),'_blank','noopener');
+}
+
 /* ----- minhas vendas e comissão ----- */
 function vMin(){
   const mo=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}),ok=MY.filter(s=>!s.canceled_at),tot=ok.reduce((a,s)=>a+ +s.total,0),pend=mine(),fl=FAIL.filter(f=>f.s._by===ME.id);
@@ -2053,7 +2189,7 @@ function paintCx(){
   $('#app').innerHTML=`<div class="prices">${LS.get('pdv_term')?`<div class="pr"><span>Caixa</span><b>${esc(LS.get('pdv_term'))}</b></div>`:''}<div class="pr"><span>Aberto desde</span><b>${new Date(c.aberto_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</b></div>
    <div class="pr"><span>Valor inicial</span><b>${R(k.abertura)}</b></div><div class="pr"><span>Vendido neste caixa</span><b>${R(tot)}</b></div><div class="pr"><span>Retiradas (sangria)</span><b>${R(k.sangrias)}</b></div></div>
   ${off?'<p class="bad">Sem internet: os números abaixo podem estar desatualizados e o caixa não pode ser fechado agora.</p>':''}
-  <div class="box"><h3>Recebido por forma de pagamento</h3><table>${mtxt(rec)}</table>
+  <div class="box"><h3>Recebido por forma de pagamento</h3><table>${mtxt(rec)}</table>${+k.parcelas>0?`<p class="sm">Já inclui ${R(k.parcelas)} de parcelas de carnê recebidas neste caixa.</p>`:''}
    ${Object.keys(k.estornos||{}).length||Object.keys(k.devolucoes||{}).length?`<p class="sm">Devoluções e estornos já descontados: ${R(Object.values(k.estornos||{}).reduce((a,b)=>a+ +b,0)+Object.values(k.devolucoes||{}).reduce((a,b)=>a+ +b,0))}</p>`:''}
    <p class="sm">Vendas feitas sem internet só aparecem aqui depois de enviadas.</p></div>
   <div class="box"><h3>Retiradas e reforços</h3>${(c.movimentos||[]).length?`<table>${c.movimentos.map(m=>`<tr><td>${new Date(m.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</td><td>${m.kind==='sangria'?'Sangria':'Suprimento'}</td><td>${esc(m.reason||'')}</td><td style="text-align:right">${m.kind==='sangria'?'−':'+'}${R(m.amount)}</td></tr>`).join('')}</table>`:'<p class="sm">Nenhum movimento.</p>'}
