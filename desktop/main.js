@@ -245,6 +245,15 @@ ipcMain.handle('mm-save-backup', (e, nome, txt) => { // cópia da nuvem na pasta
   } catch (x) { return { ok: false, error: String(x && x.message || x) }; }
 });
 ipcMain.handle('mm-printers', async e => (await e.sender.getPrintersAsync()).map(p => ({ name: p.name, display: p.displayName || p.name, isDefault: !!p.isDefault })));
+ipcMain.handle('mm-latest', async (e, rel) => { // versão publicada no site (para "Versão x.y.z" e a checagem automática)
+  try {
+    if (!/^(sistema|pdv|catalogo)\/version\.json$/.test(String(rel))) return { ok: false, err: 'caminho inválido' };
+    const r = await net.fetch(readCfg().base + rel + '?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return { ok: false, err: 'site respondeu ' + r.status };
+    const j = await r.json();
+    return j && j.version ? { ok: true, version: String(j.version) } : { ok: false, err: 'arquivo de versão vazio' };
+  } catch (err) { return { ok: false, err: /abort|timeout/i.test(String(err)) ? 'site demorou a responder' : 'sem acesso ao site de atualização' }; }
+});
 ipcMain.handle('mm-get-printer', () => readCfg().printer);
 ipcMain.handle('mm-set-printer', (e, n) => { const c = readCfg(); c.printer = String(n || ''); writeCfg(c); return true; });
 ipcMain.handle('mm-test-print', () => printHtml('<!doctype html><meta charset="utf-8"><style>@page{margin:3mm}body{font:12px monospace;width:72mm}</style><h3 style="text-align:center">MULTMIX</h3><p style="text-align:center">Teste de impressão<br>' + new Date().toLocaleString('pt-BR') + '</p><p style="text-align:center">Se você leu isto, está tudo certo.</p>', true));

@@ -29,5 +29,6 @@ window.mmDesk = {
   printers: () => ipcRenderer.invoke('mm-printers'),
   getPrinter: () => ipcRenderer.invoke('mm-get-printer'),
   setPrinter: n => ipcRenderer.invoke('mm-set-printer', n),
-  testPrint: () => ipcRenderer.invoke('mm-test-print')
+  testPrint: () => ipcRenderer.invoke('mm-test-print'),
+  latest: rel => ipcRenderer.invoke('mm-latest', rel)
 };
