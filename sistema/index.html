@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.64'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.65'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -6522,12 +6522,13 @@ async function balCf(){
   balBox(`<div class="box" style="max-width:640px"><h3>Regras do PDV dos vendedores</h3><div class="f">
   <div><label>Exigir caixa aberto para vender</label><select id="cf_ex"><option value="false" ${c.exige_caixa?'':'selected'}>Não</option><option value="true" ${c.exige_caixa?'selected':''}>Sim</option></select></div>
   <div><label>Desconto livre até (%)</label><input id="cf_ds" type="number" min="0" max="100" step="0.5" value="${+c.desc_livre_pct}"></div>
-  <div><label>Prazo para devolução (dias)</label><input id="cf_dv" type="number" min="0" max="365" value="${+c.devolucao_dias}"></div></div>
+  <div><label>Prazo para devolução (dias)</label><input id="cf_dv" type="number" min="0" max="365" value="${+c.devolucao_dias}"></div>
+  <div><label>Recibo ao receber parcela no PDV</label><select id="cf_ra"><option value="false" ${c.recibo_auto?'':'selected'}>Manual (o vendedor toca em Imprimir)</option><option value="true" ${c.recibo_auto?'selected':''}>Imprimir sozinho depois do pagamento</option></select></div></div>
   <p class="sm">Desconto acima do limite livre só sai com a senha do administrador (cada autorização vale para uma venda, por 20 minutos). Use 0 para exigir autorização em qualquer desconto. Devoluções de vendas no carnê ou fora do prazo são só com o administrador.</p>
   <button class="btn" onclick="balCfSave()">Salvar</button></div>`);
 }
 function balCfSave(){
-  const v={exige_caixa:$('#cf_ex').value==='true',desc_livre_pct:Math.max(0,Math.min(100,+$('#cf_ds').value||0)),devolucao_dias:Math.max(0,Math.min(365,Math.round(+$('#cf_dv').value||0)))};
+  const v={exige_caixa:$('#cf_ex').value==='true',desc_livre_pct:Math.max(0,Math.min(100,+$('#cf_ds').value||0)),devolucao_dias:Math.max(0,Math.min(365,Math.round(+$('#cf_dv').value||0))),recibo_auto:$('#cf_ra').value==='true'};
   master(async()=>{const{error}=await sb.from('app_settings').upsert({key:'pdv',value:v,updated_at:now()});if(error)return alert(error.message);alert('Regras salvas. Os PDVs pegam as novas regras na próxima sincronização.')});
 }
 /* validade do certificado digital (lida na API fiscal; avisa 30 dias antes) */
