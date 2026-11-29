@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.66'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.67'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -658,6 +658,41 @@ function rejOpen(){
 function rejRetry(i){const x=db.rejeitados.splice(i,1)[0];if(x){db[x.t]=db[x.t]||[];if(!db[x.t].some(r=>r.id===x.row.id))db[x.t].push(x.row);db.outbox.push({t:x.t,row:x.row,st:1});save();sync()}rejOpen()}
 function rejDrop(i){if(!confirm('Descartar este registro? Ele não será enviado ao servidor.'))return;db.rejeitados.splice(i,1);save();setSync($('#sync').textContent.replace(/ · \d+ recusado\(s\)/,'')+((db.rejeitados||[]).length?' · '+db.rejeitados.length+' recusado(s)':''));rejOpen()}
 addEventListener('online',sync);
+
+/* ========= Atualização automática do que veio de outros aparelhos (PDV, catálogo, outro computador) =========
+   A cada 20 s (e ao voltar para a janela) pergunta ao servidor, de forma leve, se algo mudou; se mudou e você não está
+   digitando nem com janela aberta, baixa tudo e atualiza a tela sozinho. Sem precisar apertar F5. */
+const PROBE=['sales','installments','products','customers','orders','parcel_payments'];
+let __sig=null,__probing=false;const __noUa=new Set();
+async function probeSig(){
+  const tabs=PROBE.filter(t=>t!=='parcel_payments'||role==='admin');
+  const rs=await Promise.all(tabs.map(async t=>{
+    try{
+      let r=__noUa.has(t)?null:await sb.from(t).select('id,updated_at',{count:'exact'}).order('updated_at',{ascending:false}).limit(1);
+      if(!r||r.error){__noUa.add(t);r=await sb.from(t).select('id',{count:'exact',head:true});if(r.error)return t+':?'}
+      const x=(r.data&&r.data[0])||{};return t+':'+(r.count??'')+':'+(x.updated_at||'')+':'+(x.id||'');
+    }catch(e){return t+':!'}
+  }));
+  return rs.join('|');
+}
+function autoBusy(){
+  if(window.appBusy&&window.appBusy())return true;
+  const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|radio|button)$/.test(a.type))return true;
+  return [...document.querySelectorAll('#app input,#app textarea')].some(e=>!/^(checkbox|radio|button|hidden|submit)$/.test(e.type)&&e.value!==e.defaultValue);
+}
+async function autoPull(){
+  if(!sb||!role){__sig=null;return}
+  if(__probing||window.__syncing||document.hidden||navigator.onLine===false||(db.outbox||[]).length||view==='login'||autoBusy())return;
+  __probing=true;
+  try{
+    const s=await probeSig();
+    if(__sig===null){__sig=s;return}
+    if(s!==__sig&&!/:!(\||$)/.test(s)){if(autoBusy())return;await sync();__sig=await probeSig()}
+  }catch(e){}finally{__probing=false}
+}
+setInterval(autoPull,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoPull,300)});
+addEventListener('focus',()=>setTimeout(autoPull,300));
 
 /* ========= Usuários, comissão e senha ========= */
 const ROLE_N={admin:'Administrador',vendedor:'Vendedor'};
