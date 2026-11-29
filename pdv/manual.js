@@ -298,5 +298,50 @@ window.MANUAL=[
 "Toque em **Pagar mensalidade (Pix)** para gerar o Pix e pagar.",
 "Se vencer, o sistema pode ficar em \"somente consulta\" até regularizar."
 ]
+},
+{
+"id": "receberparcela",
+"mod": "Vendas",
+"t": "Receber parcela do carnê",
+"k": [
+"receber",
+"parcela",
+"carne",
+"cliente",
+"pagar",
+"pix",
+"recibo",
+"fiado",
+"cobrar"
+],
+"s": [
+"Abra **Receber parcela** no menu (só aparece se o administrador liberou para você).",
+"Digite o nome do cliente e toque nele. A parcela mais antiga já vem marcada.",
+"Marque as parcelas que ele vai pagar. Para pagar só uma parte, mude o valor.",
+"Escolha a forma de pagamento: Dinheiro, Pix ou Cartão.",
+"Toque em **Receber**. No **Pix**, o QR Code aparece na tela e a baixa é automática quando o cliente paga.",
+"Imprima o recibo ou envie pelo WhatsApp."
+],
+"n": "A multa e os juros de hoje já entram no valor. Desconto só o administrador dá, no Sistema. Precisa de internet."
+},
+{
+"id": "favoritos",
+"mod": "Vendas",
+"t": "Favoritos na venda",
+"k": [
+"favoritos",
+"favorito",
+"atalho",
+"botao",
+"produto",
+"fixar",
+"rapido",
+"mais vendidos"
+],
+"s": [
+"Na **Nova venda**, com a busca vazia, aparecem os **Favoritos** em botões grandes.",
+"Toque no produto para colocar no carrinho.",
+"Toque em **Escolher favoritos** para fixar os seus (até 12). Os mais vendidos do mês entram sozinhos depois dos fixados."
+]
 }
 ];

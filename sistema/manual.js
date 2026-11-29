@@ -775,5 +775,80 @@ window.MANUAL=[
 "Para atualizar, use **Forçar atualização** (botão no topo, ao lado do número da versão) ou, em **Empresa**, no fim da página, **Verificar atualização**.",
 "Seus dados e vendas não são apagados na atualização."
 ]
+},
+{
+"id": "regua",
+"mod": "Clientes e cobrança",
+"t": "Régua de cobrança de hoje (lembretes no WhatsApp)",
+"k": [
+"regua",
+"lembrete",
+"cobrar",
+"whatsapp",
+"vencida",
+"atraso",
+"avisar",
+"cobranca",
+"lembrar"
+],
+"s": [
+"Abra **Cobrança** e, no filtro, escolha **Régua de hoje**.",
+"O sistema lista as parcelas que merecem lembrete hoje (antes de vencer, no dia e em atraso).",
+"Toque em **Enviar** ao lado do cliente: o WhatsApp abre com a mensagem pronta (com o valor de hoje e o Pix, se houver).",
+"Depois de enviar, marque como feito. O sistema não manda o mesmo lembrete duas vezes no mesmo dia.",
+"Em **Ajustar régua** você muda os dias e o texto das mensagens."
+],
+"go": "cob",
+"n": "É semi-automático: você só aperta Enviar. O envio totalmente automático depende de contratar a API oficial do WhatsApp."
+},
+{
+"id": "recibo",
+"mod": "Clientes e cobrança",
+"t": "Recibo de pagamento (folha, WhatsApp e térmica)",
+"k": [
+"recibo",
+"imprimir",
+"termica",
+"impressora",
+"whatsapp",
+"meia",
+"folha",
+"comprovante",
+"pagamento",
+"parcela"
+],
+"s": [
+"Depois de receber uma parcela, na janela do recibo escolha o formato.",
+"**Meia folha A4 / PDF**: recibo profissional com as cores e a logo da MultMix.",
+"**WhatsApp (imagem)**: gera a imagem do recibo e abre o compartilhar; no computador, copia a imagem para colar na conversa.",
+"**Térmica (58 ou 80 mm)**: sai em preto e branco, direto na impressora do cupom.",
+"Para reemitir depois, abra o carnê do cliente e toque em **Recibo** na parcela."
+],
+"go": "cob",
+"n": "O recibo é de controle e não substitui a nota fiscal."
+},
+{
+"id": "receberpdv",
+"mod": "Equipe",
+"t": "Liberar o vendedor a receber parcelas no PDV",
+"k": [
+"receber",
+"parcela",
+"pdv",
+"liberar",
+"vendedor",
+"permissao",
+"carne",
+"usuario"
+],
+"s": [
+"Abra **Usuários** e edite o vendedor.",
+"Em **Vendedor pode receber parcelas no PDV**, escolha **Sim** e salve.",
+"No PDV dele aparece o menu **Receber parcela**.",
+"O vendedor não dá desconto: só o administrador abate multa e juros, aqui no Sistema.",
+"O valor recebido entra no caixa dele, na forma de pagamento escolhida."
+],
+"go": "usr",
+"n": "Precisa do supabase-v58.sql rodado no banco. Administradores já recebem sem precisar dessa liberação."
 }
 ];

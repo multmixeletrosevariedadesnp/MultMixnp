@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.63'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.64'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -35,6 +35,15 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.s{padding:4px 10px;font-size:13px}
+#ajp{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:100vw;z-index:30;background:var(--card);color:var(--ink);border-left:3px solid var(--pri);box-shadow:-6px 0 24px rgba(0,0,0,.28);display:flex;flex-direction:column}
+#ajp .ajh{display:flex;gap:6px;align-items:center;padding:10px 12px;background:var(--pri);color:#fff}.ajsp{flex:1}
+#ajp .ajb{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}#ajp .ajb:hover{background:rgba(255,255,255,.3)}
+#ajbody{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px;overflow:auto}
+.ajst{cursor:pointer;padding:2px 0}.ajst.aj-ok{text-decoration:line-through;opacity:.55}.ajst:focus-visible{outline:2px solid var(--pri)}
+html.ajopen body{margin-right:380px}
+#ajp.mini{top:auto;left:auto;bottom:14px;right:14px;width:auto;border:0;border-radius:12px;overflow:hidden}#ajp.mini #ajbody{display:none}html.ajopen.ajmini body{margin-right:0}
+@media(max-width:900px){#ajp{top:auto;left:0;width:auto;height:46vh;border-left:0;border-top:3px solid var(--pri);box-shadow:0 -6px 24px rgba(0,0,0,.28)}html.ajopen body{margin-right:0;padding-bottom:46vh}html.ajopen.ajmini body{padding-bottom:0}#ajp.mini{left:auto;height:auto}}
+@media print{#ajp{display:none}html.ajopen body{margin:0;padding:0}}
 #modal{position:fixed;inset:0;background:rgba(10,14,28,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
 #modal.open{display:flex}
 .box{background:var(--card);border-radius:16px;max-width:820px;width:100%;padding:20px;position:relative}
@@ -2448,7 +2457,7 @@ function ajDraw(){
   l.scrollTop=l.scrollHeight;
 }
 function ajTopic(e,more){
-  let h=`<b>${esc(e.t)}</b><ol style="margin:6px 0 6px 18px;padding:0">${e.s.map(x=>'<li>'+ajFmt(x)+'</li>').join('')}</ol>`;
+  let h=`<b>${esc(e.t)}</b><ol style="margin:6px 0 6px 18px;padding:0">${e.s.map(x=>'<li class="ajst" tabindex="0" role="checkbox" aria-checked="false" onclick="ajMark(this)" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();ajMark(this)}">'+ajFmt(x)+'</li>').join('')}</ol>`;
   if(e.n)h+=`<div class="sm" style="margin:0 0 6px">${ajFmt(e.n)}</div>`;
   const acts=[];
   if(e.go&&AJ_OK())acts.push(`<button type="button" class="btn s" onclick="ajGo('${e.go}')">Abrir esta tela</button>`);
@@ -2456,7 +2465,8 @@ function ajTopic(e,more){
   if(acts.length)h+=`<div style="display:flex;gap:6px;flex-wrap:wrap">${acts.join('')}</div>`;
   return h;
 }
-function ajGo(v){closeM();go(v)}
+function ajMark(el){const on=el.classList.toggle('aj-ok');el.setAttribute('aria-checked',on?'true':'false')}
+function ajGo(v){closeM();go(v)} // a ajuda continua aberta ao lado
 function ajShow(id){const e=(window.MANUAL||[]).find(x=>x.id===id);if(e){ajBot(ajTopic(e,[]))}}
 function ajAsk(ev){
   if(ev)ev.preventDefault();
@@ -2469,25 +2479,49 @@ function ajAsk(ev){
     ajBot('Não achei isso no manual.'+(w?` <a href="https://wa.me/${w}" target="_blank" rel="noopener">Falar com o suporte</a>`:' Procure o administrador ou o suporte.')+' <button type="button" class="btn g s" onclick="ajTemas()">Ver todos os temas</button>');return}
   ajBot(ajTopic(r[0],r.slice(1)));
 }
-function ajTemas(){
-  const L=window.MANUAL||[],mods=[...new Set(L.map(x=>x.mod))],sem=ajSemGet();
-  modal(`<h2>Manual · todos os temas</h2>${mods.map(m=>`<h3 style="margin:10px 0 4px">${esc(m)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${L.filter(x=>x.mod===m).map(x=>`<button type="button" class="btn g s" onclick="ajudaOpen('${x.id}')">${esc(x.t)}</button>`).join('')}</div>`).join('')}
-  <p style="margin-top:14px"><button type="button" class="btn s" onclick="ajudaOpen()">Voltar ao chat</button> ${sem.length?`<button type="button" class="btn g s" onclick="ajSem()">Perguntas sem resposta (${sem.length})</button>`:''}</p>`);
+/* Painel de ajuda ao lado da tela: não trava o sistema, dá para ler o passo a passo e mexer ao mesmo tempo */
+function ajPanel(){let p=document.getElementById('ajp');if(!p){p=document.createElement('aside');p.id='ajp';p.setAttribute('aria-label','Ajuda');document.body.appendChild(p)}return p}
+function ajClose(){const p=document.getElementById('ajp');if(p)p.remove();document.documentElement.classList.remove('ajopen','ajmini')}
+function ajMin(){const p=document.getElementById('ajp');if(!p)return;const m=p.classList.toggle('mini');document.documentElement.classList.toggle('ajmini',m);const b=document.getElementById('ajmin');if(b){b.textContent=m?'▢':'—';b.title=m?'Abrir':'Recolher'}}
+function ajView(v){
+  const bd=document.getElementById('ajbody');if(!bd)return;
+  if(v==='temas'||v==='sem'){
+    const L=window.MANUAL||[],mods=[...new Set(L.map(x=>x.mod))],sem=ajSemGet();
+    bd.innerHTML=v==='sem'
+      ?`<h3 style="margin:0 0 6px">Perguntas sem resposta</h3><p class="sm">O que as pessoas perguntaram e o manual não tinha. Use para completar o manual.</p><ul style="margin:6px 0 10px 18px">${sem.slice().reverse().map(x=>`<li>${esc(x.q)} <span class="sm">· ${new Date(x.at).toLocaleDateString('pt-BR')}</span></li>`).join('')||'<li>Nenhuma.</li>'}</ul><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn g s" onclick="try{localStorage.removeItem('mm_aj_sem')}catch(e){}ajView('sem')">Limpar lista</button><button type="button" class="btn s" onclick="ajView('temas')">Voltar</button></div>`
+      :`<h3 style="margin:0 0 4px">Todos os temas</h3>${mods.map(m=>`<h4 style="margin:10px 0 4px">${esc(m)}</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${L.filter(x=>x.mod===m).map(x=>`<button type="button" class="btn g s" onclick="ajView('chat');ajShow('${x.id}')">${esc(x.t)}</button>`).join('')}</div>`).join('')}
+      <p style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn s" onclick="ajView('chat')">Voltar à conversa</button>${sem.length&&typeof isAdmin==='function'&&isAdmin()?`<button type="button" class="btn g s" onclick="ajView('sem')">Perguntas sem resposta (${sem.length})</button>`:''}</p>`;
+    return;
+  }
+  bd.innerHTML=`<div id="aj_l" style="flex:1;display:flex;flex-direction:column;gap:8px;overflow:auto;padding:2px;min-height:60px"></div>
+  <form onsubmit="ajAsk(event)" style="display:flex;gap:8px;margin-top:10px"><input id="aj_q" placeholder="Ex.: como emitir uma nota?" autocomplete="off" oninput="document.getElementById('aj_e').textContent=''"><button class="btn">Perguntar</button></form>
+  <p id="aj_e" class="bad" role="alert" style="min-height:1.2em;margin:4px 0"></p>`;
+  ajDraw();
 }
-function ajSem(){
-  const l=ajSemGet().slice().reverse();
-  modal(`<h2>Perguntas sem resposta</h2><p class="sm">O que as pessoas perguntaram e o manual não tinha. Use para completar o manual.</p><ul style="margin:6px 0 10px 18px">${l.map(x=>`<li>${esc(x.q)} <span class="sm">· ${new Date(x.at).toLocaleDateString('pt-BR')}</span></li>`).join('')||'<li>Nenhuma.</li>'}</ul><button type="button" class="btn g s" onclick="try{localStorage.removeItem('mm_aj_sem')}catch(e){}ajTemas()">Limpar lista</button> <button type="button" class="btn s" onclick="ajTemas()">Voltar</button>`);
+function ajTemas(){ajView('temas')}
+function ajSem(){ajView('sem')}
+function ajTela(){ // tópicos da tela em que a pessoa está agora
+  ajView('chat');
+  const L=(window.MANUAL||[]).filter(x=>x.go===view);
+  if(L.length)ajBot('Nesta tela eu posso te ajudar com:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+L.map(x=>`<button type="button" class="btn g s" onclick="ajShow('${x.id}')">${esc(x.t)}</button>`).join('')+'</div>');
+  else ajBot('Não tenho um passo a passo só desta tela. Escreva sua dúvida ali embaixo, ou veja os <button type="button" class="btn g s" onclick="ajView(\'temas\')">temas</button>.');
 }
 function ajudaOpen(id){
-  modal(`<h2>Ajuda</h2><div id="aj_l" style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:2px"></div>
-  <form onsubmit="ajAsk(event)" style="display:flex;gap:8px;margin-top:10px"><input id="aj_q" placeholder="Pergunte, por exemplo: como emitir uma nota?" autocomplete="off" oninput="document.getElementById('aj_e').textContent=''"><button class="btn">Perguntar</button></form>
-  <p id="aj_e" class="bad" role="alert" style="min-height:1.2em;margin:4px 0"></p>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">${(window.MANUAL||[]).slice(0,4).map(x=>`<button type="button" class="btn g s" onclick="ajShow('${x.id}')">${esc(x.t)}</button>`).join('')}<button type="button" class="btn g s" onclick="ajTemas()">Ver todos os temas</button></div>`);
-  if(!AJLOG.length)AJLOG.push({b:1,h:'Oi! Pergunte como fazer qualquer coisa e eu mostro o passo a passo, direto do manual.'});
-  ajDraw();if(id)ajShow(id);
+  const had=document.getElementById('ajp');
+  if(had&&!id){if(had.classList.contains('mini'))ajMin();const q=document.getElementById('aj_q');if(q)q.focus();else ajView('chat');return}
+  const p=ajPanel();
+  if(!had){
+    p.innerHTML=`<div class="ajh"><b>Ajuda</b><span class="ajsp"></span><button type="button" class="ajb" onclick="ajTela()" title="Passo a passo da tela em que você está">Desta tela</button><button type="button" class="ajb" onclick="ajView('temas')">Temas</button><button type="button" class="ajb" id="ajmin" onclick="ajMin()" title="Recolher">—</button><button type="button" class="ajb" onclick="ajClose()" aria-label="Fechar ajuda">×</button></div><div id="ajbody"></div>`;
+    document.documentElement.classList.add('ajopen');
+    ajView('chat');
+    if(!AJLOG.length)AJLOG.push({b:1,h:'Oi! Pergunte como fazer qualquer coisa e eu mostro o passo a passo, direto do manual. <b>Pode continuar usando o sistema ao lado</b>: esta janela fica aberta enquanto você trabalha. Toque num passo para marcá-lo como feito.'});
+    ajDraw();
+    if(!id)setTimeout(ajTela,0);
+  }else if(p.classList.contains('mini'))ajMin();
+  if(id){ajView('chat');ajShow(id)}
   setTimeout(()=>{const q=document.getElementById('aj_q');if(q)q.focus()},40);
 }
-addEventListener('keydown',e=>{if(e.key==='F1'&&AJ_OK()){e.preventDefault();ajudaOpen()}});
+addEventListener('keydown',e=>{if(e.key==='F1'&&AJ_OK()){e.preventDefault();if(document.getElementById('ajp')&&!document.getElementById('ajp').classList.contains('mini'))ajClose();else ajudaOpen()}});
 
 ICON.home='<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>';ICON.register='<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M6 11V7h12v4"/><path d="M9 4h6v3H9z"/><path d="M7 15h2M11 15h2M15 15h2M7 18h10"/>';ICON.clipboard='<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>';ICON.ticket='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8.5h16M4 14h16"/><path d="M8 5.8h4M8 11.3h4M8 16.8h4"/>';ICON.chatcoin='<path d="M4 5h16v11H9l-5 4z"/><path d="M12 7v7M14 8h-3a1.3 1.3 0 000 2.6h2a1.3 1.3 0 010 2.6h-3"/>';ICON.drawer='<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M10 7.5h4M10 16.5h4"/>';ICON.calpay='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h3M7.5 17.5h6"/>';ICON.nfok='<path d="M13 3H6a2 2 0 00-2 2v14a2 2 0 002 2h6"/><path d="M13 3l6 6v3"/><path d="M13 3v6h6"/><path d="M8 10h2M8 14h5M8 18h2"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="M15.9 17.6l1.1 1.1 2.1-2.2"/>';ICON.pctdoc='<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M9 17l6-6"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="16.5" r="1"/>';ICON.docin='<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M12 11v6M9 14l3 3 3-3"/>';ICON.pct='<circle cx="12" cy="12" r="9"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/>';ICON.history='<path d="M3 12a9 9 0 103-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/>';ICON.bars='<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="13" width="3" height="5"/>';ICON.palette='<path d="M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>';ICON.userkey='<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6 1.4 0 2.6.3 3.7.8"/><circle cx="17" cy="15" r="2.5"/><path d="M17 17.5V22M17 20h2"/>';ICON.lock='<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="15.5" r="1.5"/>';ICON.brush='<path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.7 1.7.8-1.7.8L19 20l-.8-1.7-1.7-.8 1.7-.8z"/>';
 const ICOL={"home": "#2563eb", "cart": "#16a34a", "register": "#0d9488", "clipboard": "#ea580c", "users": "#0284c7", "ticket": "#4f46e5", "chatcoin": "#d97706", "drawer": "#059669", "calpay": "#dc2626", "nfok": "#7c3aed", "pctdoc": "#c026d3", "docin": "#0891b2", "box": "#ca8a04", "pct": "#db2777", "history": "#475569", "bars": "#1d4ed8", "palette": "#e11d48", "building": "#00468f", "userkey": "#64748b", "bell": "#f59e0b", "search": "#0ea5e9", "menu": "#64748b", "logout": "#ef4444", "lock": "#334155", "brush": "#8b5cf6", "shield": "#475569", "image": "#e11d48", "wallet": "#059669", "coin": "#d97706", "receipt": "#7c3aed", "file": "#4f46e5", "inbox": "#ea580c"};
