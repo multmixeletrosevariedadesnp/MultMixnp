@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.69'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.70'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -4699,12 +4699,12 @@ async function waImgDesk(blP,phone,msgId,nome){
   if(!ok&&window.mmDesk&&mmDesk.clipImage){try{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(bl)});ok=!!(await mmDesk.clipImage(u))}catch(e){}}
   if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;a.click()}
   window.open('https://wa.me/'+(phone||''),'_blank','noopener'); // no programa do Windows isto abre o WhatsApp instalado
-  const m=document.getElementById(msgId),auto=ok&&window.mmDesk&&mmDesk.colar;
+  const m=document.getElementById(msgId),auto=ok&&window.mmDesk&&mmDesk.colar,env=localStorage.mm_wa_enter==='1';
   const t=!ok?'Imagem salva na pasta Downloads. No WhatsApp que abriu: anexe a imagem e envie.'
-    :auto?'WhatsApp aberto. Colando a imagem do recibo… confira o cliente e aperte Enter para enviar. (Se a imagem não aparecer: clique na caixa de mensagem e cole com Ctrl+V.)'
+    :auto?(env?'WhatsApp aberto. Colando e enviando o recibo sozinho… (se a imagem não sair: clique na caixa de mensagem, cole com Ctrl+V e envie.)':'WhatsApp aberto. Colando a imagem do recibo… confira o cliente e aperte Enter para enviar. (Se a imagem não aparecer: clique na caixa de mensagem e cole com Ctrl+V.)')
     :'Imagem do recibo copiada. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.';
   if(m){m.textContent=t;m.style.color='var(--ok)'}else alert(t);
-  if(auto){try{await mmDesk.colar(2500)}catch(e){}} // cola sozinho no WhatsApp; quem envia é você (Enter)
+  if(auto){try{await mmDesk.colar(2500,env)}catch(e){}} // cola sozinho no WhatsApp; quem envia é você (Enter)
   return true;
 }
 function reciboPos(rid,sid){ // depois de receber: oferece o recibo
@@ -4714,7 +4714,7 @@ function reciboPos(rid,sid){ // depois de receber: oferece o recibo
   <p class="sm">${D.rows.map(r=>`Parcela ${r.n}/${r.of}: ${r.quit?'<b class="ok">quitada</b>':'resta '+R(r.rest)}`).join('<br>')}</p>
   <p class="sm">Saldo em aberto do cliente: <b>${R(D.saldo)}</b> (${D.saldoN} parcela(s)).</p>
   <div class="row"><button class="btn" onclick="reciboPrint('${rid}','t')">Imprimir recibo (cupom)</button><button class="btn g" onclick="reciboPrint('${rid}','a')">Recibo meia folha / PDF</button><button class="btn" onclick="reciboImg('${rid}')">Enviar recibo no WhatsApp (imagem)</button><button class="btn g" onclick="reciboWa('${rid}')">WhatsApp só texto</button></div>
-  <p id="rc_wa" class="sm" role="status"></p><div class="bar"><button class="btn g" onclick="reciboFim()">Fechar</button></div>`);
+  <p id="rc_wa" class="sm" role="status"></p><label class="sm" style="display:block;margin:6px 0"><input type="checkbox" style="width:auto" onchange="try{localStorage.mm_wa_enter=this.checked?'1':'0'}catch(e){}" ${localStorage.mm_wa_enter==='1'?'checked':''}> Enviar sozinho no WhatsApp (sem apertar Enter) — só no programa do Windows</label><div class="bar"><button class="btn g" onclick="reciboFim()">Fechar</button></div>`);
 }
 function reciboFim(){const s=window.__recBack;closeM();if(view==='cob')vCob();else if(s){carne(s);if(view==='car')vCar()}else render()}
 function reciboEstorna(rid,sid){

@@ -255,11 +255,12 @@ ipcMain.handle('mm-latest', async (e, rel) => { // versão publicada no site (pa
   } catch (err) { return { ok: false, err: /abort|timeout/i.test(String(err)) ? 'site demorou a responder' : 'sem acesso ao site de atualização' }; }
 });
 ipcMain.handle('mm-clip-image', (e, d) => { try { if (!/^data:image\/png;base64,/.test(String(d))) return false; clipboard.writeImage(nativeImage.createFromDataURL(d)); return true; } catch (err) { return false; } });
-ipcMain.handle('mm-colar', (e, ms) => new Promise(res => { // Windows: depois de abrir o WhatsApp, cola (Ctrl+V) o que está na área de transferência. Só cola: quem envia é a pessoa (Enter).
+ipcMain.handle('mm-colar', (e, ms, enter) => new Promise(res => { // Windows: depois de abrir o WhatsApp, cola (Ctrl+V) a imagem copiada e, se a pessoa quiser, aperta Enter para enviar
   if (process.platform !== 'win32') return res(false);
   setTimeout(() => {
     try {
-      require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('^v')"], { windowsHide: true, timeout: 8000 }, err => res(!err));
+      const cmd = "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('^v')" + (enter ? "; Start-Sleep -Milliseconds 1500; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')" : '');
+      require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', cmd], { windowsHide: true, timeout: 12000 }, err => res(!err));
     } catch (err) { res(false); }
   }, Math.max(800, Math.min(6000, +ms || 2500)));
 }));

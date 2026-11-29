@@ -32,5 +32,5 @@ window.mmDesk = {
   testPrint: () => ipcRenderer.invoke('mm-test-print'),
   latest: rel => ipcRenderer.invoke('mm-latest', rel),
   clipImage: d => ipcRenderer.invoke('mm-clip-image', d),
-  colar: ms => ipcRenderer.invoke('mm-colar', ms)
+  colar: (ms, enter) => ipcRenderer.invoke('mm-colar', ms, !!enter)
 };
