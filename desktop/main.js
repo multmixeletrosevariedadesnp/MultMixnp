@@ -1,5 +1,5 @@
 /* MultMix (computador): abre Sistema, Catálogo e/ou PDV, usa o cache para funcionar sem internet e imprime o cupom direto. */
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, net, session } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, net, session, clipboard, nativeImage } = require('electron');
 const { Store } = require('./store');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -254,6 +254,7 @@ ipcMain.handle('mm-latest', async (e, rel) => { // versão publicada no site (pa
     return j && j.version ? { ok: true, version: String(j.version) } : { ok: false, err: 'arquivo de versão vazio' };
   } catch (err) { return { ok: false, err: /abort|timeout/i.test(String(err)) ? 'site demorou a responder' : 'sem acesso ao site de atualização' }; }
 });
+ipcMain.handle('mm-clip-image', (e, d) => { try { if (!/^data:image\/png;base64,/.test(String(d))) return false; clipboard.writeImage(nativeImage.createFromDataURL(d)); return true; } catch (err) { return false; } });
 ipcMain.handle('mm-get-printer', () => readCfg().printer);
 ipcMain.handle('mm-set-printer', (e, n) => { const c = readCfg(); c.printer = String(n || ''); writeCfg(c); return true; });
 ipcMain.handle('mm-test-print', () => printHtml('<!doctype html><meta charset="utf-8"><style>@page{margin:3mm}body{font:12px monospace;width:72mm}</style><h3 style="text-align:center">MULTMIX</h3><p style="text-align:center">Teste de impressão<br>' + new Date().toLocaleString('pt-BR') + '</p><p style="text-align:center">Se você leu isto, está tudo certo.</p>', true));

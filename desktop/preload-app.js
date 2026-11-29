@@ -30,5 +30,6 @@ window.mmDesk = {
   getPrinter: () => ipcRenderer.invoke('mm-get-printer'),
   setPrinter: n => ipcRenderer.invoke('mm-set-printer', n),
   testPrint: () => ipcRenderer.invoke('mm-test-print'),
-  latest: rel => ipcRenderer.invoke('mm-latest', rel)
+  latest: rel => ipcRenderer.invoke('mm-latest', rel),
+  clipImage: d => ipcRenderer.invoke('mm-clip-image', d)
 };

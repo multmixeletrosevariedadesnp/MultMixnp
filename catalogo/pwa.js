@@ -103,3 +103,14 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check(false)});
   addEventListener('online',()=>check(false));
 })();
+
+/* Programa do Windows: links do WhatsApp (wa.me) abrem direto o WhatsApp instalado, não o navegador */
+(()=>{
+  if(!window.mmDesk)return;
+  const cv=u=>{const m=/^https?:\/\/(?:wa\.me|api\.whatsapp\.com\/send\/?)\/?(\d*)(?:\?(.*))?$/i.exec(String(u||''));if(!m)return null;
+    const q=new URLSearchParams(m[2]||'');const ph=(m[1]||q.get('phone')||'').replace(/\D/g,''),tx=q.get('text');
+    return'whatsapp://send?'+(ph?'phone='+ph:'')+(tx?(ph?'&':'')+'text='+encodeURIComponent(tx):'')};
+  const wo=window.open;
+  window.open=function(u,t,f){const w=cv(u);return wo.call(window,w||u,t,f)};
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const w=cv(a.href);if(w){e.preventDefault();wo.call(window,w,'_blank')}},true);
+})();

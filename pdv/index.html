@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.33'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.34'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -2261,7 +2261,7 @@ function recDone(){
   $('#app').innerHTML=`<div class="box" style="max-width:560px;margin:0 auto;text-align:center"><h2 style="color:var(--ok)">${d.repetido?'Este recebimento já estava registrado':'Recebido!'}</h2>
   ${d.total!=null?`<div style="font-size:34px;font-weight:700;margin:6px 0">${R(d.total)}</div><p class="sm">${esc(d.cliente)} · ${esc(d.method||'')}${d.saldo!=null?` · saldo em aberto ${R(d.saldo)}`:''}</p>`:''}
   ${d.rows?`<div style="text-align:left;margin:10px 0">${d.rows.map(r=>`<div class="sm">Parcela ${r.number}/${r.de} (venc. ${fmtD(r.due_date)}): ${r.quit?'<b class="ok">quitada</b>':'resta '+R(r.rest)} · ${R(r.pago)}</div>`).join('')}</div>`:''}
-  ${auto?'<p class="sm" role="status">Recibo enviado para a impressora.</p>':''}${d.rows?`<p class="sm">Papel do cupom: <select id="r_pp" onchange="recPapel(this.value)" style="width:auto;display:inline-block"><option value="80" ${PCUP().paper===80?'selected':''}>80 mm</option><option value="58" ${PCUP().paper===58?'selected':''}>58 mm</option></select></p>`:''}
+  ${auto?'<p class="sm" role="status">Recibo enviado para a impressora.</p>':''}<p id="r_wa" class="sm" role="status"></p>${d.rows?`<p class="sm">Papel do cupom: <select id="r_pp" onchange="recPapel(this.value)" style="width:auto;display:inline-block"><option value="80" ${PCUP().paper===80?'selected':''}>80 mm</option><option value="58" ${PCUP().paper===58?'selected':''}>58 mm</option></select></p>`:''}
 <div class="bar" style="justify-content:center;flex-wrap:wrap">${d.rows?`<button class="btn" onclick="recPrint('t')">${auto?'Imprimir de novo':'Imprimir recibo (cupom)'}</button><button class="btn" onclick="recImg()">Enviar no WhatsApp (imagem)</button><button class="btn g" onclick="recPrint('a')">Meia folha / PDF</button><button class="btn g" onclick="recWa()">WhatsApp só texto</button>`:''}<button class="btn g" onclick="recNovo()">Novo recebimento</button></div></div>`;
 }
 function recNovo(){REC={cli:null,list:[],sel:{},meth:'Dinheiro',rid:null,done:null,busy:false,q:''};vRec()}
@@ -2425,6 +2425,7 @@ async function recCard(D){
 }
 async function recImg(){
   const D=recDados();if(!D)return;
+  if(window.mmDesk){const r=await waImgDesk(recCard(D).catch(()=>null),waTel(D.c.phone),'r_wa','recibo-'+String(D.rid).slice(0,8).toUpperCase()+'.png');if(r)return} // Windows: copia a imagem e abre o WhatsApp instalado
   let bl=null;try{bl=await recCard(D)}catch(e){}
   if(!bl){alert('Não consegui gerar a imagem do recibo. Vou abrir a mensagem de texto.');return recWa()}
   const num=String(D.rid).slice(0,8).toUpperCase(),leg='Recibo nº '+num+' - '+((CO||{}).trade_name||(CO||{}).legal_name||'MultMix');
@@ -2438,6 +2439,19 @@ async function recImg(){
   alert(ok?'A imagem do recibo foi copiada. Na conversa do WhatsApp que abriu: cole (Ctrl+V) e envie.':'A imagem do recibo foi baixada. Na conversa do WhatsApp que abriu: anexe a imagem e envie.');
 }
 
+
+/* Desktop (Windows): copia a imagem do recibo e abre a conversa direto no WhatsApp instalado; é só colar (Ctrl+V) e enviar */
+async function waImgDesk(blP,phone,msgId,nome){
+  let ok=false;
+  try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':blP.then(b=>{if(!b)throw new Error('png');return b})})]);ok=true}}catch(e){}
+  const bl=await blP;if(!bl)return null;
+  if(!ok&&window.mmDesk&&mmDesk.clipImage){try{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(bl)});ok=!!(await mmDesk.clipImage(u))}catch(e){}}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;a.click()}
+  window.open('https://wa.me/'+(phone||''),'_blank','noopener'); // no programa do Windows isto abre o WhatsApp instalado
+  const m=document.getElementById(msgId);const t=ok?'Imagem do recibo copiada. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.':'Imagem salva na pasta Downloads. No WhatsApp que abriu: anexe a imagem e envie.';
+  if(m){m.textContent=t;m.style.color='var(--ok)'}else alert(t);
+  return true;
+}
 function recTxt(D){
   const co=CO||{},num=String(D.rid).slice(0,8).toUpperCase();
   return`*RECIBO DE PAGAMENTO*\n*${co.trade_name||co.legal_name||'MultMix'}*\n${co.cnpj?'CNPJ '+docBR(co.cnpj)+'\n':''}Nº ${num} · ${dBR(D.t0)}\n\n`+
