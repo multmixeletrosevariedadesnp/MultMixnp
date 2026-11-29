@@ -78,7 +78,7 @@
     if(applying)return;
     try{
       if(manual)toast('Verificando atualização...');
-      if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}
+      try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}}catch(e){} // no programa do Windows não há service worker
       const info=await remote();
       if(info&&info.version&&String(info.version)!==V){apply(info,manual);return}
       if(manual)toast('Você está na versão mais recente ('+V+').');

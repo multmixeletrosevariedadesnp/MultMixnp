@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.27'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.29'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -2017,7 +2017,7 @@ async function mpPdvPay(sale,tot,nome,pv){
   });
 }
 function modal(h){$('#modal').innerHTML=`<div class="box"><button class="x" aria-label="Fechar" onclick="closeM()">×</button>${h}</div>`;$('#modal').classList.add('open')}
-function closeM(){scanStop();mpStop(false);$('#modal').classList.remove('open')}
+function closeM(){scanStop();mpStop(false);if(RP&&!RP.fim&&RP.cur)recPixStop(true);$('#modal').classList.remove('open')}
 /* ----- recibo da venda pelo WhatsApp (texto; não vale como nota fiscal) ----- */
 function reciboTxt(r){
   const c=CO||{},dt=new Date(r.created_at),R2=v=>R(v);
@@ -2078,7 +2078,7 @@ function vRec(){
    <td style="text-align:right"><b>${R(i.total)}</b>${+i.fee>0?`<div class="sm">com ${R(i.fee)} de multa e juros</div>`:''}${+i.paid_total>0?`<div class="sm">já pagou ${R(i.paid_total)}</div>`:''}</td>
    <td style="text-align:right">${on?`<input type="number" step="0.01" min="0.01" max="${i.total}" inputmode="decimal" style="width:110px;text-align:right" value="${REC.sel[recKey(i)]}" oninput="recVal('${i.id}',this.value)" aria-label="Valor da parcela ${i.number}">`:'<span class="sm">—</span>'}</td></tr>`}).join('')}</table></div>
    <div class="f" style="margin-top:10px"><div><label for="r_m">Forma de pagamento</label><select id="r_m" onchange="REC.meth=this.value"><option ${REC.meth==='Dinheiro'?'selected':''}>Dinheiro</option><option ${REC.meth==='Pix'?'selected':''}>Pix</option><option ${REC.meth==='Cartão débito'?'selected':''}>Cartão débito</option><option ${REC.meth==='Cartão crédito'?'selected':''}>Cartão crédito</option></select></div></div>
-   <p class="sm">Para pagar só uma parte, mude o valor da parcela. Desconto na multa e nos juros só o administrador dá, no Sistema.</p>
+   <p class="sm">Em <b>Pix</b>, o QR aparece na tela e a baixa é automática quando o cliente paga (uma cobrança por parcela).</p><p class="sm">Para pagar só uma parte, mude o valor da parcela. Desconto na multa e nos juros só o administrador dá, no Sistema.</p>
    <button class="btn fin" id="r_go" style="width:100%;font-size:18px;padding:14px" onclick="recGo()" ${tot>0&&!REC.busy?'':'disabled'}>${REC.busy?'Registrando…':tot>0?'Receber '+R(tot):'Marque as parcelas'}</button>`
    :'<p class="sm">Este cliente não tem parcelas em aberto.</p>'}`:'<p class="sm">Busque o cliente para ver as parcelas em aberto.</p>'}
   <p id="r_msg" class="sm bad" role="alert" style="min-height:1.2em"></p></div>`;
@@ -2113,6 +2113,7 @@ async function recGo(){
   if(REC.busy)return;const items=REC.list.filter(i=>REC.sel[recKey(i)]!=null&&+REC.sel[recKey(i)]>0).map(i=>({id:i.id,valor:+REC.sel[recKey(i)]}));
   if(!items.length)return;
   if(navigator.onLine===false)return($('#r_msg').textContent='Sem internet: para receber parcela o aparelho precisa estar conectado.');
+  if(REC.meth==='Pix')return recPix(items);
   REC.busy=true;vRec();
   try{
     const{data,error}=await sb.rpc('pdv_receber',{p:{receipt:REC.rid,method:REC.meth,items}});
@@ -2122,6 +2123,79 @@ async function recGo(){
     try{await loadCx()}catch(e){}
     render();
   }catch(e){REC.busy=false;vRec();const m=String(e&&e.message||e);$('#r_msg').textContent=/fetch|network/i.test(m)?'Sem conexão. Confira se o recebimento já aparece no cliente antes de tentar de novo.':m}
+}
+
+/* ----- Pix com QR na tela: uma cobrança por parcela, baixa automática pelo servidor assim que o cliente paga ----- */
+let RP=null,recPixTm=null;
+function recPixStop(cancel){
+  clearInterval(recPixTm);recPixTm=null;
+  if(RP&&cancel&&RP.cur&&!RP.fim){const id=RP.cur;mpCall({action:'cancelar',id}).then(()=>{},()=>{})}
+  if(RP&&cancel)RP.fim=true;
+}
+async function recPix(items){
+  if(RP&&!RP.fim)return;
+  if((ME.cfg||{}).exige_caixa&&ME.role!=='admin'&&!(CX&&CX.aberto))return($('#r_msg').textContent='Abra o caixa (aba Caixa) antes de receber.');
+  RP={items,i:0,pagas:0,cur:null,fim:false};
+  await recPixNext();
+}
+async function recPixNext(){
+  const it=RP.items[RP.i];
+  if(!it){return recPixFim()}
+  const inst=REC.list.find(x=>x.id===it.id),nome=(REC.cli&&REC.cli.name)||'';
+  let r;
+  try{r=await mpCall({action:'criar',kind:'parcela',origem:'pdv',receipt_id:REC.rid,installment_id:it.id,amount:+it.valor.toFixed(2),payer_name:nome,description:'Parcela '+(inst?inst.number+'/'+inst.de:'')+' do carnê'})}
+  catch(e){
+    const msg=String(e&&e.message||e);
+    if(RP.pagas>0){RP.fim=true;closeM();alert('Não consegui gerar o próximo Pix:\n'+msg+'\n\nO que já foi pago está lançado. Vou mostrar o recibo.');return recPixFim()}
+    RP.fim=true;closeM();
+    if(confirm('Não consegui gerar o Pix automático:\n'+msg+'\n\nRegistrar como Pix comum (você confere o pagamento no seu banco)?')){REC.manualPix=true;REC.busy=true;vRec();return recManual(RP.items)}
+    return vRec();
+  }
+  RP.cur=r.id;mpId2=null;window.mpB64=r.checkout_url?'':(r.qr_base64||'');
+  const cod=r.checkout_url||r.qr_code,qs=r.checkout_url?qrMake(r.checkout_url):true;
+  modal(`<h2>Pix · ${R(it.valor)}</h2><p class="sm">${RP.items.length>1?`Parcela ${RP.i+1} de ${RP.items.length} · `:''}${esc(nome)}${inst?` · parcela ${inst.number}/${inst.de}`:''}. Peça ao cliente para ler o QR Code. A baixa é automática quando o pagamento cair.</p>
+    ${r.checkout_url?(qs?`<div style="text-align:center"><svg viewBox="0 0 250 250" width="250" height="250" role="img" aria-label="QR Code do link de pagamento">${qrSvg(r.checkout_url,0,0,250,'#000','#fff')}</svg><p class="sm">O cliente lê o QR, abre o link e paga com Pix ou cartão.</p></div>`:'<p class="sm bad">Não consegui desenhar o QR. Use o link abaixo.</p>')
+      :r.qr_base64?`<div style="text-align:center"><img alt="QR Code Pix" style="width:250px;height:250px;background:#fff;padding:8px;border-radius:10px" src="data:image/png;base64,${esc(r.qr_base64)}"></div>`
+      :(qrMake(r.qr_code)?`<div style="text-align:center"><svg viewBox="0 0 250 250" width="250" height="250" role="img" aria-label="QR Code Pix">${qrSvg(r.qr_code,0,0,250,'#000','#fff')}</svg></div>`:'')}
+    <textarea id="mpcode" rows="2" readonly onclick="this.select()" style="background:#eafaf1;color:#0b5d3b;border:2px solid #12805c;border-radius:10px;font:600 13px ui-monospace,Consolas,monospace;word-break:break-all">${esc(cod)}</textarea>
+    <p id="mpst" class="sm" role="status">Aguardando o pagamento…</p>
+    <div class="bar"><button class="btn g" onclick="mpcode.select();document.execCommand('copy');mpst.textContent='Código copiado.'">Copiar ${r.checkout_url?'link':'código'}</button><button class="btn g" onclick="mpQrEnviar(window.mpB64)">Enviar QR no WhatsApp</button></div>
+    <div class="bar"><button class="btn g" onclick="recPixCancel()">Cancelar</button></div>`);
+  clearInterval(recPixTm);
+  recPixTm=setInterval(async()=>{
+    if(!document.getElementById('mpst')){recPixStop(true);return}
+    try{
+      const x=await mpCall({action:'status',id:r.id});
+      if(x.status==='approved'){clearInterval(recPixTm);recPixTm=null;RP.pagas++;RP.i++;RP.cur=null;const m=document.getElementById('mpst');if(m)m.textContent='Pago! Registrando…';setTimeout(recPixNext,700)}
+      else if(['expired','cancelled','rejected'].includes(x.status)){clearInterval(recPixTm);recPixTm=null;RP.cur=null;const m=document.getElementById('mpst');if(m){m.className='sm bad';m.textContent='Este Pix não vale mais ('+x.status+'). Cancele e gere de novo.'}}
+    }catch(e){}
+  },3000);
+}
+function recPixCancel(){
+  const pagas=RP&&RP.pagas;recPixStop(true);closeM();
+  if(pagas>0)return recPixFim();
+  REC.busy=false;vRec();
+}
+async function recPixFim(){
+  RP.fim=true;REC.busy=false;
+  try{
+    const{data,error}=await sb.rpc('pdv_recibo',{p_receipt:REC.rid});
+    if(error)throw error;
+    if(!data){closeM();REC.busy=false;return vRec()}
+    closeM();
+    REC.done={...data,phone:REC.cli&&REC.cli.phone,cliente:data.cliente||(REC.cli&&REC.cli.name)||'',auto:true};
+    try{await loadCx()}catch(e){}
+    render();
+  }catch(e){closeM();vRec();$('#r_msg').textContent='O Pix foi pago e baixado, mas não consegui abrir o recibo agora. Confira no cliente: '+String(e&&e.message||e)}
+}
+async function recManual(items){ // Pix comum (conferido no banco): lança como as outras formas
+  try{
+    const{data,error}=await sb.rpc('pdv_receber',{p:{receipt:REC.rid,method:'Pix',items}});
+    if(error)throw error;
+    REC.busy=false;REC.done={...data,phone:REC.cli&&REC.cli.phone,cliente:data.cliente||(REC.cli&&REC.cli.name)||''};
+    try{await loadCx()}catch(e){}
+    render();
+  }catch(e){REC.busy=false;vRec();$('#r_msg').textContent=String(e&&e.message||e)}
 }
 function recDone(){
   const d=REC.done;
