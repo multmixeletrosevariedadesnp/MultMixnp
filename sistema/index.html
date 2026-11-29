@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.65'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.66'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -4564,10 +4564,11 @@ function extensoRec(v){
 }
 function reciboTxt(rid){
   const D=reciboDados(rid);if(!D)return'';const co=CO(),num=String(rid).slice(0,8).toUpperCase();
-  return`🧾 *RECIBO DE PAGAMENTO*\n*${co.trade_name||co.legal_name||'MultMix'}*\n${co.cnpj?'CNPJ '+docBR(co.cnpj)+'\n':''}Nº ${num} · ${dBR(D.t0)}\n\n`+
-   `Recebemos de *${D.c.name||'cliente'}*\n💰 Valor: *${R(D.tot)}*${D.meio?' ('+D.meio+')':''}\n`+(D.dsc?`🏷️ Abatimento concedido: ${R(D.dsc)}\n`:'')+
-   `\n📌 *Parcelas*\n`+D.rows.map(r=>`${r.quit?'✅':'⏳'} ${r.n}/${r.of} · venc. ${fmtD(r.due)} · ${r.quit?'quitada':'resta '+R(r.rest)}`).join('\n')+
-   `\n\n📊 Saldo em aberto: *${R(D.saldo)}* (${D.saldoN} ${D.saldoN===1?'parcela':'parcelas'})\n\nObrigado pela preferência! 💙\n_Recibo sem valor fiscal._`;
+  // sem emojis: no WhatsApp pelo computador (wa.me) eles chegam quebrados (�)
+  return`*RECIBO DE PAGAMENTO*\n*${co.trade_name||co.legal_name||'MultMix'}*\n${co.cnpj?'CNPJ '+docBR(co.cnpj)+'\n':''}Nº ${num} · ${dBR(D.t0)}\n\n`+
+   `Recebemos de *${D.c.name||'cliente'}*\nValor: *${R(D.tot)}*${D.meio?' ('+D.meio+')':''}\n`+(D.dsc?`Abatimento concedido: ${R(D.dsc)}\n`:'')+
+   `\n*Parcelas*\n`+D.rows.map(r=>`${r.quit?'✔':'•'} ${r.n}/${r.of} · venc. ${fmtD(r.due)} · ${r.quit?'quitada':'resta '+R(r.rest)}`).join('\n')+
+   `\n\nSaldo em aberto: *${R(D.saldo)}* (${D.saldoN} ${D.saldoN===1?'parcela':'parcelas'})\n\nObrigado pela preferência!\n_Recibo sem valor fiscal._`;
 }
 function printFrame(html){
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);

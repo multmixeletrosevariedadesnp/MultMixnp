@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.32'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.33'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -2257,34 +2257,195 @@ async function recManual(items){ // Pix comum (conferido no banco): lança como 
 function recDone(){
   const d=REC.done;
   const auto=!!(ME.cfg||{}).recibo_auto&&!!d.rows&&!d.repetido;
-  if(auto&&!d.printed){d.printed=true;setTimeout(recPrint,400)} // configurado pelo administrador: imprime sozinho depois do pagamento
+  if(auto&&!d.printed){d.printed=true;setTimeout(()=>recPrint('t'),400)} // configurado pelo administrador: imprime sozinho depois do pagamento
   $('#app').innerHTML=`<div class="box" style="max-width:560px;margin:0 auto;text-align:center"><h2 style="color:var(--ok)">${d.repetido?'Este recebimento já estava registrado':'Recebido!'}</h2>
   ${d.total!=null?`<div style="font-size:34px;font-weight:700;margin:6px 0">${R(d.total)}</div><p class="sm">${esc(d.cliente)} · ${esc(d.method||'')}${d.saldo!=null?` · saldo em aberto ${R(d.saldo)}`:''}</p>`:''}
   ${d.rows?`<div style="text-align:left;margin:10px 0">${d.rows.map(r=>`<div class="sm">Parcela ${r.number}/${r.de} (venc. ${fmtD(r.due_date)}): ${r.quit?'<b class="ok">quitada</b>':'resta '+R(r.rest)} · ${R(r.pago)}</div>`).join('')}</div>`:''}
-  ${auto?'<p class="sm" role="status">Recibo enviado para a impressora.</p>':''}<div class="bar" style="justify-content:center;flex-wrap:wrap">${d.rows?`<button class="btn" onclick="recPrint()">${auto?'Imprimir de novo':'Imprimir recibo'}</button><button class="btn g" onclick="recWa()">Enviar no WhatsApp</button>`:''}<button class="btn g" onclick="recNovo()">Novo recebimento</button></div></div>`;
+  ${auto?'<p class="sm" role="status">Recibo enviado para a impressora.</p>':''}${d.rows?`<p class="sm">Papel do cupom: <select id="r_pp" onchange="recPapel(this.value)" style="width:auto;display:inline-block"><option value="80" ${PCUP().paper===80?'selected':''}>80 mm</option><option value="58" ${PCUP().paper===58?'selected':''}>58 mm</option></select></p>`:''}
+<div class="bar" style="justify-content:center;flex-wrap:wrap">${d.rows?`<button class="btn" onclick="recPrint('t')">${auto?'Imprimir de novo':'Imprimir recibo (cupom)'}</button><button class="btn" onclick="recImg()">Enviar no WhatsApp (imagem)</button><button class="btn g" onclick="recPrint('a')">Meia folha / PDF</button><button class="btn g" onclick="recWa()">WhatsApp só texto</button>`:''}<button class="btn g" onclick="recNovo()">Novo recebimento</button></div></div>`;
 }
 function recNovo(){REC={cli:null,list:[],sel:{},meth:'Dinheiro',rid:null,done:null,busy:false,q:''};vRec()}
-function recHtml(d){
-  const c=CO||{},a=c.street?`${c.street}${c.number?', '+c.number:''}${c.district?' - '+c.district:''}, ${c.city||''}${c.uf?'/'+c.uf:''}`:'',num=String(d.receipt||'').slice(0,8).toUpperCase(),dt=new Date(d.at||Date.now());
-  return`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ${esc(num)}</title><style>@page{size:80mm auto;margin:3mm 3mm 0}*{box-sizing:border-box}body{width:74mm;margin:0 auto;padding-bottom:14mm;font:bold 12px/1.32 'Courier New',monospace;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .c{text-align:center}.r{display:flex;justify-content:space-between;gap:6px}.hr{border-top:1px dashed #000;margin:5px 0}.dd{border-top:3px double #000;margin:5px 0}.sm{font-size:10px;font-weight:normal}.tt{background:#000;color:#fff;text-align:center;padding:3px;margin:4px 0}
-  .vl{border:2.5px solid #000;padding:4px;text-align:center;margin:5px 0}.vl b{display:block;font-size:20px}.vl .ex{font-size:10px;font-weight:normal}.sd{border:2px solid #000;padding:3px 4px;margin:5px 0}.sg{margin-top:11mm;border-top:1px solid #000;padding-top:2px;text-align:center;font-weight:normal}</style></head><body>
-  <div class="c"><div style="font-size:16px">${esc(c.trade_name||c.legal_name||'MultMix')}</div>${c.cnpj?`<div class="sm">CNPJ ${esc(c.cnpj)}</div>`:''}${a?`<div class="sm">${esc(a)}</div>`:''}${c.phone?`<div class="sm">Fone ${esc(c.phone)}</div>`:''}</div>
-  <div class="dd"></div><div class="tt">RECIBO DE PAGAMENTO</div><div class="r"><span>Nº</span><span>${esc(num)}</span></div><div class="r"><span>Data</span><span>${fmtDH(dt.toISOString())}</span></div>
-  <div class="hr"></div><div class="sm">RECEBEMOS DE</div><div>${esc(d.cliente||'Cliente')}</div>
-  <div class="vl"><span class="sm">VALOR RECEBIDO</span><b>${R(d.total)}</b><div class="ex">${esc(extensoR(d.total))}</div></div>
-  <div class="r"><span>Pagamento</span><span>${esc(d.method||'')}</span></div><div class="hr"></div><div class="sm">PARCELAS</div>
-  ${(d.rows||[]).map(r=>`<div style="margin:3px 0"><div>${String(r.number).padStart(2,'0')}/${String(r.de).padStart(2,'0')} · venc. ${fmtD(r.due_date)}</div><div class="r"><span>&nbsp;&nbsp;Recebido</span><span>${R(r.pago)}</span></div><div>&nbsp;&nbsp;${r.quit?'*** QUITADA ***':'Resta '+R(r.rest)}</div>${+r.fee>0?`<div class="sm" style="text-align:right">multa/juros ${R(r.fee)}</div>`:''}</div>`).join('')}
-  <div class="sd"><div class="r"><span>SALDO EM ABERTO</span><span>${R(d.saldo)}</span></div></div>
-  <div class="sg">${esc(d.user||'Responsável')}</div><div class="dd"></div><div class="c sm">Recibo sem valor fiscal.</div><div class="c">Obrigado pela preferência!</div></body></html>`;
+
+/* ===== Recibo profissional (o mesmo do Sistema): cupom térmico 58/80 mm, meia folha A4 e imagem para o WhatsApp ===== */
+const waTel=p=>{const d=digits(p);return d?(d.length<=11?'55'+d:d):''};
+const dBR=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const docBR=v=>{const d=digits(v);return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):(v||'')};
+const PCUP=()=>{const c=LS.get('pdv_cup',null)||{};return{paper:+c.paper===58?58:80,size:c.size||'m'}};
+function recPapel(v){LS.set('pdv_cup',{...PCUP(),paper:+v===58?58:80})}
+function recDados(d){ // converte a resposta do servidor para o formato do recibo
+  d=d||REC.done;if(!d||!d.rows)return null;const c=REC.cli||{};
+  const rows=d.rows.map(r=>({n:r.number,of:r.de,due:r.due_date,pago:+r.pago,fee:+r.fee||0,disc:0,rest:+r.rest||0,quit:!!r.quit}));
+  const abertas=Math.max(0,(REC.list||[]).length-rows.filter(r=>r.quit).length);
+  return{rid:d.receipt,c:{name:d.cliente||c.name||'',cpf:c.cpf||'',phone:c.phone||d.phone||''},rows,t0:d.at||new Date().toISOString(),tot:+d.total,dsc:0,fee:rows.reduce((a,r)=>a+r.fee,0),
+    meio:d.method||'',nota:'',motivo:'',user:d.user||'',canc:false,saldo:+d.saldo||0,saldoN:abertas};
 }
-function recPrint(){if(REC.done&&REC.done.rows)printHtml(recHtml(REC.done))}
-function recWa(){
-  const d=REC.done;if(!d||!d.rows)return;const c=CO||{},num=String(d.receipt||'').slice(0,8).toUpperCase();
-  const tx=`🧾 *RECIBO DE PAGAMENTO*\n*${c.trade_name||c.legal_name||'MultMix'}*\n${c.cnpj?'CNPJ '+c.cnpj+'\n':''}Nº ${num} · ${fmtDH(new Date(d.at||Date.now()).toISOString())}\n\nRecebemos de *${d.cliente||'cliente'}*\n💰 Valor: *${R(d.total)}* (${d.method})\n\n📌 *Parcelas*\n`+
-   d.rows.map(r=>`${r.quit?'✅':'⏳'} ${r.number}/${r.de} · venc. ${fmtD(r.due_date)} · ${r.quit?'quitada':'resta '+R(r.rest)}`).join('\n')+`\n\n📊 Saldo em aberto: *${R(d.saldo)}*\n\nObrigado pela preferência! 💙\n_Recibo sem valor fiscal._`;
-  const t=digits(d.phone||'');window.open('https://wa.me/'+(t?(t.length<=11?'55'+t:t):'')+'?text='+encodeURIComponent(tx),'_blank','noopener');
+function recHtml2(D,fmt,logoBw){
+  const co=CO||{},num=String(D.rid).slice(0,8).toUpperCase();
+  const ender=x=>x?(x.street?`${x.street}${x.number?', '+x.number:''}${x.district?' - '+x.district:''}${x.city?', '+x.city:''}${x.uf?'/'+x.uf:''}`:(x.address||'')):'';
+  if(fmt==='t'){ // cupom térmico (58/80 mm): só preto e branco, logo em alto contraste, pronto para guilhotina
+    const g=PCUP(),narrow=+g.paper===58,fs=g.size==='g'?13:g.size==='p'?10.5:11.5,W=narrow?'48mm':'74mm',nome=co.trade_name||co.legal_name||'MultMix',
+      L=(x,y,c)=>`<div class="r${c?' '+c:''}"><span>${x}</span><span>${y}</span></div>`,ext=extensoR(D.tot);
+    return`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ${num}</title><style>@page{size:${narrow?58:80}mm auto;margin:3mm 3mm 0}*{box-sizing:border-box}
+    html,body{background:#fff}body{width:${W};margin:0 auto;padding-bottom:14mm;font:${fs}px/1.32 'Courier New',monospace;font-weight:bold;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .c{text-align:center}.r{display:flex;justify-content:space-between;gap:6px}.rr{text-align:right}.hr{border-top:1px dashed #000;margin:5px 0}.dd{border-top:3px double #000;margin:5px 0}
+    .sm{font-size:${fs-1.5}px;font-weight:normal}.nm{font-size:${fs+4}px;line-height:1.15}.tt{background:#000;color:#fff;text-align:center;padding:3px 2px;font-size:${fs+1.5}px;letter-spacing:.06em;margin:4px 0 3px}
+    .vl{border:2.5px solid #000;padding:4px 4px 5px;text-align:center;margin:5px 0}.vl small{display:block;font-size:${fs-1.5}px;letter-spacing:.12em}.vl b{display:block;font-size:${fs+9}px;line-height:1.15}.vl .ex{font-size:${fs-2}px;font-weight:normal;margin-top:2px}
+    .pa{margin:3px 0}.pa .q{font-size:${fs+.5}px}.sd{border:2px solid #000;padding:3px 4px;margin:5px 0}.sg{margin-top:11mm;border-top:1px solid #000;padding-top:2px;text-align:center;font-weight:normal}
+    img.lg{display:block;margin:0 auto 3px;width:${narrow?'28mm':'38mm'};height:auto;image-rendering:crisp-edges}.est{border:3px solid #000;text-align:center;padding:3px;margin:4px 0;font-size:${fs+3}px}</style></head><body>
+    <div class="c">${logoBw?`<img class="lg" src="${logoBw}" alt="">`:''}<div class="nm">${esc(nome)}</div>${co.cnpj?`<div class="sm">CNPJ ${esc(docBR(co.cnpj))}</div>`:''}${ender(co)?`<div class="sm">${esc(ender(co))}</div>`:''}${co.phone?`<div class="sm">Fone ${esc(co.phone)}</div>`:''}</div>
+    <div class="dd"></div><div class="tt">RECIBO DE PAGAMENTO</div>${D.canc?'<div class="est">*** ESTORNADO ***</div>':''}${L('Nº',num)}${L('Data',dBR(D.t0))}
+    <div class="hr"></div><div class="sm" style="font-weight:bold">RECEBEMOS DE</div><div>${esc(D.c.name||'Cliente')}</div>${D.c.cpf?`<div class="sm">CPF/CNPJ: ${esc(docBR(D.c.cpf))}</div>`:''}
+    <div class="vl"><small>VALOR RECEBIDO</small><b>${R(D.tot)}</b><div class="ex">${esc(ext)}</div></div>
+    ${L('Pagamento',esc(D.meio||'—'))}${D.dsc?L('Abatimento',R(D.dsc)):''}
+    <div class="hr"></div><div class="sm" style="font-weight:bold">PARCELAS</div>
+    ${D.rows.map(r=>`<div class="pa"><div>${String(r.n).padStart(2,'0')}/${String(r.of).padStart(2,'0')} · venc. ${fmtD(r.due)}</div>${L('&nbsp;&nbsp;Recebido',R(r.pago))}<div class="q">&nbsp;&nbsp;${r.quit?'*** QUITADA ***':'Resta '+R(r.rest)}</div>${r.fee?`<div class="sm rr">juros/multa ${R(r.fee)}</div>`:''}${r.disc?`<div class="sm rr">abatimento ${R(r.disc)}</div>`:''}</div>`).join('')}
+    <div class="sd">${L(narrow?'SALDO ABERTO':'SALDO EM ABERTO',R(D.saldo))}<div class="sm">${D.saldoN} ${D.saldoN===1?'parcela':'parcelas'} em aberto</div></div>
+    ${D.nota?`<div class="sm">Obs.: ${esc(D.nota)}</div>`:''}
+    <div class="sg">${esc(D.user||'Responsável')}</div>
+    <div class="dd"></div><div class="c sm">Recibo sem valor fiscal.</div><div class="c">Obrigado pela preferência!</div>${co.whatsapp||co.phone?`<div class="c sm">WhatsApp ${esc(co.whatsapp||co.phone)}</div>`:''}</body></html>`;
+  }
+  const logoA=new URL(co.logo_url||'logo.jpg',location.href).href,nome=co.trade_name||co.legal_name||'MultMix',pl=D.saldoN===1?'parcela':'parcelas';
+  const tem=D.rows.some(r=>r.fee),temD=D.rows.some(r=>r.disc);
+  return`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ${num}</title><style>
+  @page{size:A4;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font:12px/1.35 'Segoe UI',Arial,Helvetica,sans-serif;color:#14213d;margin:0;width:210mm;min-height:148mm;display:flex;flex-direction:column;background:#fff}
+  .top{background:linear-gradient(135deg,#002e68,#00539f);color:#fff;padding:6mm 12mm 5mm;display:flex;gap:12px;align-items:center}
+  .top img{width:19mm;height:19mm;object-fit:cover;border-radius:4mm;border:2px solid #ffc21a;background:#00468f}
+  .top .nm{font-size:18px;font-weight:800;letter-spacing:.01em;line-height:1.15}.top .nm i{color:#ffc21a;font-style:normal}
+  .top .dd{font-size:10px;opacity:.9;margin-top:2px;line-height:1.4}
+  .top .nr{margin-left:auto;text-align:right;white-space:nowrap}.top .nr small{display:block;font-size:10px;letter-spacing:.18em;opacity:.8}.top .nr b{display:block;font-size:17px;color:#ffc21a;letter-spacing:.06em}.top .nr span{font-size:10px;opacity:.92}
+  .strip{height:2.5mm;background:linear-gradient(90deg,#ffc21a,#ffd966 60%,#ffc21a)}
+  .bd{padding:5mm 12mm 4mm;flex:1}
+  .tt{display:flex;align-items:center;gap:12px;margin-bottom:3mm}.tt h1{font-size:18px;margin:0;color:#00468f;letter-spacing:.05em;font-weight:800}
+  .bg{display:inline-block;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.08em;background:#e3f6ee;color:#12805c;border:1.5px solid #12805c}
+  .bg.x{background:#fdecea;color:#b3261e;border-color:#b3261e}
+  .val{display:flex;border:1.5px solid #00468f;border-radius:3mm;overflow:hidden;margin-bottom:3mm}
+  .val .l{flex:1;padding:2.5mm 4mm}.val .l small,.val .r small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5b6b8a;font-weight:700}
+  .val .l b{font-size:14px;display:block;margin-top:1px}.val .l div{font-size:10.5px;color:#44526f;margin-top:2px}
+  .val .r{background:#00468f;color:#fff;padding:2.5mm 6mm;text-align:right;min-width:55mm;border-left:5px solid #ffc21a}.val .r small{color:#ffd966}.val .r b{font-size:22px;display:block;line-height:1.2;margin-top:1px}
+  .ext{background:#f3f7fc;border-left:4px solid #ffc21a;padding:2mm 3mm;border-radius:0 3mm 3mm 0;font-size:11px;margin-bottom:3mm}.ext b{color:#00468f}
+  h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#00468f;margin:0 0 1.5mm;font-weight:800}
+  table{width:100%;border-collapse:collapse;margin-bottom:3mm}th{background:#00468f;color:#fff;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;text-align:left}
+  th:first-child{border-radius:2.5mm 0 0 0}th:last-child{border-radius:0 2.5mm 0 0}td{padding:3.5px 7px;border-bottom:1px solid #dfe6f0}tr:nth-child(even) td{background:#f7f9fc}td.n,th.n{text-align:right}
+  .ok{color:#12805c;font-weight:800}.rs{color:#b26a00;font-weight:700}.m{color:#5b6b8a;font-size:11.5px}
+  .res{display:flex;gap:3mm;margin-bottom:3mm}.res div{flex:1;border:1px solid #dfe6f0;border-radius:2.5mm;padding:2mm 3mm}.res small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5b6b8a;font-weight:700}.res b{font-size:14px}
+  .res .sd{background:#fff8e1;border-color:#ffc21a}
+  .obs{font-size:10.5px;color:#44526f;margin-bottom:2mm}
+  .sg{margin-top:11mm;display:flex;gap:16mm}.sg div{flex:1;border-top:1.5px solid #14213d;padding-top:4px;text-align:center;font-size:10px;color:#44526f}.sg b{display:block;color:#14213d;font-size:11px}
+  .ft{background:#00468f;color:#fff;padding:3mm 12mm;font-size:9.5px;display:flex;justify-content:space-between;gap:10px;border-top:2mm solid #ffc21a}.ft span{opacity:.9}
+  .st{position:absolute;right:22mm;top:55mm;transform:rotate(-12deg);border:3px solid #b3261e;color:#b3261e;font-size:26px;font-weight:900;padding:2px 16px;border-radius:3mm;opacity:.75;letter-spacing:.1em}
+  </style></head><body style="position:relative">
+  <div class="top"><img src="${esc(logoA)}" alt="" onerror="this.style.display='none'"><div><div class="nm">${esc(nome)}</div><div class="dd">${co.cnpj?'CNPJ '+esc(docBR(co.cnpj))+'<br>':''}${esc(ender(co))}${co.phone?'<br>Fone '+esc(co.phone):''}</div></div>
+   <div class="nr"><small>RECIBO Nº</small><b>${num}</b><span>${dBR(D.t0)}</span></div></div><div class="strip"></div>
+  ${D.canc?'<div class="st">ESTORNADO</div>':''}
+  <div class="bd">
+  <div class="tt"><h1>RECIBO DE PAGAMENTO</h1><span class="bg ${D.canc?'x':''}">${D.canc?'ESTORNADO':'PAGO'}</span></div>
+  <div class="val"><div class="l"><small>Recebemos de</small><b>${esc(D.c.name||'Cliente')}</b>${D.c.cpf?`<div>CPF/CNPJ: ${esc(docBR(D.c.cpf))}</div>`:''}<div>Forma de pagamento: <b style="display:inline;font-size:12px">${esc(D.meio||'—')}</b></div></div>
+   <div class="r"><small>Valor recebido</small><b>${R(D.tot)}</b></div></div>
+  <div class="ext">Valor por extenso: <b>${extensoR(D.tot)}</b>.</div>
+  <h2>Parcelas deste recibo</h2>
+  <table><tr><th>Parcela</th><th>Vencimento</th><th class="n">Recebido</th>${tem?'<th class="n">Multa/juros</th>':''}${temD?'<th class="n">Abatimento</th>':''}<th>Situação</th></tr>
+  ${D.rows.map(r=>`<tr><td><b>${r.n}/${r.of}</b>${r.legacy?' <span class="m">(saldo anterior'+(r.obs?': '+esc(r.obs):'')+')</span>':''}</td><td>${fmtD(r.due)}</td><td class="n">${R(r.pago)}</td>${tem?`<td class="n">${r.fee?R(r.fee):'—'}</td>`:''}${temD?`<td class="n">${r.disc?R(r.disc):'—'}</td>`:''}<td>${r.quit?'<span class="ok">✔ Quitada</span>':'<span class="rs">Resta '+R(r.rest)+'</span>'}</td></tr>`).join('')}</table>
+  <div class="res"><div><small>Total recebido</small><b>${R(D.tot)}</b></div>${D.dsc?`<div><small>Abatimento concedido</small><b>${R(D.dsc)}</b></div>`:''}<div class="sd"><small>Saldo em aberto do cliente</small><b>${R(D.saldo)}</b> <span class="m">(${D.saldoN} ${pl})</span></div></div>
+  ${D.motivo&&D.dsc?`<div class="obs">Motivo do abatimento: ${esc(D.motivo)}</div>`:''}${D.nota?`<div class="obs">Obs.: ${esc(D.nota)}</div>`:''}
+  <div class="sg"><div><b>${esc(D.user||'Responsável')}</b>${esc(nome)}</div><div><b>${esc(D.c.name||'Cliente')}</b>Cliente</div></div>
+  </div>
+  <div class="ft"><span>${esc(nome)}${co.cnpj?' · CNPJ '+esc(docBR(co.cnpj)):''}</span><span>Recibo sem valor fiscal · Obrigado pela preferência!</span></div>
+  </body></html>`;
 }
+const _rlbw={};
+function recLogoBw(narrow){ // logo da loja em preto e branco (fundo azul vira papel branco, amarelo/prata viram tinta): a térmica não imprime a logo colorida como bloco preto
+  const W=narrow?224:304;if(_rlbw[W]!==undefined)return Promise.resolve(_rlbw[W]);
+  return new Promise(ok=>{const i=new Image();i.onerror=()=>ok(_rlbw[W]='');i.onload=()=>{try{
+    const H=Math.round(W*i.naturalHeight/i.naturalWidth),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(i,0,0,W,H);
+    const d=g.getImageData(0,0,W,H),q=d.data;for(let k=0;k<q.length;k+=4){const v=(.299*q[k]+.587*q[k+1]+.114*q[k+2])>125?0:255;q[k]=q[k+1]=q[k+2]=v;q[k+3]=255}
+    g.putImageData(d,0,0);ok(_rlbw[W]=cv.toDataURL('image/png'))}catch(e){ok(_rlbw[W]='')}};i.src='logo.jpg'});
+}
+
+async function recPrint(fmt){
+  const D=recDados();if(!D)return;fmt=fmt||'t';
+  if(fmt==='t'){const lb=await recLogoBw(PCUP().paper===58);return printHtml(recHtml2(D,'t',lb))}
+  printHtml(recHtml2(D,'a'));
+}
+async function recCard(D){
+  const co=CO||{},num=String(D.rid).slice(0,8).toUpperCase(),nome=co.trade_name||co.legal_name||'MultMix';
+  const W=1000,F='system-ui,Segoe UI,Arial,sans-serif',AZ1='#002e68',AZ2='#00468f',AM='#ffc21a',TX='#0b1f44';
+  const cv0=document.createElement('canvas');cv0.width=W;cv0.height=3600;const g=cv0.getContext('2d');
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const fit=(t,px,wt,max)=>{let f=px;do{g.font=`${wt} ${f}px ${F}`;f-=2}while(g.measureText(t).width>max&&f>14)};
+  const wrap=(t,font,max)=>{g.font=font;const L=[];let c='';String(t).split(' ').forEach(w=>{const n=c?c+' '+w:w;if(g.measureText(n).width>max&&c){L.push(c);c=w}else c=n});if(c)L.push(c);return L};
+  g.fillStyle='#f4f6fb';g.fillRect(0,0,W,3600);
+  // topo azul: logo + nome + dados
+  let gr=g.createLinearGradient(0,0,W,240);gr.addColorStop(0,AZ1);gr.addColorStop(1,AZ2);g.fillStyle=gr;g.fillRect(0,0,W,240);g.fillStyle=AM;g.fillRect(0,240,W,12);
+  const lg=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='logo.jpg'});
+  let tx=60;if(lg){g.save();rr(50,45,150,150,30);g.clip();g.drawImage(lg,50,45,150,150);g.restore();g.save();rr(50,45,150,150,30);g.strokeStyle=AM;g.lineWidth=4;g.stroke();g.restore();tx=235}
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';fit(nome,56,'900',W-tx-50);g.fillText(nome,tx,108);
+  g.fillStyle='rgba(255,255,255,.88)';if(co.cnpj){fit('CNPJ '+docBR(co.cnpj),28,'600',W-tx-50);g.fillText('CNPJ '+docBR(co.cnpj),tx,152)}
+  if(co.phone){fit('Fone '+co.phone,28,'600',W-tx-50);g.fillText('Fone '+co.phone,tx,192)}
+  // nº e data
+  g.fillStyle=TX;g.font=`800 30px ${F}`;g.fillText('RECIBO Nº '+num,50,310);g.textAlign='right';g.font=`600 30px ${F}`;g.fillStyle='#475569';g.fillText(dBR(D.t0),W-50,310);
+  // título + selo
+  g.textAlign='left';g.fillStyle=AZ2;g.font=`900 50px ${F}`;g.fillText('RECIBO DE PAGAMENTO',50,390);
+  const sel=D.canc?'ESTORNADO':'PAGO',cor=D.canc?'#b3261e':'#12805c';g.font=`800 26px ${F}`;const sw=g.measureText(sel).width+44;
+  rr(50,412,sw,48,24);g.fillStyle=D.canc?'#fdecea':'#e3f6ee';g.fill();g.strokeStyle=cor;g.lineWidth=3;g.stroke();g.fillStyle=cor;g.textBaseline='middle';g.fillText(sel,72,437);g.textBaseline='alphabetic';
+  // valor recebido
+  const ext=wrap(extensoR(D.tot)+'.',`600 27px ${F}`,800),vh=235+ext.length*36;let y=490;
+  g.save();g.shadowColor='rgba(0,46,104,.25)';g.shadowBlur=26;g.shadowOffsetY=8;rr(50,y,W-100,vh,30);g.fillStyle=AZ2;g.fill();g.restore();g.fillStyle=AM;g.fillRect(50,y+30,10,vh-60);
+  g.fillStyle='#ffd966';g.font=`800 26px ${F}`;try{g.letterSpacing='4px'}catch(e){}g.fillText('VALOR RECEBIDO',95,y+60);try{g.letterSpacing='0px'}catch(e){}
+  g.fillStyle='#fff';fit(R(D.tot),112,'900',W-190);g.fillText(R(D.tot),95,y+170);
+  g.fillStyle='rgba(255,255,255,.92)';g.font=`600 27px ${F}`;ext.forEach((t,i)=>g.fillText(t,95,y+215+i*36));
+  y+=vh+40;
+  // quem pagou
+  g.fillStyle='#64748b';g.font=`800 24px ${F}`;try{g.letterSpacing='3px'}catch(e){}g.fillText('RECEBEMOS DE',50,y+20);try{g.letterSpacing='0px'}catch(e){}
+  g.fillStyle=TX;fit(D.c.name||'Cliente',44,'800',W-100);g.fillText(D.c.name||'Cliente',50,y+72);y+=72;
+  g.fillStyle='#475569';g.font=`600 28px ${F}`;if(D.c.cpf){y+=42;g.fillText('CPF/CNPJ: '+docBR(D.c.cpf),50,y)}
+  y+=42;g.fillText('Forma de pagamento: '+(D.meio||'—'),50,y);y+=50;
+  // parcelas
+  g.fillStyle=AZ2;g.font=`800 24px ${F}`;try{g.letterSpacing='3px'}catch(e){}g.fillText('PARCELAS DESTE RECIBO',50,y+16);try{g.letterSpacing='0px'}catch(e){}y+=40;
+  const rows=D.rows.slice(0,8),mais=D.rows.length-rows.length;
+  rows.forEach(r=>{
+    rr(50,y,W-100,96,20);g.fillStyle='#fff';g.fill();g.strokeStyle='#dfe6f0';g.lineWidth=2;g.stroke();
+    g.textAlign='left';g.fillStyle=TX;g.font=`800 32px ${F}`;g.fillText(`Parcela ${r.n}/${r.of}`,76,y+42);g.fillStyle='#64748b';g.font=`600 25px ${F}`;g.fillText('venc. '+fmtD(r.due)+(r.fee?` · juros/multa ${R(r.fee)}`:'')+(r.disc?` · abatimento ${R(r.disc)}`:''),76,y+76);
+    g.textAlign='right';g.fillStyle=TX;g.font=`800 32px ${F}`;g.fillText(R(r.pago),W-76,y+42);g.fillStyle=r.quit?'#12805c':'#b26a00';g.font=`800 25px ${F}`;g.fillText(r.quit?'✔ Quitada':'Resta '+R(r.rest),W-76,y+76);y+=108});
+  if(mais>0){g.textAlign='left';g.fillStyle='#64748b';g.font=`700 26px ${F}`;g.fillText(`+ ${mais} parcela(s) neste recibo`,50,y+24);y+=44}
+  // saldo
+  y+=14;g.textAlign='left';rr(50,y,W-100,128,24);g.fillStyle='#fff8e1';g.fill();g.strokeStyle=AM;g.lineWidth=4;g.stroke();
+  g.fillStyle='#8a6100';g.font=`800 24px ${F}`;try{g.letterSpacing='3px'}catch(e){}g.fillText('SALDO EM ABERTO DO CLIENTE',80,y+44);try{g.letterSpacing='0px'}catch(e){}
+  g.fillStyle=TX;g.font=`900 54px ${F}`;g.fillText(R(D.saldo),80,y+104);g.textAlign='right';g.fillStyle='#8a6100';g.font=`700 28px ${F}`;g.fillText(`${D.saldoN} ${D.saldoN===1?'parcela':'parcelas'}`,W-80,y+100);
+  y+=128+50;
+  if(D.dsc&&D.motivo){g.textAlign='left';g.fillStyle='#475569';g.font=`600 26px ${F}`;g.fillText('Motivo do abatimento: '+D.motivo,50,y-10);y+=26}
+  // rodapé azul
+  gr=g.createLinearGradient(0,y,W,y+120);gr.addColorStop(0,AZ1);gr.addColorStop(1,AZ2);g.fillStyle=gr;g.fillRect(0,y,W,120);g.fillStyle=AM;g.fillRect(0,y,W,8);
+  g.textAlign='center';g.fillStyle='#fff';fit('Recibo sem valor fiscal · Obrigado pela preferência!',30,'700',W-80);g.fillText('Recibo sem valor fiscal · Obrigado pela preferência!',W/2,y+52);
+  g.fillStyle='rgba(255,255,255,.8)';const sub=nome+(co.cnpj?' · CNPJ '+docBR(co.cnpj):'');fit(sub,24,'600',W-80);g.fillText(sub,W/2,y+92);
+  const H=y+120;
+  if(D.canc){g.save();g.translate(W/2,520);g.rotate(-.2);g.strokeStyle='rgba(179,38,30,.8)';g.fillStyle='rgba(179,38,30,.8)';g.lineWidth=10;g.font=`900 120px ${F}`;g.textBaseline='middle';const w=g.measureText('ESTORNADO').width+60;rr(-w/2,-80,w,160,20);g.stroke();g.fillText('ESTORNADO',0,0);g.restore()}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);
+  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'));
+}
+async function recImg(){
+  const D=recDados();if(!D)return;
+  let bl=null;try{bl=await recCard(D)}catch(e){}
+  if(!bl){alert('Não consegui gerar a imagem do recibo. Vou abrir a mensagem de texto.');return recWa()}
+  const num=String(D.rid).slice(0,8).toUpperCase(),leg='Recibo nº '+num+' - '+((CO||{}).trade_name||(CO||{}).legal_name||'MultMix');
+  try{
+    const f=new File([bl],'recibo-'+num+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:leg});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);ok=true}}catch(e){}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='recibo-'+num+'.png';a.click()}
+  window.open('https://wa.me/'+waTel(D.c.phone),'_blank','noopener');
+  alert(ok?'A imagem do recibo foi copiada. Na conversa do WhatsApp que abriu: cole (Ctrl+V) e envie.':'A imagem do recibo foi baixada. Na conversa do WhatsApp que abriu: anexe a imagem e envie.');
+}
+
+function recTxt(D){
+  const co=CO||{},num=String(D.rid).slice(0,8).toUpperCase();
+  return`*RECIBO DE PAGAMENTO*\n*${co.trade_name||co.legal_name||'MultMix'}*\n${co.cnpj?'CNPJ '+docBR(co.cnpj)+'\n':''}Nº ${num} · ${dBR(D.t0)}\n\n`+
+   `Recebemos de *${D.c.name||'cliente'}*\nValor: *${R(D.tot)}*${D.meio?' ('+D.meio+')':''}\n\n*Parcelas*\n`+
+   D.rows.map(r=>`${r.quit?'✔':'•'} ${r.n}/${r.of} · venc. ${fmtD(r.due)} · ${r.quit?'quitada':'resta '+R(r.rest)}`).join('\n')+
+   `\n\nSaldo em aberto: *${R(D.saldo)}* (${D.saldoN} ${D.saldoN===1?'parcela':'parcelas'})\n\nObrigado pela preferência!\n_Recibo sem valor fiscal._`;
+}
+function recWa(){const D=recDados();if(!D)return;window.open('https://wa.me/'+waTel(D.c.phone)+'?text='+encodeURIComponent(recTxt(D)),'_blank','noopener')}
 
 /* ----- minhas vendas e comissão ----- */
 function vMin(){
