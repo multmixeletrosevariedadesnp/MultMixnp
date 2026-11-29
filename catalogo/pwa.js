@@ -55,8 +55,12 @@
     const u=new URL(location.href);u.searchParams.set('v',v||Date.now());location.replace(u.toString());
   }
   async function remote(){
+    if(window.mmDesk&&window.mmDesk.latest){ // programa do Windows: o próprio programa consulta o site publicado e diz o motivo se falhar
+      const x=await window.mmDesk.latest((location.pathname.split('/')[1]||'')+'/version.json');
+      if(x&&x.ok)return{version:x.version};throw new Error((x&&x.err)||'sem resposta');
+    }
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('http');return r.json();
+    if(!r.ok)throw new Error('http '+r.status);return r.json();
   }
   function apply(info,manual){
     if(applying)return;
@@ -74,11 +78,11 @@
     if(applying)return;
     try{
       if(manual)toast('Verificando atualização...');
-      if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}
+      try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{})}}catch(e){} // no programa do Windows não há service worker
       const info=await remote();
       if(info&&info.version&&String(info.version)!==V){apply(info,manual);return}
       if(manual)toast('Você está na versão mais recente ('+V+').');
-    }catch(e){if(manual)toast('Não foi possível verificar agora. Confira a internet.')}
+    }catch(e){if(manual)toast('Não foi possível verificar agora ('+String((e&&e.message)||e).slice(0,70)+').')}
   }
   window.appCheck=()=>check(true);
   function label(){document.querySelectorAll('[data-appver]').forEach(b=>{b.textContent='Versão '+V;b.title='Toque para verificar atualização';b.onclick=()=>check(true)})
