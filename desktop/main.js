@@ -255,6 +255,17 @@ ipcMain.handle('mm-latest', async (e, rel) => { // versão publicada no site (pa
   } catch (err) { return { ok: false, err: /abort|timeout/i.test(String(err)) ? 'site demorou a responder' : 'sem acesso ao site de atualização' }; }
 });
 ipcMain.handle('mm-clip-image', (e, d) => { try { if (!/^data:image\/png;base64,/.test(String(d))) return false; clipboard.writeImage(nativeImage.createFromDataURL(d)); return true; } catch (err) { return false; } });
+ipcMain.handle('mm-clip-file', (e, b64, name) => new Promise(res => { // Windows: copia um ARQUIVO (ex.: PDF) para a área de transferência; depois "mm-colar" cola na conversa do WhatsApp como anexo
+  try {
+    if (process.platform !== 'win32') return res(false);
+    const fs = require('fs'), path = require('path'), os = require('os');
+    const dir = path.join(os.tmpdir(), 'multmix-envio'); fs.mkdirSync(dir, { recursive: true });
+    const nm = String(name || 'arquivo.pdf').replace(/[^\w.\- ]+/g, '_').slice(0, 80) || 'arquivo.pdf';
+    const f = path.join(dir, nm); fs.writeFileSync(f, Buffer.from(String(b64 || ''), 'base64'));
+    const q = f.replace(/'/g, "''");
+    require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', "Set-Clipboard -LiteralPath '" + q + "'"], { windowsHide: true, timeout: 12000 }, err => res(!err));
+  } catch (err) { res(false); }
+}));
 ipcMain.handle('mm-colar', (e, ms, enter) => new Promise(res => { // Windows: depois de abrir o WhatsApp, cola (Ctrl+V) a imagem copiada e, se a pessoa quiser, aperta Enter para enviar
   if (process.platform !== 'win32') return res(false);
   setTimeout(() => {
