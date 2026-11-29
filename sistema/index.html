@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.71'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.73'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -3564,6 +3564,49 @@ function cliList(){
   <td>${forn?'—':o.length?`<span class="${late?'bad':''}">${R(o.reduce((s,i)=>s+i.amount,0))} (${o.length} parc.)</span>`:'<span class="ok">Em dia</span>'}</td>
   <td style="white-space:nowrap"><button class="btn g s" onclick="cliForm('${c.id}')">Abrir</button>${o.length?` <button class="btn g s" onclick="extratoOpen('${c.id}')">Extrato</button>`:''}</td></tr>`}).join('')}</table>`:(window.__syncing&&!db.customers.length?skel(6):empty('Nenhum cadastro encontrado',cq.trim()?'Tente outro termo de busca.':'Cadastre o primeiro cliente ou importe uma planilha.',`<button class="btn" onclick="cliForm()">Novo cadastro</button>`));
 }
+
+/* ===== Histórico de produtos comprados pelo cliente ===== */
+let CH={id:null,mode:'prod',q:'',ini:'',fim:''};
+function chRows(){
+  const out=[];
+  SV().filter(s=>s.customer_id===CH.id&&!s.canceled_at).forEach(s=>{
+    const d=(s.created_at||'').slice(0,10);
+    if(CH.ini&&d<CH.ini)return;if(CH.fim&&d>CH.fim)return;
+    (s.items||[]).forEach(i=>{const qty=+i.qty||0,pr=+i.price||0;
+      out.push({d,sale:s.id,name:i.name||'(sem nome)',qty,unit:i.unit||'',price:pr,tot:+(qty*pr).toFixed(2)})});
+  });
+  const q=norm(CH.q);return q?out.filter(r=>norm(r.name).includes(q)):out;
+}
+function chBr(d){return d?d.split('-').reverse().join('/'):''}
+function cliHist(id){if(id)CH={id,mode:'prod',q:'',ini:'',fim:''};
+  const c=db.customers.find(x=>x.id===CH.id)||{};
+  modal(`<h2>Produtos comprados</h2><p class="sm"><b>${esc(c.name||'')}</b></p>
+  <div class="bar" style="flex-wrap:wrap"><input id="ch_q" placeholder="Buscar produto" value="${esc(CH.q)}" oninput="CH.q=this.value;chDraw()" style="flex:1;min-width:160px">
+  <label class="sm" style="margin:0">De <input type="date" id="ch_i" value="${CH.ini}" onchange="CH.ini=this.value;chDraw()" style="width:auto"></label>
+  <label class="sm" style="margin:0">até <input type="date" id="ch_f" value="${CH.fim}" onchange="CH.fim=this.value;chDraw()" style="width:auto"></label></div>
+  <div class="etabs"><button id="ch_t1" onclick="CH.mode='prod';chDraw()">Por produto</button><button id="ch_t2" onclick="CH.mode='data';chDraw()">Por data</button></div>
+  <div id="ch_b" style="overflow:auto"></div>
+  <div class="bar" style="margin-top:10px"><button class="btn g" onclick="chCsv()">Baixar planilha</button><button class="btn g" onclick="window.print()">Imprimir</button></div>`);chDraw();}
+function chDraw(){
+  const r=chRows(),el=document.getElementById('ch_b');if(!el)return;
+  document.getElementById('ch_t1').classList.toggle('on',CH.mode==='prod');document.getElementById('ch_t2').classList.toggle('on',CH.mode==='data');
+  if(!r.length){el.innerHTML='<p class="sm">Nenhuma compra encontrada.</p>';return}
+  const tot=r.reduce((a,x)=>a+x.tot,0);
+  if(CH.mode==='prod'){
+    const m=new Map();r.forEach(x=>{const k=norm(x.name),o=m.get(k)||{name:x.name,qty:0,tot:0,last:'',n:new Set()};o.qty+=x.qty;o.tot+=x.tot;if(x.d>o.last)o.last=x.d;o.n.add(x.sale);m.set(k,o)});
+    const l=[...m.values()].sort((a,b)=>b.tot-a.tot);
+    el.innerHTML=`<table><tr><th>Produto</th><th>Qtd</th><th>Compras</th><th>Última compra</th><th>Valor total</th></tr>${l.map(o=>`<tr><td>${esc(o.name)}</td><td>${o.qty}</td><td>${o.n.size}</td><td>${chBr(o.last)}</td><td><b>${R(o.tot)}</b></td></tr>`).join('')}<tr><td colspan="4"><b>Total geral</b></td><td><b>${R(tot)}</b></td></tr></table>`;
+  }else{
+    const l=r.slice().sort((a,b)=>b.d.localeCompare(a.d)||a.name.localeCompare(b.name));
+    el.innerHTML=`<table><tr><th>Data</th><th>Produto</th><th>Qtd</th><th>Valor unit.</th><th>Total</th></tr>${l.map(x=>`<tr><td>${chBr(x.d)}</td><td>${esc(x.name)}</td><td>${x.qty}</td><td>${R(x.price)}</td><td><b>${R(x.tot)}</b></td></tr>`).join('')}<tr><td colspan="4"><b>Total geral</b></td><td><b>${R(tot)}</b></td></tr></table>`;
+  }
+}
+function chCsv(){
+  const r=chRows().sort((a,b)=>b.d.localeCompare(a.d)),c=db.customers.find(x=>x.id===CH.id)||{};
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const t='﻿'+['Data;Produto;Qtd;Valor unitario;Total',...r.map(x=>[chBr(x.d),q(x.name),String(x.qty).replace('.',','),x.price.toFixed(2).replace('.',','),x.tot.toFixed(2).replace('.',',')].join(';'))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='produtos-'+norm(c.name||'cliente').replace(/\s+/g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
 /* ========= Importar clientes e fornecedores (csv / xlsx) ========= */
 const CALI={name:['nome razao social','razao social','nome completo','nome','cliente','fornecedor','empresa'],trade_name:['nome fantasia','fantasia'],
  cpf:['cpf cnpj','cpf ou cnpj','cnpj cpf','documento','cpf','cnpj'],ie:['inscricao estadual','ie'],
@@ -3742,7 +3785,7 @@ function cliForm(id){
    <button class="btn" onclick="saveCli('${id||''}')">Salvar cliente</button>
    ${id?`<button class="btn g" onclick="toggleCli('${id}')">${c.active===false?'Reativar':'Inativar'} cliente</button>`:''}
    ${c.phone?` <a class="btn g" target="_blank" rel="noopener" href="https://wa.me/55${digits(c.phone)}">WhatsApp</a>`:''}
-   ${hist.length?`<h3>Compras</h3><table>${hist.map(s=>`<tr><td>${s.created_at.slice(0,10).split('-').reverse().join('/')}</td><td>${{avista:'À vista',cartao:'Cartão',crediario:'Carnê'}[s.pay_type]}</td><td>${R(s.total)}</td>
+   ${hist.length?`<h3 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Compras <button type="button" class="btn s" onclick="cliHist('${id}')">Produtos comprados</button></h3><table>${hist.map(s=>`<tr><td>${s.created_at.slice(0,10).split('-').reverse().join('/')}</td><td>${{avista:'À vista',cartao:'Cartão',crediario:'Carnê'}[s.pay_type]}</td><td>${R(s.total)}</td>
    <td>${s.pay_type==='crediario'?`<button class="btn g s" onclick="carne('${s.id}')">Ver carnê</button> `:''}<button class="btn g s" onclick="cupom('${s.id}')">Cupom</button></td></tr>`).join('')}</table>`:''}`);
   if(id&&sb&&ADM())cliDocsLoad(id);
 }
