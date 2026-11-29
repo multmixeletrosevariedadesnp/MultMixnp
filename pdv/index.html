@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.37'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.38'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -41,6 +41,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .rmsg{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(18,128,92,.14);color:var(--ok);font-weight:600;text-align:left;font-size:14px}
 .rdone .rnew{width:100%;margin-top:8px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:13px;font-size:16px}
 .rmore{margin-top:12px;text-align:left}.rmore summary{cursor:pointer;font-weight:600;padding:6px 0}.rmo{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.rpp{display:block;margin:8px 0}.rpp input[type=checkbox]{width:auto;margin-right:6px}.rpp select{width:auto;display:inline-block}
+.rcl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;font:inherit;cursor:pointer}.rcl:hover,.rcl:focus-visible{border-color:var(--pri)}.rcl b{font-size:16px}.rcb{font-size:13px;font-weight:700;color:var(--ok)}.rcb.bad{color:var(--bad)}
 .btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.s{padding:4px 10px;font-size:13px}
@@ -2135,7 +2136,7 @@ function vRec(){
   if(REC.done)return recDone();
   const c=REC.cli,L=REC.list,tot=recTotal();
   $('#app').innerHTML=`<div class="box" style="max-width:760px;margin:0 auto"><h2>Receber parcela</h2>
-  <label for="r_q">Cliente (nome ou CPF)</label><div class="bar"><input id="r_q" autocomplete="off" placeholder="Digite o nome do cliente" value="${esc(REC.q)}" oninput="recBusca()" style="flex:1"></div>
+  <label for="r_q">Cliente: nome, CPF, CNPJ ou telefone</label><div class="bar"><input id="r_q" autocomplete="off" inputmode="search" placeholder="Ex.: Maria Silva · 123.456.789-01 · 62.008.856/0001-99" value="${esc(REC.q)}" oninput="recBusca()" onkeydown="recEnter(event)" style="flex:1">${REC.q?'<button type="button" class="btn g" onclick="REC.q=\'\';RCLIS=[];vRec();setTimeout(()=>{const i=$(\'#r_q\');if(i)i.focus()},30)" aria-label="Limpar a busca">Limpar</button>':''}</div>
   <div id="r_cs" class="cs" aria-live="polite" style="margin:6px 0"></div>
   ${c?`<h3 style="margin:10px 0 4px">${esc(c.name)}${c.phone?` <span class="sm">· ${esc(c.phone)}</span>`:''}</h3>
    ${L.length?`<div style="overflow:auto"><table><tr><th></th><th>Parcela</th><th>Vencimento</th><th style="text-align:right">Deve hoje</th><th style="text-align:right">Receber</th></tr>
@@ -2153,17 +2154,24 @@ const recTotal=()=>Object.values(REC.sel).reduce((a,v)=>a+(+v||0),0);
 let recT=null;
 function recBusca(){
   clearTimeout(recT);const v=$('#r_q').value.trim();REC.q=v;const box=$('#r_cs');if(!box)return;
-  if(v.length<3){box.innerHTML='';return}
+  if(v.length<3){box.innerHTML='<span class="sm">Digite ao menos 3 letras ou números.</span>';window.RCLIS=[];return}
   box.innerHTML='<span class="sm">Buscando…</span>';
   recT=setTimeout(async()=>{
     if(navigator.onLine===false){box.innerHTML='<span class="sm bad">Sem internet: para receber parcela o aparelho precisa estar conectado.</span>';return}
-    let r;try{r=await sb.rpc('pdv_find_customer',{q:v})}catch(e){r={error:e}}
+    let r;try{r=await sb.rpc('pdv_buscar_cliente',{q:v})}catch(e){r={error:e}}
+    if(r.error&&/pdv_buscar_cliente/.test(String(r.error.message||''))){ // banco ainda sem o v60: usa a busca antiga
+      try{const o=await sb.rpc('pdv_find_customer',{q:v});r=o.error?o:{data:(o.data||[]).map(x=>({...x,doc:x.cpf,n_abertas:null}))}}catch(e){r={error:e}}}
     if(!$('#r_cs')||$('#r_q').value.trim()!==v)return;
     if(r.error){$('#r_cs').innerHTML='<span class="sm bad">'+esc(String(r.error.message||r.error))+'</span>';return}
-    window.RCLIS=r.data||[];
-    $('#r_cs').innerHTML=window.RCLIS.length?window.RCLIS.map((c,i)=>`<button type="button" class="btn g s" onclick="recPick(${i})">${esc(c.name)}${c.cpf?' · '+esc(c.cpf):''}</button>`).join(' '):'<span class="sm">Nenhum cliente encontrado.</span>';
-  },350);
+    const L=window.RCLIS=(r.data||[]).map(c=>({...c,cpf:c.doc!==undefined?c.doc:c.cpf}));
+    const d=digits(v);
+    if(L.length===1&&(d.length===11||d.length===14)&&digits(L[0].cpf||'')===d)return recPick(0); // CPF/CNPJ inteiro e único: já abre as parcelas
+    $('#r_cs').innerHTML=L.length?L.map((c,i)=>`<button type="button" class="rcl" onclick="recPick(${i})"><b>${esc(c.name)}</b>
+      <span class="sm">${[c.cpf?docBR(c.cpf):'',c.phone||''].filter(Boolean).map(esc).join(' · ')||'sem CPF/telefone no cadastro'}</span>
+      ${c.n_abertas==null?'':c.n_abertas>0?`<span class="rcb ${c.atrasadas>0?'bad':''}">${c.n_abertas} parcela${c.n_abertas>1?'s':''} em aberto · ${R(c.aberto)}${c.atrasadas>0?` · ${c.atrasadas} atrasada${c.atrasadas>1?'s':''}`:''}</span>`:'<span class="sm">nenhuma parcela em aberto</span>'}</button>`).join(''):'<span class="sm">Nenhum cliente encontrado. Confira o nome, CPF, CNPJ ou telefone.</span>';
+  },300);
 }
+function recEnter(ev){if(ev.key==='Enter'){ev.preventDefault();if((window.RCLIS||[]).length)recPick(0);else recBusca()}}
 async function recPick(i){
   const c=(window.RCLIS||[])[i];if(!c)return;REC.cli=c;REC.list=[];REC.sel={};REC.rid=uid();REC.q=c.name;
   $('#r_cs').innerHTML='<span class="sm">Buscando parcelas…</span>';
