@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.77'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.79'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -3538,7 +3538,7 @@ async function finish(){
 }
 
 /* ========= Clientes ========= */
-let cq='',showInat=false,ckind='todos';
+let cq='',showInat=false,ckind='todos',cstat='todos',cord='nome';
 const digits=v=>(v||'').replace(/\D/g,'');
 const SV=()=>db.sales.filter(s=>!s.legacy); // vendas de verdade: fora o fiado antigo (saldo anterior)
 const owed=id=>db.installments.filter(i=>!i.paid_at&&!i.canceled_at&&db.sales.some(s=>s.id===i.sale_id&&s.customer_id===id));
@@ -3548,21 +3548,52 @@ function cliFilter(){
     (!cq.trim()||norm([c.name,c.trade_name,c.email,c.city,c.district,c.ie].join(' ')).includes(k)||(d&&(digits(c.cpf).includes(d)||digits(c.phone).includes(d)))))
     .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
+function fmtFone(p){let d=digits(p);if(!d)return'';if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);
+  if(d.length===11)return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return String(p||'')}
+function cliInfo(){ // situação de cada cliente (1 passada só): saldo, atraso, próximo vencimento, última compra
+  const today=now().slice(0,10),sc=new Map(),last=new Map(),M=new Map();
+  SV().forEach(s=>{if(s.canceled_at)return;sc.set(s.id,s.customer_id);if(s.customer_id){const d=(s.created_at||'').slice(0,10);if(d>(last.get(s.customer_id)||''))last.set(s.customer_id,d)}});
+  db.sales.forEach(s=>{if(!sc.has(s.id)&&!s.canceled_at)sc.set(s.id,s.customer_id)}); // inclui saldo anterior (legado) no que está em aberto
+  db.installments.forEach(i=>{if(i.paid_at||i.canceled_at)return;const cid=sc.get(i.sale_id);if(!cid)return;
+    const o=M.get(cid)||{saldo:0,n:0,atr:0,atrDias:0,prox:'',atrN:0};o.saldo+=+i.amount||0;o.n++;
+    if(i.due_date<today){o.atr+=+i.amount||0;o.atrN++;const dd=dayDiff(today,i.due_date);if(dd>o.atrDias)o.atrDias=dd}else if(!o.prox||i.due_date<o.prox)o.prox=i.due_date;
+    M.set(cid,o)});
+  return{M,last,today};
+}
+function cliSt(c,I){const o=I.M.get(c.id);if(c.kind==='fornecedor')return'forn';if(o&&o.atr>0)return'atraso';if(o)return'saldo';return I.last.get(c.id)?'emdia':'sem'}
+function cliChip(k,l,n){return`<button type="button" class="btn ${cstat===k?'':'g'} s" onclick="cstat='${k}';cliList()">${l}${n!=null?' <b>'+n+'</b>':''}</button>`}
 function vCli(){
   $('#app').innerHTML=`<div class="bar"><input placeholder="Buscar por nome, fantasia, CPF/CNPJ, telefone, e-mail ou cidade" value="${esc(cq)}" oninput="cq=this.value;cliList()">
   <select style="max-width:170px" onchange="ckind=this.value;cliList()"><option value="todos" ${ckind==='todos'?'selected':''}>Todos</option><option value="cliente" ${ckind==='cliente'?'selected':''}>Clientes</option><option value="fornecedor" ${ckind==='fornecedor'?'selected':''}>Fornecedores</option></select>
+  <select style="max-width:210px" aria-label="Ordenar" onchange="cord=this.value;cliList()">${[['nome','Ordem: nome (A-Z)'],['saldo','Maior saldo em aberto'],['atraso','Mais atrasados'],['recente','Comprou há pouco'],['antigo','Sem comprar há mais tempo']].map(([k,l])=>`<option value="${k}" ${cord===k?'selected':''}>${l}</option>`).join('')}</select>
   <button class="btn" onclick="cliForm()">Novo cadastro</button></div>
-  <div class="bar" style="align-items:center"><label class="sm" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" style="width:auto" ${showInat?'checked':''} onchange="showInat=this.checked;cliList()"> Mostrar inativos</label>
+  <div id="csum"></div>
+  <div class="bar" style="align-items:center"><label class="sm" style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;margin:0;padding:0;flex:none" ${showInat?'checked':''} onchange="showInat=this.checked;cliList()"> Mostrar inativos</label>
   <details class="more"><summary class="btn g s">Mais ações ▾</summary><div><button class="btn g s" onclick="pagCfg()">Média de atraso (exibir)</button><button class="btn g s" onclick="cliImpOpen()">Importar planilha</button><button class="btn g s" onclick="cliExport('xlsx')">Exportar Excel</button><button class="btn g s" onclick="cliExport('csv')">Exportar CSV</button></div></details><span class="sm" id="cn" style="margin:0"></span></div>
   <div id="cl" style="overflow:auto"></div>`;cliList();
 }
+function cliZap(id){const c=db.customers.find(x=>x.id===id)||{},I=cliInfo(),o=I.M.get(id);
+  window.open('https://wa.me/'+waTel(c.phone)+(o&&o.atr>0?'?text='+encodeURIComponent(extratoTxt(id)):''),'_blank','noopener')}
 function cliList(){
-  const l=cliFilter(),today=now().slice(0,10);
+  const I=cliInfo(),base=cliFilter(),today=I.today;
+  const cnt={atraso:0,saldo:0,emdia:0,sem:0};let totAb=0,totAt=0;
+  base.forEach(c=>{const st=cliSt(c,I);if(cnt[st]!=null)cnt[st]++;const o=I.M.get(c.id);if(o&&st!=='forn'){totAb+=o.saldo;totAt+=o.atr}});
+  let l=base.filter(c=>cstat==='todos'||cliSt(c,I)===cstat);
+  const g=c=>I.M.get(c.id)||{saldo:0,atrDias:0,atr:0};
+  const ord={nome:null,saldo:(a,b)=>g(b).saldo-g(a).saldo,atraso:(a,b)=>g(b).atrDias-g(a).atrDias||g(b).atr-g(a).atr,
+    recente:(a,b)=>(I.last.get(b.id)||'').localeCompare(I.last.get(a.id)||''),
+    antigo:(a,b)=>(I.last.get(a.id)||'0000').localeCompare(I.last.get(b.id)||'0000')}[cord];
+  if(ord)l=l.slice().sort(ord);
   $('#cn').textContent=l.length+(l.length===1?' cadastro':' cadastros');
-  $('#cl').innerHTML=l.length?`<table><tr><th>Nome</th><th>CPF / CNPJ</th><th>Telefone</th><th>Cidade</th><th>Em aberto</th><th></th></tr>${l.map(c=>{const o=owed(c.id),late=o.some(i=>i.due_date<today),forn=c.kind==='fornecedor';
-  return`<tr><td>${esc(c.name)} ${forn?'<span class="tag">fornecedor</span>':''}${c.person_type==='PJ'?' <span class="tag">PJ</span>':''}${c.active===false?' <span class="tag">inativo</span>':''}${c.trade_name?`<div class="sm">${esc(c.trade_name)}</div>`:''}${!forn&&pagG().cli?`<div>${pagTag(c.id)}</div>`:''}</td><td>${esc(c.cpf)}</td><td>${esc(c.phone)}</td><td>${esc(c.city||'')}${c.uf?'/'+esc(c.uf):''}</td>
-  <td>${forn?'—':o.length?`<span class="${late?'bad':''}">${R(o.reduce((s,i)=>s+i.amount,0))} (${o.length} parc.)</span>`:'<span class="ok">Em dia</span>'}</td>
-  <td style="white-space:nowrap"><button class="btn g s" onclick="cliForm('${c.id}')">Abrir</button>${o.length?` <button class="btn g s" onclick="extratoOpen('${c.id}')">Extrato</button>`:''}</td></tr>`}).join('')}</table>`:(window.__syncing&&!db.customers.length?skel(6):empty('Nenhum cadastro encontrado',cq.trim()?'Tente outro termo de busca.':'Cadastre o primeiro cliente ou importe uma planilha.',`<button class="btn" onclick="cliForm()">Novo cadastro</button>`));
+  $('#csum').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 8px"><div class="card" style="padding:8px 12px"><span class="sm">A receber (parcelas em aberto)</span><br><b style="font-size:20px">${R(totAb)}</b></div><div class="card" style="padding:8px 12px"><span class="sm">Em atraso</span><br><b style="font-size:20px" class="${totAt>0?'bad':''}">${R(totAt)}</b> <span class="sm">${cnt.atraso} cliente${cnt.atraso===1?'':'s'}</span></div></div>
+  <div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${cliChip('todos','Todos')}${cliChip('atraso','Em atraso',cnt.atraso)}${cliChip('saldo','Com saldo a vencer',cnt.saldo)}${cliChip('emdia','Em dia',cnt.emdia)}${cliChip('sem','Sem compras',cnt.sem)}</div>`;
+  $('#cl').innerHTML=l.length?`<table><tr><th>Nome</th><th>CPF / CNPJ</th><th>Telefone</th><th>Cidade</th><th>Última compra</th><th>Em aberto</th><th></th></tr>${l.map(c=>{const o=I.M.get(c.id),st=cliSt(c,I),forn=st==='forn',lb=I.last.get(c.id);
+  const ab=forn?'—':st==='atraso'?`<span class="bad"><b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm bad">Atrasado há ${o.atrDias} dia${o.atrDias>1?'s':''}${o.atrN>1?' · '+o.atrN+' parcelas':''}</div></span>`
+    :st==='saldo'?`<b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm">Próximo vencimento ${fmtD(o.prox)}${(()=>{const d=dayDiff(o.prox,today);return d===0?' (hoje)':d===1?' (amanhã)':d>0&&d<=30?' (em '+d+' dias)':''})()}</div>`
+    :st==='emdia'?'<span class="ok">Em dia</span>':'<span class="sm">Sem compras</span>';
+  return`<tr><td>${esc(c.name)} ${forn?'<span class="tag">fornecedor</span>':''}${c.person_type==='PJ'?' <span class="tag">PJ</span>':''}${c.active===false?' <span class="tag">inativo</span>':''}${c.trade_name?`<div class="sm">${esc(c.trade_name)}</div>`:''}${!forn&&pagG().cli?`<div>${pagTag(c.id)}</div>`:''}</td><td>${esc(c.cpf)}</td><td style="white-space:nowrap">${esc(fmtFone(c.phone))}</td><td>${esc(c.city||'')}${c.uf?'/'+esc(c.uf):''}</td>
+  <td style="white-space:nowrap">${lb?fmtD(lb):'<span class="sm">—</span>'}</td><td>${ab}</td>
+  <td style="white-space:nowrap"><button class="btn g s" onclick="cliForm('${c.id}')">Abrir</button>${forn?'':` <button class="btn g s" onclick="cliHist('${c.id}')" title="Produtos que o cliente já comprou">Produtos</button>`} <button class="btn g s" onclick="extratoOpen('${c.id}')" style="${o?'':'visibility:hidden'}" ${o?'':'tabindex="-1" aria-hidden="true"'}>Extrato</button>${c.phone?` <button class="btn g s" onclick="cliZap('${c.id}')" title="${st==='atraso'?'Cobrar pelo WhatsApp (já leva o extrato)':'Abrir conversa no WhatsApp'}">WhatsApp</button>`:''}</td></tr>`}).join('')}</table>`:(window.__syncing&&!db.customers.length?skel(6):empty('Nenhum cadastro encontrado',cq.trim()||cstat!=='todos'?'Tente outro termo de busca ou outro filtro.':'Cadastre o primeiro cliente ou importe uma planilha.',`<button class="btn" onclick="cliForm()">Novo cadastro</button>`));
 }
 
 /* ===== Histórico de produtos comprados pelo cliente ===== */
@@ -3584,7 +3615,7 @@ function chPg(s){const n=Math.max(1,+s.n_inst||1);
 function chPgList(set){return [...set].sort((a,b)=>(parseInt(b.replace(/\D/g,''))||0)-(parseInt(a.replace(/\D/g,''))||0)).join(', ')}
 function chAtraso(){ // média de atraso do cliente (todas as parcelas), com texto pronto
   const a=pagAvg(CH.id,0);if(!a.n)return{n:0,txt:'sem parcelas ainda',cl:''};
-  const v=a.avg,tx=v<-0.05?'adianta em média '+fSg(-v).replace('−','')+' dia(s)':v<=0.5?'paga em dia':'atrasa em média '+fSg(v).replace('+','')+' dia(s)';
+  const v=a.avg,tx=v<-0.05?'adianta em média '+Math.abs(v).toFixed(1).replace('.',',')+' dia(s)':v<=0.5?'paga em dia':'atrasa em média '+fSg(v).replace('+','')+' dia(s)';
   return{n:a.n,v,txt:tx+' ('+a.n+' parcela'+(a.n>1?'s':'')+')',cl:v<=0.5?'ok':v<=5?'':'bad'};
 }
 function chBr(d){return d?d.split('-').reverse().join('/'):''}
@@ -3732,6 +3763,16 @@ async function chPdfZap(){
   let bl;try{const{pages}=await chPages();bl=chPdfBlob(pages)}catch(e){chMsg('');alert('Não consegui gerar o PDF: '+(e&&e.message||e));return}
   const c=db.customers.find(x=>x.id===CH.id)||{},nome=chNome('pdf'),leg='Produtos comprados - '+(CO().trade_name||CO().legal_name||'MultMix');
   try{const f=new File([bl],nome,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){chMsg('');await navigator.share({files:[f],text:leg});return}}catch(e){if(e&&e.name==='AbortError'){chMsg('');return}}
+  if(window.mmDesk){ // Windows: copia o PDF, abre o WhatsApp e cola como anexo (sem pedir "salvar")
+    if(mmDesk.clipFile){
+      let ok=false;try{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(bl)});ok=!!(await mmDesk.clipFile(u,nome))}catch(e){}
+      if(ok){window.open('https://wa.me/'+waTel(c.phone),'_blank','noopener');const env=localStorage.mm_wa_enter==='1';
+        chMsg(mmDesk.colar?(env?'WhatsApp aberto. Anexando e enviando o PDF sozinho… (se não sair: clique na caixa de mensagem, cole com Ctrl+V e envie.)':'WhatsApp aberto. Anexando o PDF… confira o cliente e aperte Enter para enviar. (Se não aparecer: clique na caixa de mensagem e cole com Ctrl+V.)'):'PDF copiado. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.');
+        if(mmDesk.colar)mmDesk.colar(3500,env);return}
+    }
+    chMsg('Este programa ainda não envia PDF direto; mandando o resumo como imagem. (Instalando a versão nova do MultMix no Windows, o PDF vai direto.)');
+    return chImgZap();
+  }
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
   window.open('https://wa.me/'+waTel(c.phone)+'?text='+encodeURIComponent(leg+'\n(arquivo em PDF a seguir)'),'_blank','noopener');
   chMsg('PDF salvo na pasta Downloads ('+nome+'). Na conversa do WhatsApp que abriu: clique no clipe, escolha Documento e selecione o PDF.');
@@ -5844,7 +5885,7 @@ function pagDays(cid){ // dias de atraso (com sinal) de cada parcela já paga ou
 function pagAvg(cid,n){const g=pagG(),d=pagDays(cid),N=n==null?+g.n:n,u=N>0?d.slice(-N):d;return{n:u.length,avg:u.length?u.reduce((a,b)=>a+b,0)/u.length:0}}
 function pagTag(cid){
   if(!cid)return'';const a=pagAvg(cid);if(!a.n)return'';
-  const cl=a.avg<=0.5?'ok':a.avg<=5?'':'bad',tx=a.avg<-0.05?'adianta em média '+fSg(-a.avg).replace('−','')+' d':a.avg<=0.5?'paga em dia':'atrasa em média '+fSg(a.avg).replace('+','')+' d';
+  const cl=a.avg<=0.5?'ok':a.avg<=5?'':'bad',tx=a.avg<-0.05?'adianta em média '+Math.abs(a.avg).toFixed(1).replace('.',',')+' d':a.avg<=0.5?'paga em dia':'atrasa em média '+fSg(a.avg).replace('+','')+' d';
   return`<span class="sm ${cl}" title="Média de atraso nas últimas ${a.n} parcelas (negativo = pagou antes do vencimento)"${cl===''?' style="color:#b7791f"':''}>Pagador: ${tx} (${a.n} parc.)</span>`;
 }
 function pagCfg(){
