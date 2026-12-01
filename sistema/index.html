@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.82'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.83'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -2030,6 +2030,7 @@ function vEmp(){
   <div><label>Cartão: % em cima do à vista</label><input id="e_pc_card" type="number" step="0.1" value="${esc(PCFG().card)}" placeholder="ex.: 12"></div>
   <div><label>Carnê: % em cima do à vista</label><input id="e_pc_credit" type="number" step="0.1" value="${esc(PCFG().credit)}" placeholder="ex.: 30"></div>
   <div><label>Arredondar preços calculados</label><select id="e_pc_round">${[['none','Não arredondar (centavos)'],['90','Terminar em ,90 (ex.: 201,90)'],['int','Real inteiro para cima (ex.: 202,00)']].map(([k,l])=>`<option value="${k}" ${PCFG().round===k?'selected':''}>${l}</option>`).join('')}</select></div></div></div>
+  ${pcCatUi()}
   <div style="margin:14px 0"><b>Preços mostrados no catálogo</b>
   <p class="sm" style="margin:2px 0 8px">Desmarque o que você não quer exibir aos clientes. Vale para todos os produtos. Para esconder só em um produto, deixe o preço dele em branco.</p>
   <label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="e_show_cash" style="width:auto" ${c.show_cash!==false?'checked':''}> Preço à vista</label>
@@ -2162,7 +2163,9 @@ function saveEmp(){
   { // porcentagens padrão (SQL v48): só envia se preenchidas ou se já existiam
     const pc={mk:pcN($('#e_pc_mk').value),card:pcN($('#e_pc_card').value),credit:pcN($('#e_pc_credit').value),round:$('#e_pc_round').value};
     if([pc.mk,pc.card,pc.credit].some(x=>x!=null&&(x<0||x>1000)))return alert('Porcentagem fora do normal (0 a 1000%).');
-    if(pc.mk!=null||pc.card!=null||pc.credit!=null||pc.round!=='none'||'price_cfg' in CO())row.price_cfg={mk:pc.mk??'',card:pc.card??'',credit:pc.credit??'',round:pc.round};
+    let cr;try{cr=pcCatRead()}catch(e){return alert(e.message)}
+    window.__pcMud=cr.mud;
+    if(pc.mk!=null||pc.card!=null||pc.credit!=null||pc.round!=='none'||Object.keys(cr.cats).length||'price_cfg' in CO())row.price_cfg={mk:pc.mk??'',card:pc.card??'',credit:pc.credit??'',round:pc.round,cats:cr.cats};
   }
   const cm=+$('#e_cob_multa').value,cj=+$('#e_cob_juro').value,cc=+$('#e_cob_car').value;
   if(!(cm>=0&&cm<=COB_MAX.multa))return alert('A multa por atraso não pode passar de 2% (Código de Defesa do Consumidor).');
@@ -2181,7 +2184,10 @@ function saveEmp(){
   master(async()=>{put('company',row);
     if(cobMudou&&sb){const{error}=await sb.from('app_settings').upsert({key:'cobranca_cfg',value:cobNew,updated_at:now()});if(error)return alert('Não consegui salvar multa e juros: '+error.message+' (precisa do supabase-v27.sql)');cobApply(cobNew);try{localStorage.mm_cobcfg=JSON.stringify(cobNew)}catch(e){}}if(pixRow)put('company_private',pixRow);
     if(tmodoMudou&&sb){const{error}=await sb.from('app_settings').upsert({key:'ibpt_cfg',value:{modo:tmodo},updated_at:now()});if(error)alert('Não consegui salvar a fonte dos tributos: '+error.message+' (rode o supabase-v29.sql)');else{IBM={...(IBM||{t:0,v:null}),modo:tmodo};try{localStorage.mm_ibpt=JSON.stringify(IBM)}catch(e){}}}
-    alert('Dados da empresa salvos.');render()});
+    alert('Dados da empresa salvos.');render();
+    const mud=window.__pcMud||[];window.__pcMud=[];
+    if(mud.length){const ks=mud.map(catKey),ids=db.products.filter(p=>p.active!==false&&ks.includes(catKey(p.category))).map(p=>p.id);
+      if(ids.length&&confirm(`A margem mudou em: ${mud.join(', ')}.\n\nQuer ver os preços novos desses ${ids.length} produto(s) agora? (você confere antes de aplicar)`))pcLote(ids)}});
 }
 
 /* ========= UX: busca global, tema, estados vazios, menu "Mais" ========= */
@@ -3088,7 +3094,7 @@ function prodForm(id){
   const v=(k)=>esc(p[k]??'');
   modal(`<h2>${id?'Editar':'Novo'} produto</h2><p class="sm">Cartão e carnê são opcionais: o catálogo mostra só as formas de pagamento que você preencher.</p><div class="f">
    <div class="w"><label>Nome</label><input id="f_name" value="${v('name')}"></div>
-   <div><label>Categoria (escolha ou digite uma nova)</label><input id="f_category" list="catlist" autocomplete="off" value="${v('category')}"><datalist id="catlist">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div><label>Categoria (escolha ou digite uma nova)</label><input id="f_category" list="catlist" autocomplete="off" value="${v('category')}" oninput="prodCat()" onchange="prodCat()"><div id="f_cathint" class="sm"></div><datalist id="catlist">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
    <div><label>Código interno</label><input value="${p.internal_code?p.internal_code:(id?'sem código (categoria sem faixa)':'automático ao salvar')}" readonly style="background:var(--line);font-weight:700" aria-readonly="true"></div>
    <div><label>Estoque</label><input id="f_stock" type="number" value="${v('stock')}"></div>
    <div><label>Preço de custo (R$)</label><input id="f_cost" type="number" step="0.01" min="0" value="${v('cost')}" oninput="prodMk('cost')" placeholder="vem da nota (XML)"></div>
@@ -3125,7 +3131,7 @@ function prodForm(id){
    <div id="kitrows">${kitArr(p).map(c=>kitRow(p.id||'',c)).join('')}</div><label style="margin-top:6px">Buscar peça (nome, código interno, código de barras, código do fornecedor ou categoria)</label><input id="kitq" type="search" autocomplete="off" placeholder="Digite para buscar e toque na peça para adicionar" oninput="kitSearch('${p.id||''}')" onkeydown="kitEnter('${p.id||''}',event)"><div id="kitres" class="pres"></div><div class="sm" id="kitst" style="margin-top:6px"></div></div></div>
    <div><label>No catálogo?</label><select id="f_active"><option value="true" ${p.active!==false?'selected':''}>Sim</option><option value="false" ${p.active===false?'selected':''}>Não</option></select></div></div>
    <button class="btn" onclick="saveProd('${p.id||''}')">Salvar produto</button>${p.id?` <button class="btn g" onclick="prodToggle('${p.id}',true)">${p.active===false?'Reativar produto':'Inativar produto'}</button>`:''}`);
-  pcInit(p);prodMarg();kitUi();
+  pcInit(p);prodCat(true);prodMarg();kitUi();
 }
 function prodMarg(){
   const c=$('#f_cost').value,el=$('#f_marg');if(!el)return;
@@ -3134,7 +3140,29 @@ function prodMarg(){
   el.innerHTML=`<div class="prices">${L||'<p class="sm">Digite o preço de venda para ver a margem.</p>'}</div>`;
 }
 /* ===== Preços automáticos por porcentagem: só PREENCHEM os três preços (à vista, cartão, carnê); venda e nota usam os preços como sempre ===== */
-const PCFG=()=>{const c=CO().price_cfg||{};return{mk:c.mk??'',card:c.card??'',credit:c.credit??'',round:['none','90','int'].includes(c.round)?c.round:'none'}};
+const PCFG=()=>{const c=CO().price_cfg||{};return{mk:c.mk??'',card:c.card??'',credit:c.credit??'',round:['none','90','int'].includes(c.round)?c.round:'none',cats:(c.cats&&typeof c.cats==='object')?c.cats:{}}};
+function pcCatUi(){
+  const d=PCFG(),n={};db.products.forEach(p=>{const c=String(p.category||'').trim();if(c)n[c]=(n[c]||0)+1});
+  const L=cats();
+  return`<div style="margin:14px 0"><b>Margem por categoria</b>
+  <p class="sm" style="margin:2px 0 8px">Marque <b>Ativa</b> e digite a margem para a categoria ter a sua própria porcentagem sobre o custo (ex.: Áudio e vídeo 60%). Desmarcada, a categoria usa a margem padrão acima (${d.mk===''?'—':d.mk+'%'}). Cartão e carnê continuam com as % de cima, sempre em cima do à vista.</p>
+  ${L.length?`<div class="tw" style="max-height:340px;overflow:auto"><table><tr><th>Categoria</th><th>Produtos</th><th>Ativa</th><th>Margem (%)</th></tr>${L.map((c,i)=>{const r=d.cats[catKey(c)]||{};return`<tr><td>${esc(c)}</td><td>${n[c]||0}</td>
+  <td><input type="checkbox" class="pcc_on" data-i="${i}" style="width:22px;height:22px" ${r.on?'checked':''} onchange="this.closest('tr').querySelector('.pcc_mk').disabled=!this.checked"></td>
+  <td><input type="number" class="pcc_mk" data-i="${i}" step="0.1" style="max-width:110px" value="${r.mk??''}" placeholder="${d.mk===''?'ex.: 60':d.mk}" ${r.on?'':'disabled'}></td></tr>`}).join('')}</table></div>`:'<p class="sm">Cadastre categorias nos produtos para usar esta opção.</p>'}</div>`;
+}
+function pcCatRead(){ // lê a tabela da Empresa; devolve {cats, mudou:[nomes]}
+  const L=cats(),old=PCFG().cats,out={},mud=[];
+  document.querySelectorAll('.pcc_on').forEach(cb=>{const c=L[+cb.dataset.i],mk=pcN(document.querySelector('.pcc_mk[data-i="'+cb.dataset.i+'"]').value);
+    if(cb.checked&&mk==null)throw new Error('Digite a margem da categoria "'+c+'" ou desmarque Ativa.');
+    if(mk!=null&&(mk<0||mk>1000))throw new Error('Margem fora do normal em "'+c+'" (0 a 1000%).');
+    const k=catKey(c),o=old[k]||{};if(cb.checked||mk!=null)out[k]={on:cb.checked,mk:mk??''};
+    const antes=o.on&&pcN(o.mk)!=null?+o.mk:null,dep=cb.checked?mk:null;if(antes!==dep)mud.push(c)});
+  Object.keys(old).forEach(k=>{if(!(k in out)&&!L.some(c=>catKey(c)===k))out[k]=old[k]}); // categoria sem produto hoje: mantém a regra
+  return{cats:out,mud};
+}
+const catKey=c=>String(c||'').trim().toLowerCase();
+function catRule(cat){const r=PCFG().cats[catKey(cat)];return r&&r.on&&pcN(r.mk)!=null?r:null} // margem da categoria, só se estiver ativa
+function catMk(cat){const r=catRule(cat);return r?+r.mk:pcN(PCFG().mk)} // margem que vale para a categoria (ou o padrão da loja)
 function pcRound(v,r){v=+v;if(!(v>0))return 0;if(r==='int')return Math.ceil(v-0.004);if(r==='90'){const b=Math.floor(v);return b+0.9>=v-0.004?b+0.9:b+1.9}return Math.round(v*100)/100}
 const pcN=v=>v===''||v==null||isNaN(+v)?null:+v;
 const pcFmt=n=>(Math.round(n*10)/10).toString();
@@ -3156,9 +3184,18 @@ function prodMk(src){ // src: qual campo a pessoa mexeu
   if(src==='credit'&&cash>0&&+g('f_price_credit')>0)$('#f_pcred').value=pcFmt((+g('f_price_credit')/cash-1)*100);
   prodMarg();
 }
-function pcInit(p){ // ao abrir: % guardada no produto; senão a real (dos preços atuais); produto novo: padrão da loja
+function prodCat(abrindo){ // margem da categoria no cadastro do produto
+  const el=$('#f_cathint'),mkEl=$('#f_mk');if(!el||!mkEl)return;
+  const cat=$('#f_category').value,r=catRule(cat);
+  if(!r){el.innerHTML='';return}
+  const novo=!$('#f_category').dataset.pid,atual=pcN(mkEl.value),mk=+r.mk;
+  if(Math.abs((atual??-1)-mk)<0.05){el.innerHTML=`<span class="ok">Usando a margem da categoria: ${pcFmt(mk)}%</span>`;return}
+  if(!abrindo&&novo&&(atual==null||Math.abs(atual-(pcN(PCFG().mk)??-1))<0.05)){mkEl.value=pcFmt(mk);prodMk('mk');el.innerHTML=`<span class="ok">Usando a margem da categoria: ${pcFmt(mk)}%</span>`;return}
+  el.innerHTML=`Esta categoria usa <b>${pcFmt(mk)}%</b> de margem. <button type="button" class="btn g s" onclick="$('#f_mk').value='${pcFmt(mk)}';prodMk('mk');prodCat()">Usar ${pcFmt(mk)}%</button>`;
+}
+function pcInit(p){ {const c=$('#f_category');if(c)c.dataset.pid=p.id||''} // ao abrir: % guardada no produto; senão a real (dos preços atuais); produto novo: padrão da loja
   const d=PCFG(),cash=+p.price_cash,cost=+p.cost,put=(id,v)=>{const e=$('#'+id);if(e&&v!=null&&v!=='')e.value=v};
-  if(!p.id){put('f_mk',d.mk);put('f_pcard',d.card);put('f_pcred',d.credit);return}
+  if(!p.id){put('f_mk',catRule(p.category)?pcFmt(catMk(p.category)):d.mk);put('f_pcard',d.card);put('f_pcred',d.credit);return}
   // a % guardada só vale se ainda gera o preço atual (com o arredondamento); se o preço mudou por outro caminho, mostra a % real
   const ok=(stored,base,price)=>stored!=null&&base>0&&+price>0&&(Math.abs(pcRound(base*(1+ +stored/100),d.round)-+price)<0.011||Math.abs(Math.round(base*(1+ +stored/100)*100)/100-+price)<0.011);
   const real=(base,price)=>base>0&&+price>0?pcFmt((+price/base-1)*100):'';
@@ -3176,8 +3213,9 @@ function pcLote(ids){
    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pl_cash" style="width:auto" checked onchange="pcPrev()"> À vista (custo + margem)</label>
    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pl_card" style="width:auto" checked onchange="pcPrev()"> Cartão</label>
    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pl_cred" style="width:auto" checked onchange="pcPrev()"> Carnê</label>
-   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pl_def" style="width:auto" onchange="pcPrev()"> Usar o padrão da loja em todos (ignora o % de cada produto)</label></div>
-  <p class="sm">Padrão da loja: margem ${d.mk===''?'—':d.mk+'%'} · cartão ${d.card===''?'—':'+'+d.card+'%'} · carnê ${d.credit===''?'—':'+'+d.credit+'%'} · arredondar: ${{none:'não',90:'final ,90',int:'real inteiro'}[d.round]}</p>
+   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pl_catr" style="width:auto" checked onchange="pcPrev()"> Usar a margem da categoria (nas categorias com margem ativa)</label>
+   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pl_def" style="width:auto" onchange="pcPrev()"> Usar o padrão da loja nos demais (ignora o % de cada produto)</label></div>
+  <p class="sm">${Object.entries(d.cats).filter(([k,r])=>r.on&&pcN(r.mk)!=null).length?'Margem por categoria ativa: '+cats().filter(c=>catRule(c)).map(c=>esc(c)+' '+pcFmt(catMk(c))+'%').join(' · ')+'<br>':''}Padrão da loja: margem ${d.mk===''?'—':d.mk+'%'} · cartão ${d.card===''?'—':'+'+d.card+'%'} · carnê ${d.credit===''?'—':'+'+d.credit+'%'} · arredondar: ${{none:'não',90:'final ,90',int:'real inteiro'}[d.round]}</p>
   <div id="pl_prev"></div>
   <div class="bar"><button class="btn" id="pl_ok" onclick="pcLoteOk()">Aplicar</button><button class="btn g" onclick="closeM()">Fechar</button></div>`);
   PCL.base=base;pcPrev();
@@ -3185,7 +3223,7 @@ function pcLote(ids){
 function pcPlan(){
   const d=PCFG(),r=d.round,def=$('#pl_def').checked,L=[];
   for(const p of PCL.base){
-    const mk=def?pcN(d.mk):(p.mk_cash!=null?+p.mk_cash:pcN(d.mk)),pc=def?pcN(d.card):(p.pct_card!=null?+p.pct_card:pcN(d.card)),pr=def?pcN(d.credit):(p.pct_credit!=null?+p.pct_credit:pcN(d.credit));
+    const cr=$('#pl_catr')&&$('#pl_catr').checked?catRule(p.category):null,mk=cr?+cr.mk:def?pcN(d.mk):(p.mk_cash!=null?+p.mk_cash:catMk(p.category)),pc=def?pcN(d.card):(p.pct_card!=null?+p.pct_card:pcN(d.card)),pr=def?pcN(d.credit):(p.pct_credit!=null?+p.pct_credit:pcN(d.credit));
     let cash=+p.price_cash||0;const n={};
     if($('#pl_cash').checked&&+p.cost>0&&mk!=null){const v=pcRound(+p.cost*(1+mk/100),r);if(Math.abs(v-cash)>0.004){n.price_cash=v;n.mk_cash=mk}cash=v}
     if($('#pl_card').checked&&cash>0&&pc!=null&&+p.price_card>0){const v=pcRound(cash*(1+pc/100),r);if(Math.abs(v-(+p.price_card||0))>0.004){n.price_card=v;n.pct_card=pc}}
