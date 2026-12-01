@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>window.APP_VERSION='1.12.3'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Catálogo"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Catálogo"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Catálogo</title>
+<script>window.APP_VERSION='1.12.5'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Catálogo"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Catálogo"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Catálogo</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--wa:#128c4a}
@@ -297,6 +297,7 @@ async function load(){
   bag=bag.filter(i=>prod(i.id)&&!(prod(i.id).stock<=0));saveBag();
   list();
   const m=location.hash.match(/p=([\w-]+)/);if(m&&prod(m[1]))detail(m[1]);
+  try{mascShow(!!(m||/^#carne/.test(location.hash)))}catch(e){}
 }
 /* busca: ignora acento, maiúscula e pontuação; várias palavras em qualquer ordem; acha também nome abreviado (liquidificador → LIQ.MONDIAL) */
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -613,5 +614,50 @@ applyVm();
 load();
 </script>
 <script src="pwa.js" defer></script>
+
+<style>
+#masc{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);opacity:0;transition:opacity .3s}
+#masc.on{opacity:1}
+#masc img.r{position:absolute;left:0;bottom:0;height:min(62vh,440px);max-width:62vw;object-fit:contain;object-position:left bottom;transform:translateX(-110%);transition:transform .55s cubic-bezier(.2,.9,.3,1.2)}
+#masc.on img.r{transform:none}
+#masc .bal{position:absolute;right:14px;bottom:calc(min(62vh,440px) - 40px);width:min(250px,58vw);background:#fff;color:#101828;border-radius:18px;padding:14px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:scale(.6);opacity:0;transition:all .35s .4s;transform-origin:left bottom}
+#masc.on .bal{transform:none;opacity:1}
+#masc .bal:after{content:"";position:absolute;left:26px;bottom:-14px;border:14px solid transparent;border-top-color:#fff;border-bottom:0}
+#masc .bal b{display:block;font-size:19px;margin-bottom:4px}
+#masc .bal p{margin:0 0 10px;line-height:1.38;font-size:15px;white-space:pre-line}
+#masc .bal a,#masc .bal button.go{display:block;width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:12px;font:800 15px system-ui,sans-serif;text-align:center;text-decoration:none;background:var(--tag,#ffc21a);color:#101828;cursor:pointer}
+#masc .bal a.wa{background:#25d366;color:#fff}
+#masc .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#101828;font:800 20px system-ui;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#mascmini{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:11;width:64px;height:64px;border-radius:50%;border:3px solid var(--tag,#ffc21a);background:var(--pri,#00468f);overflow:hidden;padding:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#mascmini img{width:100%;height:118%;object-fit:cover;object-position:top}
+@media print{#masc,#mascmini{display:none!important}}
+</style>
+<script>
+/* Mascote de boas-vindas (Sistema > Empresa > Aparência). Aparece 1 vez por dia; depois fica pequeno no canto. */
+function mascCfg(){const m=((CO&&CO.theme_cfg)||{}).masc;return m&&m.on&&m.img?m:null}
+function mascShow(pular){
+  const m=mascCfg(),old=document.getElementById('mascmini');if(old)old.remove();if(!m)return;
+  const src='masc/'+String(m.img).replace(/[^\w-]/g,'')+'.webp';
+  const mini=document.createElement('button');mini.id='mascmini';mini.type='button';mini.setAttribute('aria-label','Mensagem da loja');mini.innerHTML='<img alt="" src="'+src+'">';mini.onclick=()=>mascOpen(m,src);document.body.appendChild(mini);
+  let k='';try{k=localStorage.mm_masc||''}catch(e){}
+  const hoje=new Date().toISOString().slice(0,10),sig=hoje+'|'+m.img+'|'+(m.txt||'');
+  if(pular||k===sig)return;
+  try{localStorage.mm_masc=sig}catch(e){}
+  setTimeout(()=>mascOpen(m,src),700);
+}
+function mascOpen(m,src){
+  if(document.getElementById('masc'))return;
+  const nome=esc(CO.trade_name||CO.legal_name||'MultMix'),txt=esc(m.txt||('Bem-vindo à '+(CO.trade_name||'MultMix')+'! Veja nossos produtos e compre no carnê.'));
+  const bt=m.btn==='whats'?'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+wa()+'?text='+encodeURIComponent('Olá! Vim pelo catálogo.')+'" onclick="mascClose()">Chamar no WhatsApp</a>':'<button class="go" type="button" onclick="mascClose()">Ver produtos</button>';
+  const d=document.createElement('div');d.id='masc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Boas-vindas');
+  d.innerHTML='<img class="r" alt="" src="'+src+'"><button class="x" type="button" aria-label="Fechar" onclick="mascClose()">✕</button><div class="bal"><b>'+esc(m.tit||'Olá! 👋')+'</b><p>'+txt+'</p>'+bt+'</div>';
+  d.addEventListener('click',e=>{if(e.target===d)mascClose()});
+  {const mi=document.getElementById('mascmini');if(mi)mi.hidden=true}
+  document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
+  document.addEventListener('keydown',mascEsc);
+}
+function mascEsc(e){if(e.key==='Escape')mascClose()}
+function mascClose(){const d=document.getElementById('masc');document.removeEventListener('keydown',mascEsc);if(!d)return;d.classList.remove('on');setTimeout(()=>{d.remove();const mi=document.getElementById('mascmini');if(mi)mi.hidden=false},320)}
+</script>
 </body>
 </html>
