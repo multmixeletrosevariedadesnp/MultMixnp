@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.83'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.84'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -2076,6 +2076,7 @@ function vEmp(){
   <div><label>até (opcional)</label><input id="e_tto" type="date" value="${esc((c.theme_cfg||{}).to||'')}"></div></div>
   <p class="sm">Com datas preenchidas, o tema só vale dentro do período; depois volta sozinho ao padrão. Para um visual mais sóbrio, digite um traço (-) no campo do emoji.</p>
   <button class="btn g s" type="button" onclick="temaPrev()">Pré-visualizar neste aparelho</button></div>
+  ${mascUi(c)}
 </div>
 <div class="mmtab" data-tab="bak" role="tabpanel" ${EMPTAB==='bak'?'':'hidden'}>
   <div style="margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line)"><b>Backup dos dados</b>
@@ -2140,8 +2141,20 @@ async function upLogo(inp){
   }else url=cv.toDataURL(type,.9);
   $('#e_logo_url').value=url;$('#lgp').src=url;
 }
+const MASCS=[['robo-natal','Robô de Natal'],['robo-natal-2','Robô de Natal 2'],['robo-natal-3','Robô de Natal com presentes'],['robo-natal-4','Robô de Natal 4'],['robo-natal-5','Robô de Natal 5'],['robo-natal-6','Robô de Natal 6'],['mascote4','Robô MultMix (ano todo)'],['robo-blackfriday','Robô Black Friday'],['robo-blackfriday-2','Robô Black Friday 2'],['robo-blackfriday-3','Robô Black Friday 3'],['robo-blackfriday-4','Robô Black Friday 4'],['robo-blackfriday-5','Robô Black Friday 5'],['robo-blackfriday-6','Robô Black Friday 6'],['mascote1','Vendedora'],['mascote2','Vendedor'],['mascote5','Vendedor de Natal'],['mascote9','Vendedora de Natal'],['mascote8','Vendedor de Natal 2'],['mascote6','Papai Noel MultMix'],['mascote7','Papai Noel MultMix 2']];
+function mascUi(c){const m=(c.theme_cfg||{}).masc||{},img=m.img||'robo-natal';
+  return`<div style="margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line)"><b>Mascote de boas-vindas no catálogo</b>
+  <p class="sm" style="margin:2px 0 8px">Quando o cliente abre o catálogo, o mascote aparece com um balão de mensagem (uma vez por dia). Depois fica pequeno no canto de baixo; tocando nele, a mensagem abre de novo.</p>
+  <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="e_mon" style="width:22px;height:22px" ${m.on?'checked':''}> <b>Ativar o mascote no catálogo</b></label>
+  <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><img id="e_mprev" src="${esc(img)}.png" alt="" style="height:170px;max-width:130px;object-fit:contain;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px">
+  <div class="f" style="flex:1;min-width:240px;margin:0"><div class="w"><label>Mascote</label><select id="e_mimg" onchange="$('#e_mprev').src=this.value+'.png'">${MASCS.map(([k,l])=>`<option value="${k}" ${img===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="w"><label>Título do balão</label><input id="e_mtit" maxlength="30" value="${esc(m.tit||'')}" placeholder="Olá! 👋"></div>
+  <div class="w"><label>Mensagem</label><textarea id="e_mtxt" maxlength="180" rows="3" placeholder="Bem-vindo à MultMix! Aproveite as ofertas de Natal e compre no carnê.">${esc(m.txt||'')}</textarea></div>
+  <div class="w"><label>Botão do balão</label><select id="e_mbtn"><option value="ver" ${m.btn!=='whats'?'selected':''}>Ver produtos (fecha o balão)</option><option value="whats" ${m.btn==='whats'?'selected':''}>Chamar no WhatsApp da loja</option></select></div></div></div></div>`;
+}
 function temaForm(){
   const g={pri:$('#e_tpri').value,tag:$('#e_ttag').value,dark:$('#e_tdark').checked,faixa:$('#e_tfaixa').value.trim(),emoji:(v=>v==='-'?'':(v||null))($('#e_temo').value.trim()),show:$('#e_tshow').checked,from:$('#e_tfrom').value||null,to:$('#e_tto').value||null};
+  if($('#e_mon'))g.masc={on:$('#e_mon').checked,img:$('#e_mimg').value,tit:$('#e_mtit').value.trim(),txt:$('#e_mtxt').value.trim(),btn:$('#e_mbtn').value};else if((CO().theme_cfg||{}).masc)g.masc=CO().theme_cfg.masc;
   return g;
 }
 function temaPrev(){applyTema({theme:$('#e_theme').value,theme_cfg:temaForm()})}
