@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.84'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.85'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -6194,7 +6194,8 @@ async function devOpen(){
     const [n,h]=await Promise.all([fisCall({action:'dev_notas'}),fisCall({action:'dev_listar'})]);
     DEV.notas=n.notas||[];devFiltra();
     const H=h.devolucoes||[];
-    $('#dvH').innerHTML=H.length?`<b>Devoluções já feitas</b><table class="dtb" style="width:100%;margin-top:6px"><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Valor</th><th></th></tr>${H.map(x=>`<tr><td>${fmtD(x.created_at)}</td><td>${esc(x.fornecedor_nome||'')}</td><td>${x.status==='emitida'?'nº '+esc(x.numero):'<span class="bad">não autorizada</span>'}</td><td>${R(x.valor)}</td><td>${x.status==='emitida'?`<button class="btn g" onclick="devArq('${x.id}','danfe')">DANFE</button> <button class="btn g" onclick="devArq('${x.id}','xml')">XML</button>`:''}</td></tr>`).join('')}</table>`:'';
+    $('#dvH').innerHTML=H.length?`<b>Devoluções já feitas</b><table class="dtb" style="width:100%;margin-top:6px"><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Valor</th><th></th></tr>${H.map(x=>`<tr><td>${fmtD(x.created_at)}</td><td>${esc(x.fornecedor_nome||'')}</td><td>${x.status==='emitida'?'nº '+esc(x.numero):'<span class="bad">não autorizada</span>'}${x.tipo==='complementar'?'<div class="sm">complementar de ICMS (ref. nº '+esc(x.nota_ref_numero||'')+')</div>':''}${(x.cce||[]).length?'<div class="sm ok">'+x.cce.length+' carta(s) de correção</div>':''}</td><td>${R(x.valor)}</td><td>${x.status==='emitida'?`<button class="btn g" onclick="devArq('${x.id}','danfe')">DANFE</button> <button class="btn g" onclick="devArq('${x.id}','xml')">XML</button>${x.tipo!=='complementar'?` <button class="btn g" onclick="devCorr('${x.id}')">Corrigir</button>`:''}`:''}</td></tr>`).join('')}</table>`:'';
+    DEV.hist=H;
   }catch(e){const l=$('#dvL');if(l)l.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
 }
 function devFiltra(){
@@ -6248,6 +6249,7 @@ function devTela(){
   ${aberto.length?`<p class="sm bad" style="margin:4px 0">Esta compra ainda tem ${aberto.length} parcela(s) em Contas a pagar (${R(aberto.reduce((t,x)=>t+(+x.amount||0),0))}). Acerte com o fornecedor: crédito ou reembolso.</p>`:''}
   ${n.icmsDestacado>0?`<div style="margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px"><label style="display:flex;gap:8px;align-items:flex-start;margin:0"><input type="checkbox" id="dvI" ${n.fornecedorCrt===3?'checked':''} style="margin-top:3px"><span><b>Devolver também o ICMS da nota</b> (${R(n.icmsDestacado)} na compra inteira)<br><span class="sm">${n.fornecedorCrt===3?'Esse fornecedor é do Regime Normal: precisa do ICMS na nota de devolução para recuperar o crédito. Deixe marcado, e confirme com o contador.':'Marque só se o contador mandou destacar o ICMS.'}</span></span></label></div>`:''}
   <label>Motivo da devolução</label><input id="dvM" value="Produto com avaria" maxlength="200">
+  <details style="margin-top:8px"><summary style="cursor:pointer"><b>Transporte</b> <span class="sm">(frete, transportadora, volumes e peso: o fornecedor costuma pedir)</span></summary>${devTrUi('dvt')}</details>
   <details style="margin-top:8px"><summary class="sm" style="cursor:pointer">Ajuste do contador (opcional)</summary>
     <label>Tributação do ICMS (CSOSN)</label><select id="dvC"><option value="900">900 — Outros (padrão)</option><option value="102">102 — Sem crédito</option></select>
     <p class="sm">Se o contador orientar outro código, ele precisa ser informado a mim para eu incluir.</p></details>
@@ -6277,7 +6279,7 @@ async function devEmitir(){
   if(!confirm('Emitir a nota de devolução de '+R(tot)+' para '+DEV.nota.fornecedor.nome+'?\n\nDepois de autorizada pela SEFAZ ela não pode ser apagada.'+(baixa?'\nO estoque será baixado depois que a SEFAZ autorizar.':'')))return;
   $('#dvB').disabled=true;R2.textContent='Enviando para a SEFAZ… pode levar alguns segundos.';
   try{
-    const d=await fisCall({action:'dev_emitir',chave:DEV.chave||undefined,xml:DEV.xml||undefined,itens,motivo:$('#dvM').value,csosn:$('#dvC').value,destacarIcms:!!($('#dvI')&&$('#dvI').checked)});
+    const d=await fisCall({action:'dev_emitir',chave:DEV.chave||undefined,xml:DEV.xml||undefined,itens,motivo:$('#dvM').value,csosn:$('#dvC').value,destacarIcms:!!($('#dvI')&&$('#dvI').checked),transp:devTrLe('dvt')});
     // baixa do estoque só depois de autorizada
     let bx=[];
     if(baixa){
@@ -6292,6 +6294,72 @@ async function devEmitir(){
     ${baixa?`<p class="sm" style="margin-top:12px"><b>Estoque baixado:</b><br>${bx.length?bx.join('<br>'):'nenhum item foi baixado (produto não encontrado ou kit): ajuste à mão.'}</p>`:''}
     <p class="sm" style="margin-top:12px"><b>Próximos passos:</b> envie o DANFE e o XML ao fornecedor e mande a mercadoria junto com a nota.${baixa?'':' Dê baixa do produto avariado no estoque.'} Acerte o contas a pagar dessa compra, se houver.</p>`);
   }catch(e){$('#dvB').disabled=false;R2.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+/* ---- transporte (frete, transportadora, volumes, peso) ---- */
+const MODFRETE=[[9,'Sem frete'],[0,'CIF - por conta da minha loja (remetente)'],[1,'FOB - por conta do fornecedor (destinatário)'],[2,'Por conta de terceiros'],[3,'Transporte próprio da minha loja'],[4,'Transporte próprio do fornecedor']];
+function devTrUi(k,v){v=v||{};const t=v.transportadora||{},o=v.vol||{};
+  return`<div class="f" style="margin-top:8px"><div class="w"><label>Frete por conta de</label><select id="${k}_mf">${MODFRETE.map(([n,l])=>`<option value="${n}" ${(v.modFrete??9)==n?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="w"><label>Transportadora (nome)</label><input id="${k}_tn" maxlength="60" value="${esc(t.nome||'')}" placeholder="ex.: ATUAL CARGAS TRANSPORTES LTDA"></div>
+  <div><label>CNPJ da transportadora</label><input id="${k}_td" inputmode="numeric" value="${esc(t.doc||'')}" placeholder="00.000.000/0000-00"></div>
+  <div><label>Quantidade de volumes</label><input id="${k}_qv" type="number" min="0" step="1" value="${o.qVol||''}"></div>
+  <div><label>Peso bruto (kg)</label><input id="${k}_pb" type="number" min="0" step="0.001" value="${o.pesoB||''}"></div>
+  <div><label>Peso líquido (kg)</label><input id="${k}_pl" type="number" min="0" step="0.001" value="${o.pesoL||''}"></div></div>`}
+function devTrLe(k){const g=i=>{const e=$('#'+k+'_'+i);return e?e.value.trim():''};if(!$('#'+k+'_mf'))return undefined;
+  return{modFrete:+g('mf'),transportadora:digits(g('td'))?{doc:digits(g('td')),nome:g('tn')}:undefined,vol:{qVol:+g('qv')||0,pesoB:+String(g('pb')).replace(',','.')||0,pesoL:+String(g('pl')).replace(',','.')||0}}}
+function devTrTxt(t){ // texto da carta de correção a partir dos campos de transporte
+  const kg=n=>(+n).toFixed(3).replace('.',','),p=[];
+  const mf=MODFRETE.find(([n])=>n==t.modFrete);
+  if(t.modFrete!==9&&mf)p.push(`Modalidade do frete: ${t.modFrete}-${t.modFrete===1?'FOB/Destinatario (por conta do destinatario)':t.modFrete===0?'CIF/Remetente (por conta do remetente)':mf[1]}`);
+  if(t.vol.qVol)p.push(`Quantidade de volumes: ${t.vol.qVol}`);
+  if(t.vol.pesoB)p.push(`Peso bruto: ${kg(t.vol.pesoB)} kg`);
+  if(t.vol.pesoL)p.push(`Peso liquido: ${kg(t.vol.pesoL)} kg`);
+  if(t.transportadora&&t.transportadora.nome)p.push(`Transportadora: ${t.transportadora.nome.toUpperCase()}, CNPJ ${docBR(t.transportadora.doc)}`);
+  return p.length?'Onde se le dados de transporte nao informados, leia-se: '+p.join('; ')+'.':'';
+}
+/* ---- corrigir uma nota de devolução já autorizada: carta de correção (transporte e textos) e nota complementar de ICMS ---- */
+function devCorr(id){
+  const x=(DEV.hist||[]).find(h=>h.id===id);if(!x)return;
+  const ult=(x.cce||[]).slice(-1)[0];
+  modal(`<h3>Corrigir a nota de devolução nº ${esc(x.numero)}</h3><p class="sm">${esc(x.fornecedor_nome||'')} · ${R(x.valor)} · emitida em ${fmtD(x.created_at)}</p>
+  <div class="card" style="padding:12px;margin:10px 0"><b>1. Carta de correção</b> <span class="sm">(transporte, volumes, peso, transportadora e textos)</span>
+  <p class="sm" style="margin:4px 0">Não serve para mudar valores, impostos (base, alíquota, ICMS), quantidades, o fornecedor ou a data: para o ICMS use o item 2.</p>
+  ${(x.cce||[]).length?`<p class="sm">Cartas já enviadas: ${x.cce.map(c=>`nº ${c.seq} (${fmtD(c.dh)}) <a href="#" onclick="devArqCce('${x.id}',${c.seq});return false">XML</a>`).join(' · ')}<br><b>A carta nova substitui a anterior</b>: deixe nela tudo o que ainda precisa valer.</p>`:''}
+  <details ${ult?'':'open'}><summary style="cursor:pointer">Preencher pelos campos de transporte</summary>${devTrUi('cct',{modFrete:1,vol:{qVol:1}})}<button class="btn g s" type="button" onclick="$('#ccTx').value=[devTrTxt(devTrLe('cct')),$('#ccTx').value.replace(/^Onde se le dados de transporte[^.]*\\.\\s*/,'')].filter(Boolean).join(' ');ccConta()" style="margin-top:8px">Montar o texto da carta</button></details>
+  <label style="margin-top:8px">Texto da correção (vai para a SEFAZ)</label><textarea id="ccTx" rows="5" maxlength="1000" oninput="ccConta()">${esc(ult?ult.texto:'')}</textarea><div class="sm" id="ccN"></div>
+  <div class="bar"><button class="btn" id="ccB" onclick="devCceGo('${x.id}')">Enviar carta de correção</button></div><div id="ccR" class="sm"></div></div>
+  <div class="card" style="padding:12px;margin:10px 0"><b>2. Nota complementar de ICMS</b> <span class="sm">(quando a devolução saiu sem o ICMS ou com ICMS menor)</span>
+  <p class="sm" style="margin:4px 0">Emite uma nova NF-e, ligada a esta, só com a base de cálculo e o ICMS que faltou (sem produtos nem valor a pagar). Confirme com o contador antes.</p>
+  <div class="bar" style="align-items:flex-end"><div><label>Alíquota pedida pelo fornecedor (%)</label><input id="cpP" type="number" step="0.01" min="0" placeholder="em branco = a da nota dele" style="max-width:220px"></div><button class="btn g" onclick="devCompVer('${x.id}')">Calcular</button></div>
+  <div id="cpV" class="sm"></div></div>`);ccConta();
+}
+function ccConta(){const t=$('#ccTx'),n=$('#ccN');if(t&&n){const l=t.value.trim().length;n.innerHTML=l<15?`<span class="bad">${l} letras (mínimo 15)</span>`:l+' de 1000 letras'}}
+async function devCceGo(id){
+  const t=$('#ccTx').value.trim().replace(/\s+/g,' '),R2=$('#ccR');
+  if(t.length<15){R2.innerHTML='<span class="bad">Escreva a correção (mínimo 15 letras).</span>';return}
+  if(!confirm('Enviar esta carta de correção para a SEFAZ?\n\n'+t+'\n\nDepois de registrada, não dá para apagar (só enviar outra carta que substitui).'))return;
+  $('#ccB').disabled=true;R2.textContent='Enviando para a SEFAZ…';
+  try{const d=await fisCall({action:'dev_cce',id,correcao:t});
+    R2.innerHTML=`<span class="ok"><b>Carta de correção nº ${d.seq} registrada.</b> Protocolo ${esc(d.protocolo||'')}.</span> <a href="#" onclick="devArqCce('${id}',${d.seq});return false">Baixar XML</a> para enviar ao fornecedor junto com o DANFE.`;
+    try{const h=await fisCall({action:'dev_listar'});DEV.hist=h.devolucoes||[]}catch(e){}
+  }catch(e){$('#ccB').disabled=false;R2.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+async function devArqCce(id,seq){try{const d=await fisCall({action:'dev_arquivo',id,kind:'cce',seq});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d.xml],{type:'text/xml'}));a.download=d.nome;a.click()}catch(e){alert(e.message)}}
+async function devCompVer(id,xml){
+  const V=$('#cpV');V.textContent='Calculando…';const p=+($('#cpP').value||0);
+  try{const d=await fisCall({action:'dev_comp_ver',id,pICMS:p||undefined,xml:xml||undefined});DEV.compXml=xml||'';
+    if(d.semIcmsNaNota||!d.itens.length){V.innerHTML='<span class="bad">A nota do fornecedor não tem ICMS destacado. Digite a alíquota que o fornecedor pediu e clique em Calcular.</span>';return}
+    V.innerHTML=`<table class="dtb" style="width:100%;margin:8px 0"><tr><th>Produto</th><th>Base</th><th>Alíq.</th><th>ICMS</th></tr>${d.itens.map(i=>`<tr><td>${esc(i.xProd)}</td><td>${R(i.vBC)}</td><td>${String(i.pICMS).replace('.',',')}%</td><td><b>${R(i.vICMS)}</b></td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${R(d.vBC)}</b></td><td></td><td><b>${R(d.vICMS)}</b></td></tr></table>
+    <div class="bar"><button class="btn" id="cpB" onclick="devCompGo('${id}',${p||0},${d.vICMS})">Emitir nota complementar de ICMS (${R(d.vICMS)})</button></div><div id="cpR"></div>`;
+  }catch(e){
+    if(/XML da nota do fornecedor/.test(e.message)){V.innerHTML=`<span class="bad">${esc(e.message)}</span><br><input type="file" accept=".xml,text/xml" onchange="this.files[0]&&this.files[0].text().then(t=>devCompVer('${id}',t))" style="margin-top:6px">`;return}
+    V.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+async function devCompGo(id,p,v){
+  if(!confirm('Emitir a NF-e complementar de ICMS de '+R(v)+'?\n\nEla vai para a SEFAZ e não pode ser apagada depois de autorizada.'))return;
+  const B=$('#cpB'),R2=$('#cpR');B.disabled=true;R2.textContent='Enviando para a SEFAZ…';
+  try{const d=await fisCall({action:'dev_comp_emitir',id,pICMS:p||undefined,xml:DEV.compXml||undefined});
+    R2.innerHTML=`<p class="ok"><b>Nota complementar nº ${esc(d.numero)} autorizada.</b> ICMS ${R(d.vICMS)} · protocolo ${esc(d.protocolo||'')}${d.ambiente===2?' · <b>homologação: sem valor fiscal</b>':''}</p><div class="bar"><button class="btn" onclick="devArq('${esc(d.id)}','danfe')">Baixar DANFE (PDF)</button><button class="btn g" onclick="devArq('${esc(d.id)}','xml')">Baixar XML</button></div><p class="sm">Envie ao fornecedor o DANFE e o XML desta nota.</p>`;
+  }catch(e){B.disabled=false;R2.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
 }
 async function devArq(id,kind){
   try{
