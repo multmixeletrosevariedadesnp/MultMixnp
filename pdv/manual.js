@@ -276,7 +276,7 @@ window.MANUAL=[
 ],
 "s": [
 "Para instalar, toque em **Instalar app** (ou Adicionar à tela inicial no navegador).",
-"Para atualizar, role o menu até o rodapé e toque em **Forçar atualização**."
+"Para atualizar, role o menu até o rodapé e toque em **Buscar atualização**."
 ]
 },
 {
