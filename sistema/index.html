@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.95'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.96'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -668,7 +668,7 @@ async function doSync(){
   try{loadPev().then(()=>notifCheck());certCheck();ibptMeta().then(()=>{notifCheck();fiscHealth()});ibptAuto();pacLoad();codLoad()}catch(e){}
 }
 var ST={syncTxt:'',e:'',f:'',eTxt:'',fTxt:'',at:null,busy:false};
-const setSync=t=>{const e=$('#sync');if(!e)return;t=String(t||'');ST.syncTxt=t;
+const setSync=t=>{const e=$('#sync');if(!e)return;t=String(t||'');if(/^sincronizado/.test(t))ST.lastOk=t;if(!t&&ST.lastOk)t=ST.lastOk;ST.syncTxt=t;
   e.textContent=t.replace(/^sincronizado /,'Sinc ').replace(/^offline · (\d+) pendente\(s\)/,'Sem internet · $1').replace(/^erro ao enviar · (\d+) pendente\(s\)/,'Erro ao enviar · $1').replace(/ recusado\(s\)/,' recus.')||'Sinc';
   stLed('ld_s',/offline|erro|sem internet/i.test(t)?'r':/recusado/i.test(t)?'y':/^sincronizado|modo demo/i.test(t)||!t?'g':'y')};
 /* ===== LEDs do topo: sincronização, emissor de notas (API fiscal) e SEFAZ ===== */
@@ -679,17 +679,20 @@ async function stCheck(){
   ST.busy=true;if(!ST.e){stLed('ld_e','y');ST.eTxt='Verificando…'}
   try{const d=await fisCall({action:'status'});
     if(d.api){ST.e='g';ST.eTxt='Funcionando.'}else{const dorm=/dormindo|timeout|abort/i.test(d.erro||'');ST.e=dorm?'y':'r';ST.eTxt=dorm?'O servidor das notas estava parado e pode levar até 1 minuto para responder. Tente de novo em instantes.':(d.erro||'Sem resposta do emissor.')}
-    if(d.api&&d.sefaz_ok){ST.f='g';ST.fTxt='Serviço de NF-e em operação'+(d.cStat?' ('+d.cStat+')':'')+'.'}else if(d.api){ST.f='r';ST.fTxt='SEFAZ com instabilidade: '+(d.motivo||d.erro||'sem resposta')+(d.cStat?' ('+d.cStat+')':'')+'. As notas podem demorar.'}else{ST.f='';ST.fTxt='Não deu para consultar: o emissor não respondeu.'}
+    const lento=/timed out|timeout|tempo esgotado|Connection/i.test(String(d.motivo||d.erro||''));
+    if(d.api&&d.sefaz_ok){ST.f='g';ST.fTxt='Serviço de NF-e em operação'+(d.cStat?' ('+d.cStat+')':'')+'.';ST.rt=0}
+    else if(d.api&&lento){ST.f='y';ST.fTxt='A SEFAZ demorou para responder (sem resposta em 20 segundos). Costuma ser lentidão passageira do servidor da SEFAZ (SVRS); o sistema confere de novo em 2 minutos. Se a nota não sair, espere alguns minutos e tente de novo.';if((ST.rt=(ST.rt||0)+1)<=3)setTimeout(stCheck,120000)}
+    else if(d.api){ST.f='r';ST.fTxt='SEFAZ com instabilidade: '+(d.motivo||d.erro||'sem resposta')+(d.cStat?' ('+d.cStat+')':'')+'. As notas podem demorar.'}else{ST.f='';ST.fTxt='Não deu para consultar: o emissor não respondeu.'}
   }catch(e){ST.e='r';ST.eTxt='Não foi possível consultar: '+(e.message||e);ST.f='';ST.fTxt='Não consultado.'}
   ST.at=new Date();ST.busy=false;stLed('ld_e',ST.e);stLed('ld_f',ST.f);
   if(document.getElementById('st_box'))stOpen();
 }
 function stOpen(){
   const cor=c=>c==='g'?'#22c55e':c==='y'?'#f59e0b':c==='r'?'#ef4444':'#94a3b8',hr=ST.at?ST.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
-  const sc=/offline|erro/i.test(ST.syncTxt)?'r':/recusado/i.test(ST.syncTxt)?'y':'g',pend=(db.outbox||[]).length,rej=(db.rejeitados||[]).length;
+  const sx=ST.syncTxt||ST.lastOk||'',sc=/offline|erro/i.test(sx)?'r':/recusado/i.test(sx)?'y':'g',pend=(db.outbox||[]).length,rej=(db.rejeitados||[]).length;
   const row=(c,t,d)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)"><i style="width:11px;height:11px;border-radius:50%;background:${cor(c)};box-shadow:0 0 6px ${cor(c)};flex:none;margin-top:5px"></i><div><b>${t}</b><div class="sm">${d}</div></div></div>`;
   modal(`<div id="st_box"><h3>Conexões do sistema</h3>
-  ${row(sc,'Sincronização: '+(sc==='g'?'em dia':sc==='y'?'atenção':'sem conexão'),(esc(ST.syncTxt||'')||'—')+(pend?' · '+pend+' alteração(ões) guardada(s) neste aparelho; sobem sozinhas quando a internet voltar.':'')+(rej?` · <a href="#" onclick="rejOpen();return false">${rej} registro(s) recusado(s): ver</a>`:''))}
+  ${row(sc,'Sincronização: '+(sc==='g'?'em dia':sc==='y'?'atenção':'sem conexão'),(esc(sx)||'em dia')+(pend?' · '+pend+' alteração(ões) guardada(s) neste aparelho; sobem sozinhas quando a internet voltar.':'')+(rej?` · <a href="#" onclick="rejOpen();return false">${rej} registro(s) recusado(s): ver</a>`:''))}
   ${isAdmin()?row(ST.e,'Emissor de notas (API fiscal)',esc(ST.eTxt||'Ainda não verificado.'))+row(ST.f,'SEFAZ',esc(ST.fTxt||'Ainda não verificado.'))+`<p class="sm">Última verificação: ${hr}. O sistema confere sozinho a cada 10 minutos.</p>`:''}
   <div class="bar">${isAdmin()?`<button class="btn" ${ST.busy?'disabled':''} onclick="stCheck()">${ST.busy?'Verificando…':'Verificar agora'}</button>`:''}<button class="btn g" onclick="sync()">Sincronizar agora</button><button class="btn g" onclick="closeM()">Fechar</button></div></div>`);
 }
