@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.86'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.87'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -6181,37 +6181,63 @@ async function fisEmit(id){
 }
 /* ========= Devolver mercadoria ao fornecedor (NF-e de devolução de compra) — só administrador ========= */
 let DEV={xml:'',chave:'',nota:null,ja:{},notas:[],sel:'',map:{}};
-async function devOpen(){
-  DEV={xml:'',chave:'',nota:null,ja:{},notas:[],sel:'',map:{}};
+async function devOpen(aba){
+  DEV={xml:'',chave:'',nota:null,ja:{},notas:[],sel:'',map:{},hist:(DEV&&DEV.hist)||[],todas:false,aba:aba||'nova'};
   modal(`<h3>Devolver mercadoria ao fornecedor</h3>
+  <div class="etabs" style="margin:10px 0 12px"><button id="dvA1" onclick="devAba('nova')">Nova devolução</button><button id="dvA2" onclick="devAba('feitas')">Devoluções feitas <span id="dvAn"></span></button></div>
+  <div id="dvP1">
+  ${devPassos(1)}
   <p class="sm">Use quando a mercadoria que você comprou chegou com defeito e o fornecedor pede a nota de devolução.</p>
   <label>Buscar a nota de compra (fornecedor, número ou produto)</label><input id="dvQ" placeholder="Ex.: bebedouro" oninput="devFiltra()" autocomplete="off">
   <div id="dvL" class="sm" style="margin:10px 0">Buscando as notas de compra…</div>
-  <div class="bar"><button class="btn" id="dvGo" onclick="devNota(DEV.sel)" style="display:none">Escolher a nota selecionada</button></div>
-  <details style="margin-top:10px"><summary class="sm" style="cursor:pointer">Não achou? Envie o arquivo XML da nota do fornecedor</summary><input type="file" id="dvF" accept=".xml,text/xml" onchange="devArquivo()" style="margin-top:6px"></details>
-  <div id="dvH" style="margin-top:14px"></div>`);
+  <details style="margin-top:6px"><summary class="sm" style="cursor:pointer">Não achou? Envie o arquivo XML da nota do fornecedor</summary><input type="file" id="dvF" accept=".xml,text/xml" onchange="devArquivo()" style="margin-top:6px"></details>
+  <div style="position:sticky;bottom:-1px;background:var(--card);padding:10px 0 2px;margin-top:8px"><button class="btn" id="dvGo" onclick="devNota(DEV.sel)" disabled style="width:100%">Escolha uma nota acima para continuar</button></div>
+  </div>
+  <div id="dvP2" hidden><div id="dvH" class="sm">Carregando…</div></div>`);
+  devAba(DEV.aba);
   try{
     const [n,h]=await Promise.all([fisCall({action:'dev_notas'}),fisCall({action:'dev_listar'})]);
-    DEV.notas=n.notas||[];devFiltra();
-    const H=h.devolucoes||[];
-    $('#dvH').innerHTML=H.length?`<b>Devoluções já feitas</b><table class="dtb" style="width:100%;margin-top:6px"><tr><th>Data</th><th>Fornecedor</th><th>Nota</th><th>Valor</th><th></th></tr>${H.map(x=>`<tr><td>${fmtD(x.created_at)}</td><td>${esc(x.fornecedor_nome||'')}</td><td>${x.status==='emitida'?'nº '+esc(x.numero):'<span class="bad">não autorizada</span>'}${x.tipo==='complementar'?'<div class="sm">complementar de ICMS (ref. nº '+esc(x.nota_ref_numero||'')+')</div>':''}${(x.cce||[]).length?'<div class="sm ok">'+x.cce.length+' carta(s) de correção</div>':''}</td><td>${R(x.valor)}</td><td>${x.status==='emitida'?`<button class="btn g" onclick="devArq('${x.id}','danfe')">DANFE</button> <button class="btn g" onclick="devArq('${x.id}','xml')">XML</button>${x.tipo!=='complementar'?` <button class="btn g" onclick="devCorr('${x.id}')">Corrigir</button>`:''}`:''}</td></tr>`).join('')}</table>`:'';
-    DEV.hist=H;
-  }catch(e){const l=$('#dvL');if(l)l.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+    DEV.notas=n.notas||[];DEV.hist=h.devolucoes||[];devFiltra();devHist();
+  }catch(e){const l=$('#dvL');if(l)l.innerHTML=`<span class="bad">${esc(e.message)}</span>`;const hh=$('#dvH');if(hh)hh.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+function devAba(k){DEV.aba=k;const a=$('#dvA1'),b=$('#dvA2');if(!a)return;a.classList.toggle('on',k==='nova');b.classList.toggle('on',k==='feitas');$('#dvP1').hidden=k!=='nova';$('#dvP2').hidden=k!=='feitas'}
+function devPassos(n){const L=['Escolher a nota','Quantidades','Conferir e emitir'];
+  return`<div style="display:flex;gap:6px;margin:0 0 12px">${L.map((t,i)=>`<div style="flex:1;text-align:center;padding:7px 4px;border-radius:10px;font-weight:700;font-size:13px;border:1px solid ${i+1===n?'var(--tag,#f5b800)':'var(--line)'};background:${i+1===n?'var(--tag,#f5b800)':'transparent'};color:${i+1===n?'#111':i+1<n?'var(--ok,#16a34a)':'var(--mut,#888)'}">${i+1<n?'✔ ':''}${i+1} ${t}</div>`).join('')}</div>`}
+function devIcmsComp(x){return(x.itens||[]).reduce((t,i)=>t+(+(i.icms&&i.icms.vICMS)||0),0)}
+function devHist(){
+  const el=$('#dvH');if(!el)return;const H=DEV.hist||[];
+  const pais=H.filter(x=>x.tipo!=='complementar'),comp=H.filter(x=>x.tipo==='complementar');
+  const n=$('#dvAn');if(n)n.innerHTML=pais.length?`<b class="tag">${pais.filter(x=>x.status==='emitida').length}</b>`:'';
+  if(!pais.length){el.innerHTML='<p class="sm">Nenhuma devolução feita ainda.</p>';return}
+  const chip=(t,c)=>`<span class="tag" style="background:${c};color:#fff;border-color:transparent">${t}</span>`;
+  el.innerHTML=pais.map(x=>{const cs=comp.filter(c=>c.ref_id===x.id&&c.status==='emitida'),ce=x.cce||[];
+    const ok=x.status==='emitida';
+    return`<div style="border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="min-width:0"><b style="font-size:15px">${ok?'NF '+esc(x.numero):'Não autorizada'} · ${esc(x.fornecedor_nome||'')}</b>
+    <div class="sm">${fmtD(x.created_at)} · ref. nota de compra ${esc(x.nota_ref_numero||'')}${(x.itens||[]).length?' · '+esc(x.itens.map(i=>i.xProd).join(', ').slice(0,70)):''}</div></div><b style="font-size:16px;white-space:nowrap">${R(x.valor)}</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${ok?chip('Autorizada','#15803d'):chip('Não autorizada','#b91c1c')}${ce.length?chip('Corrigida (CC-e)','#1d4ed8'):''}${cs.length?chip('ICMS complementado','#a16207'):''}</div>
+    ${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn g s" onclick="devArq('${x.id}','danfe')">DANFE</button><button class="btn g s" onclick="devArq('${x.id}','xml')">XML</button><button class="btn s" onclick="devCorr('${x.id}')">Corrigir</button></div>`:(x.erro?`<div class="sm bad">${esc(x.erro)}</div>`:'')}
+    ${ce.map(c=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);margin-top:10px;padding:9px 0 0 12px"><div style="min-width:0"><span class="ok">✔</span> Carta de correção nº ${c.seq} · ${fmtD(c.dh)}<div class="sm">${esc(String(c.texto||'').replace(/^Onde se le dados de transporte nao informados, leia-se:\s*/,'').slice(0,110))}${String(c.texto||'').length>110?'…':''}</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn g s" onclick="devArqCce('${x.id}',${c.seq},1)">PDF</button><button class="btn g s" onclick="devArqCce('${x.id}',${c.seq})">XML</button></div></div>`).join('')}
+    ${cs.map(c=>{const v=devIcmsComp(c),bc=(c.itens||[]).reduce((t,i)=>t+(+(i.icms&&i.icms.vBC)||0),0),al=((c.itens||[])[0]||{}).icms;
+      return`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);margin-top:10px;padding:9px 0 0 12px"><div><span class="ok">✔</span> NF ${esc(c.numero)} · complementar de ICMS · ${fmtD(c.created_at)}<div class="sm">Base ${R(bc)}${al?' · '+String(al.pICMS).replace('.',',')+'%':''} · <b>ICMS ${R(v)}</b></div></div><div style="display:flex;gap:6px;flex:none"><button class="btn g s" onclick="devArq('${c.id}','danfe')">DANFE</button><button class="btn g s" onclick="devArq('${c.id}','xml')">XML</button></div></div>`}).join('')}
+    </div>`}).join('');
 }
 function devFiltra(){
   const l=$('#dvL');if(!l)return;
   const q=norm($('#dvQ')?$('#dvQ').value:''),ts=q.split(' ').filter(Boolean);
   const hit=x=>!ts.length||ts.every(t=>norm((x.emit_nome||'')+' '+(x.numero||'')+' '+(x.itens||[]).map(i=>i.nome).join(' ')).includes(t));
   const marca=t=>{let h=esc(t);ts.forEach(w=>{if(w.length<2)return;h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return h};
-  const L=DEV.notas.filter(hit).slice(0,25);
+  const lim=new Date(Date.now()-90*864e5).toISOString().slice(0,10),velhas=DEV.notas.filter(x=>String(x.dh_emi||'').slice(0,10)<lim).length;
+  const L=DEV.notas.filter(x=>DEV.todas||ts.length||String(x.dh_emi||'').slice(0,10)>=lim).filter(hit).slice(0,25);
   if(!DEV.notas.length){l.innerHTML='Nenhuma nota de compra com XML foi baixada ainda. Envie o arquivo XML do fornecedor abaixo.';return}
-  if(!L.length){l.innerHTML='Nenhuma nota encontrada com esse texto.';return}
+  const mais=!DEV.todas&&!ts.length&&velhas?`<p class="sm" style="text-align:center">Mostrando as notas dos últimos 90 dias. <a href="#" onclick="DEV.todas=true;devFiltra();return false">Ver as ${velhas} mais antigas</a></p>`:'';
+  if(!L.length){l.innerHTML=(ts.length?'Nenhuma nota encontrada com esse texto.':'Nenhuma nota nos últimos 90 dias.')+mais;return}
   l.innerHTML=`<div style="max-height:300px;overflow:auto">${L.map(x=>`<div onclick="devSel('${esc(x.chave)}')" style="cursor:pointer;border:${DEV.sel===x.chave?'2px solid var(--pri)':'1px solid var(--line)'};border-radius:12px;padding:10px 12px;margin:0 0 8px">
     <b>${esc(x.emit_nome||'Fornecedor')}</b>${x.entrada_at?`<span class="sm"> · entrada no estoque em ${fmtD(x.entrada_at)}</span>`:'<span class="sm bad"> · entrada no estoque não feita</span>'}${x.devolvido>0?`<span class="sm bad"> · ${x.devolvido} já devolvido(s)</span>`:''}
     <div class="sm">Nota ${esc(x.numero||'')} · ${fmtD(x.dh_emi)} · ${R(x.valor)}</div>
-    ${(x.itens||[]).slice(0,6).map(i=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)"><span>${marca(i.nome)}</span><span>${i.qtd} ${esc(i.un)}</span></div>`).join('')}${(x.itens||[]).length>6?`<div class="sm">e mais ${x.itens.length-6} item(ns)</div>`:''}</div>`).join('')}</div>`;
+    ${(x.itens||[]).slice(0,6).map(i=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)"><span>${marca(i.nome)}</span><span>${i.qtd} ${esc(i.un)}</span></div>`).join('')}${(x.itens||[]).length>6?`<div class="sm">e mais ${x.itens.length-6} item(ns)</div>`:''}</div>`).join('')}</div>${mais}`;
 }
-function devSel(ch){DEV.sel=ch;devFiltra();const b=$('#dvGo');if(b)b.style.display=''}
+function devSel(ch){DEV.sel=ch;devFiltra();const b=$('#dvGo'),x=DEV.notas.find(n=>n.chave===ch);if(b){b.disabled=false;b.textContent='Continuar com a nota '+(x?x.numero+' · '+(x.emit_nome||''):'')+' →'}}
 async function devArquivo(){
   const f=$('#dvF').files[0];if(!f)return;
   if(f.size>3000000){$('#dvL').innerHTML='<span class="bad">Arquivo grande demais para ser uma nota.</span>';return}
@@ -6240,7 +6266,7 @@ function devTela(){
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div style="min-width:0">${esc(i.xProd)}<div class="sm">comprado ${i.qtd} ${esc(i.un)} · ${R(i.vUnit)} cada${ja?' · já devolvido '+ja:''}</div></div>
     <input type="number" class="dvq" data-n="${i.n}" data-p="${i.vUnit}" data-max="${resta}" min="0" max="${resta}" step="any" value="0" ${resta<=0?'disabled':''} oninput="devSoma()" style="width:90px;flex:none"></div>
     <div class="sm" id="dvE${i.n}" style="margin-top:6px"></div></div>`}).join('');
-  modal(`<h3>Devolver ao fornecedor</h3>
+  modal(`<h3>Devolver ao fornecedor</h3><div id="dvS2">${devPassos(2)}
   <p><b>${esc(f.nome)}</b> · ${uf}<br><span class="sm">Nota de compra nº ${esc(n.numero)} de ${fmtD(n.data)} · ${R(n.valor)}${n.mesmoEstado?'':' · outro estado (CFOP 6202)'}</span></p>
   ${(n.avisos||[]).map(a=>`<p class="bad" style="margin:6px 0">⚠ ${esc(a)}</p>`).join('')}
   <p class="sm" style="margin-top:10px">Digite a <b>quantidade que vai voltar</b> de cada produto (deixe 0 nos que não voltam).</p>
@@ -6249,14 +6275,45 @@ function devTela(){
   ${aberto.length?`<p class="sm bad" style="margin:4px 0">Esta compra ainda tem ${aberto.length} parcela(s) em Contas a pagar (${R(aberto.reduce((t,x)=>t+(+x.amount||0),0))}). Acerte com o fornecedor: crédito ou reembolso.</p>`:''}
   ${n.icmsDestacado>0?`<div style="margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px"><label style="display:flex;gap:8px;align-items:flex-start;margin:0"><input type="checkbox" id="dvI" ${n.fornecedorCrt===3?'checked':''} style="margin-top:3px"><span><b>Devolver também o ICMS da nota</b> (${R(n.icmsDestacado)} na compra inteira)<br><span class="sm">${n.fornecedorCrt===3?'Esse fornecedor é do Regime Normal: precisa do ICMS na nota de devolução para recuperar o crédito. Deixe marcado, e confirme com o contador.':'Marque só se o contador mandou destacar o ICMS.'}</span></span></label></div>`:''}
   <label>Motivo da devolução</label><input id="dvM" value="Produto com avaria" maxlength="200">
-  <details style="margin-top:8px"><summary style="cursor:pointer"><b>Transporte</b> <span class="sm">(frete, transportadora, volumes e peso: o fornecedor costuma pedir)</span></summary>${devTrUi('dvt')}</details>
+  <details open style="margin-top:8px"><summary style="cursor:pointer"><b>Transporte</b> <span class="sm">(frete, transportadora, volumes e peso: o fornecedor costuma pedir)</span></summary>${devTrUi('dvt',devTrSalvo())}</details>
   <details style="margin-top:8px"><summary class="sm" style="cursor:pointer">Ajuste do contador (opcional)</summary>
     <label>Tributação do ICMS (CSOSN)</label><select id="dvC"><option value="900">900 — Outros (padrão)</option><option value="102">102 — Sem crédito</option></select>
     <p class="sm">Se o contador orientar outro código, ele precisa ser informado a mim para eu incluir.</p></details>
   <div id="dvT" style="font-size:18px;font-weight:700;margin:12px 0">Total da devolução: ${R(0)}</div>
-  <div id="dvR" class="sm"></div>
-  <div class="bar"><button class="btn g" onclick="devOpen()">Voltar</button><button class="btn" id="dvB" onclick="devEmitir()">Emitir nota de devolução</button></div>`);
+  <div id="dvR2" class="sm"></div>
+  <div class="bar"><button class="btn g" onclick="devOpen()">← Voltar</button><button class="btn" onclick="devConf()">Continuar: conferir →</button></div></div>
+  <div id="dvS3" hidden></div>`);
   devSoma();
+}
+function devTrSalvo(){try{const f=DEV.nota&&DEV.nota.fornecedor;const v=JSON.parse(localStorage.getItem('mm_dev_tr_'+digits(f&&f.doc))||'null');return v||{modFrete:1,vol:{qVol:1}}}catch(e){return{modFrete:1,vol:{qVol:1}}}}
+function devConf(){ // passo 3: resumo antes de emitir
+  const n=DEV.nota,f=n.fornecedor,Q=devQtd(),its=n.itens.filter(i=>(Q[i.n]||0)>0),R2=$('#dvR2');
+  if(!its.length){R2.innerHTML='<span class="bad">Digite a quantidade de pelo menos um produto.</span>';return}
+  R2.textContent='';
+  const ic=$('#dvI'),comIcms=!!(ic&&ic.checked),tr=devTrLe('dvt')||{modFrete:9,vol:{}},baixa=!!$('#dvX').checked;
+  let tot=0,bc=0,vi=0,al=new Set();
+  its.forEach(i=>{const q=Q[i.n];tot+=Math.round(q*i.vUnit*100)/100;const c=i.icms||{};if(comIcms&&+c.vICMS>0){const fr=Math.min(1,q/i.qtd),b=Math.round(+c.vBC*fr*100)/100;bc+=b;vi+=Math.round(b*+c.pICMS)/100;al.add(String(+c.pICMS).replace('.',','))}});
+  const aviso=n.icmsDestacado>0&&!comIcms?`<div style="background:#450a0a;border:1px solid #b91c1c;color:#fecaca;border-radius:10px;padding:10px 12px;margin:0 0 12px">⚠ ${n.fornecedorCrt===3?'Este fornecedor é do <b>Regime Normal</b> e o':'A nota do fornecedor tem ICMS e o'} <b>ICMS está desmarcado</b>. Sem o ICMS, o fornecedor não recupera o crédito e costuma pedir correção. <a href="#" style="color:#fff;font-weight:700" onclick="$('#dvI').checked=true;devConf();return false">Marcar o ICMS</a></div>`:'';
+  const mf=(MODFRETE.find(([k])=>k==tr.modFrete)||[9,'Sem frete'])[1],t=tr.transportadora,v=tr.vol||{};
+  const kg=x=>String(+(+x).toFixed(3)).replace('.',',')+' kg';
+  const est=its.map(i=>{const p=db.products.find(x=>x.id===DEV.map[i.n]);return p&&!kitArr(p).length?`${esc(p.name)}: ${+p.stock||0} → <b>${Math.max(0,+((+p.stock||0)-Q[i.n]).toFixed(4))}</b>`:`${esc(i.xProd)}: <span class="bad">sem baixa</span>`}).join('<br>');
+  const L=(a,b)=>`<div style="display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)"><div class="sm" style="width:140px;flex:none;margin:0">${a}</div><div style="min-width:0">${b}</div></div>`;
+  $('#dvS3').innerHTML=`${devPassos(3)}<p style="margin:0 0 10px"><b>${esc(f.nome)}</b> · ${esc(f.endereco.uf)} · CFOP ${n.mesmoEstado?'5202':'6202'}</p>${aviso}
+  <div style="margin-bottom:12px">
+  ${L('Produtos',its.map(i=>`${String(Q[i.n]).replace('.',',')} × ${esc(i.xProd)}`).join('<br>'))}
+  ${L('Valor da nota',`<b>${R(tot)}</b>`)}
+  ${L('ICMS na nota',comIcms&&vi>0?`Base ${R(bc)} · ${[...al].join('/')}% · <b>${R(vi)}</b>`:'<span class="sm">sem ICMS</span>')}
+  ${L('Frete',esc(mf))}
+  ${L('Transportadora',t&&t.nome?`${esc(t.nome.toUpperCase())} · ${esc(docBR(t.doc))}`:'<span class="sm">não informada</span>')}
+  ${L('Volumes / peso',[v.qVol?v.qVol+' volume'+(v.qVol>1?'s':''):'',v.pesoB?kg(v.pesoB)+' bruto':'',v.pesoL?kg(v.pesoL)+' líquido':''].filter(Boolean).join(' · ')||'<span class="sm">não informado</span>')}
+  ${L('Motivo',esc($('#dvM').value||''))}
+  ${L('Estoque',baixa?est:'<span class="sm">sem baixa no estoque</span>')}
+  </div>
+  <div id="dvR" class="sm"></div>
+  <button class="btn" id="dvB" onclick="devEmitir()" style="width:100%;padding:14px;font-size:16px;background:#16a34a;border-color:#16a34a;color:#fff">Emitir nota de devolução (${R(tot)})</button>
+  <p style="text-align:center;margin:10px 0 0"><a href="#" onclick="$('#dvS3').hidden=true;$('#dvS2').hidden=false;return false">← Voltar e corrigir</a></p>`;
+  $('#dvS2').hidden=true;$('#dvS3').hidden=false;
+  const m=$('#dvS3').closest('.box,.mb,#modal');try{(m||document.getElementById('modal')).scrollTop=0}catch(e){}
 }
 function devQtd(){const o={};document.querySelectorAll('.dvq').forEach(i=>{o[i.dataset.n]=+i.value||0});return o}
 function devSoma(){
@@ -6280,6 +6337,7 @@ async function devEmitir(){
   $('#dvB').disabled=true;R2.textContent='Enviando para a SEFAZ… pode levar alguns segundos.';
   try{
     const d=await fisCall({action:'dev_emitir',chave:DEV.chave||undefined,xml:DEV.xml||undefined,itens,motivo:$('#dvM').value,csosn:$('#dvC').value,destacarIcms:!!($('#dvI')&&$('#dvI').checked),transp:devTrLe('dvt')});
+    try{const tr=devTrLe('dvt');if(tr)localStorage.setItem('mm_dev_tr_'+digits(DEV.nota.fornecedor.doc),JSON.stringify(tr))}catch(e){}
     // baixa do estoque só depois de autorizada
     let bx=[];
     if(baixa){
@@ -6292,6 +6350,7 @@ async function devEmitir(){
     <p><b>Nota nº ${esc(d.numero)}</b> · ${R(d.valor)}<br><span class="sm">Protocolo ${esc(d.protocolo||'')} · CFOP ${esc(d.cfop||'')}${d.ambiente===2?' · <b>homologação: sem valor fiscal</b>':''}</span></p>
     <div class="bar"><button class="btn" onclick="devArq('${esc(d.id)}','danfe')">Baixar DANFE (PDF)</button><button class="btn g" onclick="devArq('${esc(d.id)}','xml')">Baixar XML</button></div>
     ${baixa?`<p class="sm" style="margin-top:12px"><b>Estoque baixado:</b><br>${bx.length?bx.join('<br>'):'nenhum item foi baixado (produto não encontrado ou kit): ajuste à mão.'}</p>`:''}
+    <div class="bar" style="margin-top:10px"><button class="btn g" onclick="devOpen('feitas')">Ver devoluções feitas</button></div>
     <p class="sm" style="margin-top:12px"><b>Próximos passos:</b> envie o DANFE e o XML ao fornecedor e mande a mercadoria junto com a nota.${baixa?'':' Dê baixa do produto avariado no estoque.'} Acerte o contas a pagar dessa compra, se houver.</p>`);
   }catch(e){$('#dvB').disabled=false;R2.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
 }
@@ -6320,7 +6379,7 @@ function devTrTxt(t){ // texto da carta de correção a partir dos campos de tra
 function devCorr(id){
   const x=(DEV.hist||[]).find(h=>h.id===id);if(!x)return;
   const ult=(x.cce||[]).slice(-1)[0];
-  modal(`<h3>Corrigir a nota de devolução nº ${esc(x.numero)}</h3><p class="sm">${esc(x.fornecedor_nome||'')} · ${R(x.valor)} · emitida em ${fmtD(x.created_at)}</p>
+  modal(`<p style="margin:0 0 6px"><a href="#" onclick="devOpen('feitas');return false">← Devoluções feitas</a></p><h3>Corrigir a nota de devolução nº ${esc(x.numero)}</h3><p class="sm">${esc(x.fornecedor_nome||'')} · ${R(x.valor)} · emitida em ${fmtD(x.created_at)}</p>
   <div class="card" style="padding:12px;margin:10px 0"><b>1. Carta de correção</b> <span class="sm">(transporte, volumes, peso, transportadora e textos)</span>
   <p class="sm" style="margin:4px 0">Não serve para mudar valores, impostos (base, alíquota, ICMS), quantidades, o fornecedor ou a data: para o ICMS use o item 2.</p>
   ${(x.cce||[]).length?`<p class="sm">Cartas já enviadas: ${x.cce.map(c=>`nº ${c.seq} (${fmtD(c.dh)}) <a href="#" onclick="devArqCce('${x.id}',${c.seq},1);return false">PDF</a> · <a href="#" onclick="devArqCce('${x.id}',${c.seq});return false">XML</a>`).join(' · ')}<br><b>A carta nova substitui a anterior</b>: deixe nela tudo o que ainda precisa valer.</p>`:''}
