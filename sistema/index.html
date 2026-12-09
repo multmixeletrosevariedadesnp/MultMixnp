@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.85'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.86'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -6323,7 +6323,7 @@ function devCorr(id){
   modal(`<h3>Corrigir a nota de devolução nº ${esc(x.numero)}</h3><p class="sm">${esc(x.fornecedor_nome||'')} · ${R(x.valor)} · emitida em ${fmtD(x.created_at)}</p>
   <div class="card" style="padding:12px;margin:10px 0"><b>1. Carta de correção</b> <span class="sm">(transporte, volumes, peso, transportadora e textos)</span>
   <p class="sm" style="margin:4px 0">Não serve para mudar valores, impostos (base, alíquota, ICMS), quantidades, o fornecedor ou a data: para o ICMS use o item 2.</p>
-  ${(x.cce||[]).length?`<p class="sm">Cartas já enviadas: ${x.cce.map(c=>`nº ${c.seq} (${fmtD(c.dh)}) <a href="#" onclick="devArqCce('${x.id}',${c.seq});return false">XML</a>`).join(' · ')}<br><b>A carta nova substitui a anterior</b>: deixe nela tudo o que ainda precisa valer.</p>`:''}
+  ${(x.cce||[]).length?`<p class="sm">Cartas já enviadas: ${x.cce.map(c=>`nº ${c.seq} (${fmtD(c.dh)}) <a href="#" onclick="devArqCce('${x.id}',${c.seq},1);return false">PDF</a> · <a href="#" onclick="devArqCce('${x.id}',${c.seq});return false">XML</a>`).join(' · ')}<br><b>A carta nova substitui a anterior</b>: deixe nela tudo o que ainda precisa valer.</p>`:''}
   <details ${ult?'':'open'}><summary style="cursor:pointer">Preencher pelos campos de transporte</summary>${devTrUi('cct',{modFrete:1,vol:{qVol:1}})}<button class="btn g s" type="button" onclick="$('#ccTx').value=[devTrTxt(devTrLe('cct')),$('#ccTx').value.replace(/^Onde se le dados de transporte[^.]*\\.\\s*/,'')].filter(Boolean).join(' ');ccConta()" style="margin-top:8px">Montar o texto da carta</button></details>
   <label style="margin-top:8px">Texto da correção (vai para a SEFAZ)</label><textarea id="ccTx" rows="5" maxlength="1000" oninput="ccConta()">${esc(ult?ult.texto:'')}</textarea><div class="sm" id="ccN"></div>
   <div class="bar"><button class="btn" id="ccB" onclick="devCceGo('${x.id}')">Enviar carta de correção</button></div><div id="ccR" class="sm"></div></div>
@@ -6339,11 +6339,13 @@ async function devCceGo(id){
   if(!confirm('Enviar esta carta de correção para a SEFAZ?\n\n'+t+'\n\nDepois de registrada, não dá para apagar (só enviar outra carta que substitui).'))return;
   $('#ccB').disabled=true;R2.textContent='Enviando para a SEFAZ…';
   try{const d=await fisCall({action:'dev_cce',id,correcao:t});
-    R2.innerHTML=`<span class="ok"><b>Carta de correção nº ${d.seq} registrada.</b> Protocolo ${esc(d.protocolo||'')}.</span> <a href="#" onclick="devArqCce('${id}',${d.seq});return false">Baixar XML</a> para enviar ao fornecedor junto com o DANFE.`;
+    R2.innerHTML=`<span class="ok"><b>Carta de correção nº ${d.seq} registrada.</b> Protocolo ${esc(d.protocolo||'')}.</span> <a href="#" onclick="devArqCce('${id}',${d.seq},1);return false">Baixar PDF</a> · <a href="#" onclick="devArqCce('${id}',${d.seq});return false">Baixar XML</a> para enviar ao fornecedor junto com o DANFE.`;
     try{const h=await fisCall({action:'dev_listar'});DEV.hist=h.devolucoes||[]}catch(e){}
   }catch(e){$('#ccB').disabled=false;R2.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
 }
-async function devArqCce(id,seq){try{const d=await fisCall({action:'dev_arquivo',id,kind:'cce',seq});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d.xml],{type:'text/xml'}));a.download=d.nome;a.click()}catch(e){alert(e.message)}}
+async function devArqCce(id,seq,pdf){try{const d=await fisCall({action:'dev_arquivo',id,kind:'cce',seq,pdf:!!pdf});const a=document.createElement('a');
+  if(pdf){const bin=atob(d.pdf_base64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);a.href=URL.createObjectURL(new Blob([u],{type:'application/pdf'}))}
+  else a.href=URL.createObjectURL(new Blob([d.xml],{type:'text/xml'}));a.download=d.nome;a.click()}catch(e){alert(e.message)}}
 async function devCompVer(id,xml){
   const V=$('#cpV');V.textContent='Calculando…';const p=+($('#cpP').value||0);
   try{const d=await fisCall({action:'dev_comp_ver',id,pICMS:p||undefined,xml:xml||undefined});DEV.compXml=xml||'';
