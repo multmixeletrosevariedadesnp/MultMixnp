@@ -772,7 +772,7 @@ window.MANUAL=[
 ],
 "s": [
 "Para instalar, toque em **Instalar app** (no navegador, Adicionar à tela inicial).",
-"Para atualizar, use **Forçar atualização** (botão no topo, ao lado do número da versão) ou, em **Empresa**, no fim da página, **Verificar atualização**.",
+"Para atualizar, use **Buscar atualização** (botão no topo, ao lado do número da versão) ou, em **Empresa**, no fim da página, **Verificar atualização**.",
 "Seus dados e vendas não são apagados na atualização."
 ]
 },

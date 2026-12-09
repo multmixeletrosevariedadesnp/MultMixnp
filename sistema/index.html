@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.89'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.92'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -45,18 +45,27 @@ html.ajopen body{margin-right:380px}
 @media(max-width:900px){#ajp{top:auto;left:0;width:auto;height:46vh;border-left:0;border-top:3px solid var(--pri);box-shadow:0 -6px 24px rgba(0,0,0,.28)}html.ajopen body{margin-right:0;padding-bottom:46vh}html.ajopen.ajmini body{padding-bottom:0}#ajp.mini{left:auto;height:auto}}
 @media print{#ajp{display:none}html.ajopen body{margin:0;padding:0}}
 .cli-t td:first-child{min-width:240px}.cli-t td:nth-child(4){min-width:170px}.cli-t td:last-child{white-space:nowrap;text-align:right}
-#avtoast{position:fixed;left:14px;top:var(--avtop,70px);z-index:99999;width:min(330px,calc(100vw - 28px));display:flex;gap:10px;align-items:flex-start;background:var(--card,#1e293b);color:var(--text,#111);border:1px solid var(--line);border-left:5px solid #d92d20;border-radius:12px;padding:10px 10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;animation:avin .35s cubic-bezier(.2,.9,.3,1.1)}
+#avtoast{position:fixed;left:var(--avleft,14px);top:var(--avtop,70px);z-index:99999;width:min(330px,calc(100vw - 28px));display:flex;gap:10px;align-items:flex-start;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-left:5px solid #d92d20;border-radius:12px;padding:10px 10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;animation:avin .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes avin{from{transform:translateX(-120%)}to{transform:none}}
 #avtoast .avi{width:34px;height:34px;border-radius:50%;background:#d92d20;color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
-#avtoast .avt{min-width:0;flex:1}#avtoast .avt b{display:block;font-size:15px}#avtoast .avt span{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
-#avtoast .avb{display:flex;gap:6px;margin-top:8px}#avtoast .avx{background:none;border:0;color:inherit;opacity:.6;font-weight:800;font-size:15px;cursor:pointer;padding:2px 4px}
+#avtoast .avt{min-width:0;flex:1}#avtoast .avt b{display:block;font-size:15px}#avtoast .avt span{display:block;font-size:12.5px;color:#cbd5e1;margin-top:2px}
+#avtoast .avb{display:flex;gap:6px;margin-top:8px}#avtoast .avx{background:none;border:0;color:#cbd5e1;font-weight:800;font-size:15px;cursor:pointer;padding:2px 4px}
 #avtoast .avbar{position:absolute;left:0;bottom:0;height:4px;background:#d92d20;width:100%;animation:avbar 30s linear forwards}
 #avtoast.pausa .avbar{animation-play-state:paused}
 @keyframes avbar{to{width:0}}
+nav .navav.tem,header .navav.tem{border:1px solid rgba(239,68,68,.75)!important;background:rgba(239,68,68,.16)!important;border-radius:12px}
+@media (min-width:901px){body.L-top .navav,body.L-duo .navav,body.L-dock .navav{margin-right:14px!important;position:relative}body.L-top .navav::after,body.L-duo .navav::after,body.L-dock .navav::after{content:'';position:absolute;right:-9px;top:20%;height:60%;width:1px;background:rgba(255,255,255,.25)}}
 html.avpend button[aria-label="Central de avisos"]{border-radius:12px;animation:avpulse 1.6s ease-in-out infinite}
 @keyframes avpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.0)}50%{box-shadow:0 0 0 5px rgba(217,45,32,.55)}}
-@media (max-width:700px){#avtoast{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:700px){#avtoast{left:14px;top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
 @media print{#avtoast{display:none!important}}
+.stpill{display:inline-flex!important;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:3px 9px;font-size:11px!important;font-weight:700;cursor:pointer;opacity:1!important;white-space:nowrap}
+.stpill .ld{display:inline-flex;gap:4px;align-items:center}.stpill .ld[hidden]{display:none}.stpill .ld i{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block;flex:none}
+.stpill .ld.g i{background:#22c55e;box-shadow:0 0 5px #22c55e}.stpill .ld.y i{background:#f59e0b;box-shadow:0 0 5px #f59e0b}.stpill .ld.r i{background:#ef4444;box-shadow:0 0 5px #ef4444}
+.upbox{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
+.upbox .appv[data-appforce]{font-size:11.5px;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:3px 8px}
+.upbox .appvs{font-size:9.5px!important;opacity:.7;padding:0!important;border:0!important;background:none!important}
+.L-mini .upbox{display:none}
 #modal{position:fixed;inset:0;background:rgba(10,14,28,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
 #modal.open{display:flex}
 .box{background:var(--card);border-radius:16px;max-width:820px;width:100%;padding:20px;position:relative}
@@ -491,9 +500,8 @@ html.cel .L-bot nav button{flex:1 1 0;min-width:0}
   <nav id="nav"></nav>
   <button type="button" class="fbtn" onclick="moreOpen()" aria-label="Abrir menu">☰ Menu</button><button type="button" class="fbtn" onclick="searchOpen()" aria-label="Buscar">Buscar</button>
   <button class="ibtn" data-install hidden>Instalar app</button>
-  <span class="sync" id="sync" role="status" aria-live="polite"></span>
-  <button type="button" class="appv" data-appver></button>
-  <button type="button" class="appv" data-appforce></button>
+  <span class="sync stpill" role="status" aria-live="polite" onclick="stOpen()" title="Sincronização, emissor de notas e SEFAZ: clique para ver"><span class="ld" id="ld_s"><i></i><span id="sync"></span></span><span class="ld st-adm" id="ld_e" hidden><i></i>Emissor</span><span class="ld st-adm" id="ld_f" hidden><i></i>SEFAZ</span></span>
+  <span class="upbox"><button type="button" class="appv" data-appforce></button><button type="button" class="appv appvs" data-appver></button></span>
 </header>
 <main id="app" tabindex="-1"></main>
 <div id="modal"></div>
@@ -658,8 +666,33 @@ async function doSync(){
   render();
   try{loadPev().then(()=>notifCheck());certCheck();ibptMeta().then(()=>{notifCheck();fiscHealth()});ibptAuto();pacLoad();codLoad()}catch(e){}
 }
-const setSync=t=>{const e=$('#sync');e.textContent=t;e.style.cursor=(db.rejeitados||[]).length?'pointer':''};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sync')&&(db.rejeitados||[]).length)rejOpen()});
+var ST={syncTxt:'',e:'',f:'',eTxt:'',fTxt:'',at:null,busy:false};
+const setSync=t=>{const e=$('#sync');if(!e)return;t=String(t||'');ST.syncTxt=t;
+  e.textContent=t.replace(/^sincronizado /,'Sinc ').replace(/^offline · (\d+) pendente\(s\)/,'Sem internet · $1').replace(/^erro ao enviar · (\d+) pendente\(s\)/,'Erro ao enviar · $1').replace(/ recusado\(s\)/,' recus.')||'Sinc';
+  stLed('ld_s',/offline|erro|sem internet/i.test(t)?'r':/recusado/i.test(t)?'y':/^sincronizado|modo demo/i.test(t)||!t?'g':'y')};
+/* ===== LEDs do topo: sincronização, emissor de notas (API fiscal) e SEFAZ ===== */
+function stLed(id,c){const e=document.getElementById(id);if(e)e.className='ld '+(c||'')+(id==='ld_s'?'':' st-adm')}
+async function stCheck(){
+  if(ST.busy||!sb||!session||!isAdmin())return;
+  ['ld_e','ld_f'].forEach(i=>{const e=document.getElementById(i);if(e)e.hidden=false});
+  ST.busy=true;if(!ST.e){stLed('ld_e','y');ST.eTxt='Verificando…'}
+  try{const d=await fisCall({action:'status'});
+    if(d.api){ST.e='g';ST.eTxt='Funcionando.'}else{const dorm=/dormindo|timeout|abort/i.test(d.erro||'');ST.e=dorm?'y':'r';ST.eTxt=dorm?'O servidor das notas estava parado e pode levar até 1 minuto para responder. Tente de novo em instantes.':(d.erro||'Sem resposta do emissor.')}
+    if(d.api&&d.sefaz_ok){ST.f='g';ST.fTxt='Serviço de NF-e em operação'+(d.cStat?' ('+d.cStat+')':'')+'.'}else if(d.api){ST.f='r';ST.fTxt='SEFAZ com instabilidade: '+(d.motivo||d.erro||'sem resposta')+(d.cStat?' ('+d.cStat+')':'')+'. As notas podem demorar.'}else{ST.f='';ST.fTxt='Não deu para consultar: o emissor não respondeu.'}
+  }catch(e){ST.e='r';ST.eTxt='Não foi possível consultar: '+(e.message||e);ST.f='';ST.fTxt='Não consultado.'}
+  ST.at=new Date();ST.busy=false;stLed('ld_e',ST.e);stLed('ld_f',ST.f);
+  if(document.getElementById('st_box'))stOpen();
+}
+function stOpen(){
+  const cor=c=>c==='g'?'#22c55e':c==='y'?'#f59e0b':c==='r'?'#ef4444':'#94a3b8',hr=ST.at?ST.at.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—';
+  const sc=/offline|erro/i.test(ST.syncTxt)?'r':/recusado/i.test(ST.syncTxt)?'y':'g',pend=(db.outbox||[]).length,rej=(db.rejeitados||[]).length;
+  const row=(c,t,d)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)"><i style="width:11px;height:11px;border-radius:50%;background:${cor(c)};box-shadow:0 0 6px ${cor(c)};flex:none;margin-top:5px"></i><div><b>${t}</b><div class="sm">${d}</div></div></div>`;
+  modal(`<div id="st_box"><h3>Conexões do sistema</h3>
+  ${row(sc,'Sincronização: '+(sc==='g'?'em dia':sc==='y'?'atenção':'sem conexão'),(esc(ST.syncTxt||'')||'—')+(pend?' · '+pend+' alteração(ões) guardada(s) neste aparelho; sobem sozinhas quando a internet voltar.':'')+(rej?` · <a href="#" onclick="rejOpen();return false">${rej} registro(s) recusado(s): ver</a>`:''))}
+  ${isAdmin()?row(ST.e,'Emissor de notas (API fiscal)',esc(ST.eTxt||'Ainda não verificado.'))+row(ST.f,'SEFAZ',esc(ST.fTxt||'Ainda não verificado.'))+`<p class="sm">Última verificação: ${hr}. O sistema confere sozinho a cada 10 minutos.</p>`:''}
+  <div class="bar">${isAdmin()?`<button class="btn" ${ST.busy?'disabled':''} onclick="stCheck()">${ST.busy?'Verificando…':'Verificar agora'}</button>`:''}<button class="btn g" onclick="sync()">Sincronizar agora</button><button class="btn g" onclick="closeM()">Fechar</button></div></div>`);
+}
+setTimeout(stCheck,8000);setInterval(stCheck,10*60000);addEventListener('online',()=>setTimeout(stCheck,3000));
 const REJ_N={products:'Produto',customers:'Cliente',sales:'Venda',installments:'Parcela',orders:'Pedido',company:'Empresa',company_private:'Empresa',payables:'Conta a pagar',parcel_payments:'Recebimento'};
 function rejOpen(){
   const L=db.rejeitados||[];
@@ -2105,7 +2138,7 @@ function vEmp(){
   <button class="btn g" type="button" onclick="LIC.open()">Ver licença / pagar</button></div>`:''}
   <div style="margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line)"><b>Versão do sistema: ${esc(window.APP_VERSION)}</b>
   <p class="sm" style="margin:2px 0 8px">Se algo não apareceu depois de uma atualização, verifique ou force a atualização. Seus dados e vendas não são apagados.</p>
-  <button class="btn g" type="button" onclick="appCheck()">Verificar atualização</button> <button class="btn g" type="button" onclick="appForce()">Forçar atualização</button></div>
+  <button class="btn g" type="button" onclick="appCheck()">Verificar atualização</button> <button class="btn g" type="button" onclick="appForce()">Buscar atualização</button></div>
 </div>
 <div class="esave"><button class="btn" onclick="saveEmp()">Salvar dados da empresa</button><span class="sm" style="margin:0">Guarda todas as abas de uma vez. Estes dados aparecem no catálogo (nome, endereço, telefone, WhatsApp) e no carnê; o WhatsApp daqui recebe os pedidos. Não coloque senhas nem certificado digital aqui.</span></div></div>`;
 }
@@ -2606,9 +2639,9 @@ function render(){
   const NL=isAdmin()?notifs():[],nc=NL.filter(n=>n.kind==='cobrar').length,ncl=NL.some(n=>n.kind==='cobrar'&&n.days<=0),np2=NL.filter(n=>n.kind==='pagar').length,np2l=NL.some(n=>n.kind==='pagar'&&n.days<=0);
   let h='';
   if(isAdmin()){
+    h+=`<button class="navav${NL.length?' tem':''}" onclick="notifOpen()" aria-label="Central de avisos" title="Avisos">${ic('bell')}<span>Avisos${NL.length?` <b class="bdg" ${NL.some(n=>n.days<=0)?'style="background:var(--bad);color:#fff"':''}>${NL.length}</b>`:''}</span></button>`;
     h+=`<button onclick="searchOpen()" title="Buscar (Ctrl+K)">${ic('search')}<span>Buscar</span></button>`;
     h+=`<button onclick="ajudaOpen()" title="Ajuda (F1)">${ic('help')}<span>Ajuda</span></button>`;
-    h+=`<button onclick="notifOpen()" aria-label="Central de avisos">${ic('bell')}<span>Avisos${NL.length?` <b class="bdg" ${NL.some(n=>n.days<=0)?'style="background:var(--bad);color:#fff"':''}>${NL.length}</b>`:''}</span></button>`;
     h+=grp('Vendas',item('pdv','Nova venda','cart')+item('ped','Pedidos'+(np?` <b class="bdg">${np}</b>`:''),'clipboard')+item('cli','Clientes','users')+item('car','Carnês','ticket')+item('cob','Cobrança'+(nc?` <b class="bdg" ${ncl?'style="background:var(--bad);color:#fff"':''}>${nc}</b>`:''),'chatcoin')+(ADM()?'':item('com','Minhas comissões','pct')));
     if(ADM())h+=grp('Gestão',item('ini','Início','home')+item('bal','Balcão (PDV)'+(pevNew().length?` <b class="bdg" style="background:var(--bad);color:#fff">${pevNew().length}</b>`:''),'register')+item('pts','Pontos de venda','clipboard')+item('prod','Produtos','box')+item('cx','Caixa','drawer')+item('pag','Contas a pagar'+(np2?` <b class="bdg" ${np2l?'style="background:var(--bad);color:#fff"':''}>${np2}</b>`:''),'calpay')+item('fis','Fiscal','nfok')+item('rtc','IBS / CBS / IS','pctdoc')+item('dfe','Notas recebidas'+(dfePend()?` <b class="bdg">${dfePend()}</b>`:''),'docin')+item('com','Comissões','pct')+item('aud','Auditoria','history')+item('rel','Relatórios (PDF)','bars')+item('arte','Arte do produto','palette')+item('emp','Empresa','building')+item('usr','Usuários','userkey'));
     h+=grp('Conta',(sb?`<button onclick="pwForm()">${ic('lock')}<span>Alterar senha</span></button><button onclick="mfaOpen()">${ic('shield')}<span>Verificação em 2 etapas</span></button>`:'')+`<button onclick="layoutOpen()" title="Layout do menu">${ic('brush')}<span>Aparência</span></button>`,'gconta');
@@ -5156,9 +5189,11 @@ function avisoToast(txt,lista){ // cartão à esquerda, abaixo da logo: não cob
     if(!e){e=document.createElement('div');e.id='avtoast';e.setAttribute('role','alert');document.body.appendChild(e);
       e.addEventListener('mouseenter',()=>e.classList.add('pausa'));e.addEventListener('mouseleave',()=>e.classList.remove('pausa'))}
     const det=avisoResumo(lista);
-    e.innerHTML=`<div class="avi">🔔</div><div class="avt"><b>${esc(txt)}</b>${det?`<span>${esc(det)}</span>`:''}<div class="avb"><button type="button" class="btn s" onclick="avisoFecha(1)">Ver avisos</button><button type="button" class="btn g s" onclick="avisoFecha()">Depois</button></div></div><button type="button" class="avx" aria-label="Fechar" onclick="avisoFecha()">✕</button><i class="avbar"></i>`;
-    const hd=document.querySelector('header'),top=hd?Math.max(8,Math.round(hd.getBoundingClientRect().bottom)+8):70;
-    e.style.setProperty('--avtop',top+'px');
+    e.innerHTML=`<div class="avi">🔔</div><div class="avt"><b>${esc(txt)}</b>${det?`<span>${esc(det)}</span>`:''}<div class="avb"><button type="button" class="btn s" onclick="avisoFecha(1)">Ver avisos</button><button type="button" class="btn s" style="background:transparent;color:#f8fafc;border:1px solid #64748b" onclick="avisoFecha()">Depois</button></div></div><button type="button" class="avx" aria-label="Fechar" onclick="avisoFecha()">✕</button><i class="avbar"></i>`;
+    const bt=document.querySelector('button[aria-label="Central de avisos"]'),hd=document.querySelector('header');
+    const rb=bt&&bt.offsetParent?bt.getBoundingClientRect():null,rh=hd?hd.getBoundingClientRect():null;
+    const top=Math.max(8,Math.round(Math.max(rb?rb.bottom:0,rh?rh.bottom:0))+8),left=rb&&rb.left<innerWidth-340?Math.max(8,Math.round(rb.left)):14;
+    e.style.setProperty('--avtop',top+'px');e.style.setProperty('--avleft',left+'px');
     e.style.animation='none';void e.offsetWidth;e.style.animation='';
     clearTimeout(e._t);const tick=()=>{e._t=setTimeout(()=>{if(e.classList.contains('pausa'))return tick();avisoFecha()},30000)};tick();
     document.documentElement.classList.add('avpend');
