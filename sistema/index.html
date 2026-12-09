@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.87'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.88'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -6182,13 +6182,14 @@ async function fisEmit(id){
 /* ========= Devolver mercadoria ao fornecedor (NF-e de devolução de compra) — só administrador ========= */
 let DEV={xml:'',chave:'',nota:null,ja:{},notas:[],sel:'',map:{}};
 async function devOpen(aba){
-  DEV={xml:'',chave:'',nota:null,ja:{},notas:[],sel:'',map:{},hist:(DEV&&DEV.hist)||[],todas:false,aba:aba||'nova'};
+  DEV={xml:'',chave:'',nota:null,ja:{},notas:[],sel:'',map:{},hist:(DEV&&DEV.hist)||[],aba:aba||'nova',f:{q:'',dias:90,diasMan:false,forn:'',entrada:false},forns:[],seq:0};
   modal(`<h3>Devolver mercadoria ao fornecedor</h3>
   <div class="etabs" style="margin:10px 0 12px"><button id="dvA1" onclick="devAba('nova')">Nova devolução</button><button id="dvA2" onclick="devAba('feitas')">Devoluções feitas <span id="dvAn"></span></button></div>
   <div id="dvP1">
   ${devPassos(1)}
   <p class="sm">Use quando a mercadoria que você comprou chegou com defeito e o fornecedor pede a nota de devolução.</p>
-  <label>Buscar a nota de compra (fornecedor, número ou produto)</label><input id="dvQ" placeholder="Ex.: bebedouro" oninput="devFiltra()" autocomplete="off">
+  <label>Buscar a nota de compra</label><input id="dvQ" placeholder="Fornecedor, nº, produto, código, CNPJ, valor ou chave do DANFE" oninput="devBuscaQ()" onkeydown="if(event.key==='Enter'){event.preventDefault();devBusca()}" autocomplete="off">
+  <div id="dvFl" style="margin-top:8px"></div>
   <div id="dvL" class="sm" style="margin:10px 0">Buscando as notas de compra…</div>
   <details style="margin-top:6px"><summary class="sm" style="cursor:pointer">Não achou? Envie o arquivo XML da nota do fornecedor</summary><input type="file" id="dvF" accept=".xml,text/xml" onchange="devArquivo()" style="margin-top:6px"></details>
   <div style="position:sticky;bottom:-1px;background:var(--card);padding:10px 0 2px;margin-top:8px"><button class="btn" id="dvGo" onclick="devNota(DEV.sel)" disabled style="width:100%">Escolha uma nota acima para continuar</button></div>
@@ -6196,8 +6197,8 @@ async function devOpen(aba){
   <div id="dvP2" hidden><div id="dvH" class="sm">Carregando…</div></div>`);
   devAba(DEV.aba);
   try{
-    const [n,h]=await Promise.all([fisCall({action:'dev_notas'}),fisCall({action:'dev_listar'})]);
-    DEV.notas=n.notas||[];DEV.hist=h.devolucoes||[];devFiltra();devHist();
+    const [n,h]=await Promise.all([fisCall({action:'dev_notas',dias:90,comFornecedores:true}),fisCall({action:'dev_listar'})]);
+    DEV.notas=n.notas||[];DEV.forns=n.fornecedores||[];DEV.limite=!!n.limite;DEV.hist=h.devolucoes||[];devFiltros();devFiltra();devHist();
   }catch(e){const l=$('#dvL');if(l)l.innerHTML=`<span class="bad">${esc(e.message)}</span>`;const hh=$('#dvH');if(hh)hh.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
 }
 function devAba(k){DEV.aba=k;const a=$('#dvA1'),b=$('#dvA2');if(!a)return;a.classList.toggle('on',k==='nova');b.classList.toggle('on',k==='feitas');$('#dvP1').hidden=k!=='nova';$('#dvP2').hidden=k!=='feitas'}
@@ -6222,20 +6223,39 @@ function devHist(){
       return`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);margin-top:10px;padding:9px 0 0 12px"><div><span class="ok">✔</span> NF ${esc(c.numero)} · complementar de ICMS · ${fmtD(c.created_at)}<div class="sm">Base ${R(bc)}${al?' · '+String(al.pICMS).replace('.',',')+'%':''} · <b>ICMS ${R(v)}</b></div></div><div style="display:flex;gap:6px;flex:none"><button class="btn g s" onclick="devArq('${c.id}','danfe')">DANFE</button><button class="btn g s" onclick="devArq('${c.id}','xml')">XML</button></div></div>`}).join('')}
     </div>`}).join('');
 }
+function devFiltros(){const el=$('#dvFl');if(!el)return;const f=DEV.f;
+  const ch=(on,txt,js)=>`<button type="button" class="btn ${on?'':'g'} s" onclick="${js}">${txt}</button>`;
+  el.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${[[30,'30 dias'],[90,'90 dias'],[365,'12 meses'],[0,'Tudo']].map(([d,t])=>ch(f.dias===d,t,`DEV.f.dias=${d};DEV.f.diasMan=true;devFiltros();devBusca()`)).join('')}
+  <label class="sm" style="display:flex;gap:6px;align-items:center;margin:0 0 0 6px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;min-width:0;margin:0" ${f.entrada?'checked':''} onchange="DEV.f.entrada=this.checked;devBusca()"> Só com entrada no estoque</label></div>
+  ${DEV.forns.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${ch(!f.forn,'Todos os fornecedores',`DEV.f.forn='';devFiltros();devBusca()`)}${DEV.forns.map(x=>ch(f.forn===x.cnpj,esc(String(x.nome||'').split(' ').slice(0,2).join(' ')),`DEV.f.forn='${esc(x.cnpj)}';devFiltros();devBusca()`)).join('')}</div>`:''}`}
+let devT=0;
+function devBuscaQ(){clearTimeout(devT);const v=$('#dvQ').value,d=v.replace(/\D/g,'');devT=setTimeout(devBusca,d.length===44?50:400)}
+async function devBusca(){
+  const f=DEV.f,l=$('#dvL');f.q=($('#dvQ')||{}).value||'';const seq=++DEV.seq;
+  if(l)l.innerHTML='<span class="sm">Buscando…</span>';
+  const dias=f.q.trim()&&!f.diasMan?0:f.dias; // digitou algo: procura em todas as datas (a não ser que tenha escolhido um período)
+  try{const n=await fisCall({action:'dev_notas',q:f.q,dias,forn:f.forn||undefined,entrada:f.entrada||undefined});
+    if(seq!==DEV.seq)return;DEV.notas=n.notas||[];DEV.limite=!!n.limite;
+    if(n.porChave&&DEV.notas.length===1){devSel(DEV.notas[0].chave);devNota(DEV.notas[0].chave);return}
+    if(n.porChave&&!DEV.notas.length){l.innerHTML='<span class="bad">Essa chave não está nas notas baixadas. Envie o arquivo XML da nota abaixo.</span>';return}
+    devFiltra();
+  }catch(e){if(seq===DEV.seq&&l)l.innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
 function devFiltra(){
   const l=$('#dvL');if(!l)return;
-  const q=norm($('#dvQ')?$('#dvQ').value:''),ts=q.split(' ').filter(Boolean);
-  const hit=x=>!ts.length||ts.every(t=>norm((x.emit_nome||'')+' '+(x.numero||'')+' '+(x.itens||[]).map(i=>i.nome).join(' ')).includes(t));
-  const marca=t=>{let h=esc(t);ts.forEach(w=>{if(w.length<2)return;h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return h};
-  const lim=new Date(Date.now()-90*864e5).toISOString().slice(0,10),velhas=DEV.notas.filter(x=>String(x.dh_emi||'').slice(0,10)<lim).length;
-  const L=DEV.notas.filter(x=>DEV.todas||ts.length||String(x.dh_emi||'').slice(0,10)>=lim).filter(hit).slice(0,25);
-  if(!DEV.notas.length){l.innerHTML='Nenhuma nota de compra com XML foi baixada ainda. Envie o arquivo XML do fornecedor abaixo.';return}
-  const mais=!DEV.todas&&!ts.length&&velhas?`<p class="sm" style="text-align:center">Mostrando as notas dos últimos 90 dias. <a href="#" onclick="DEV.todas=true;devFiltra();return false">Ver as ${velhas} mais antigas</a></p>`:'';
-  if(!L.length){l.innerHTML=(ts.length?'Nenhuma nota encontrada com esse texto.':'Nenhuma nota nos últimos 90 dias.')+mais;return}
-  l.innerHTML=`<div style="max-height:300px;overflow:auto">${L.map(x=>`<div onclick="devSel('${esc(x.chave)}')" style="cursor:pointer;border:${DEV.sel===x.chave?'2px solid var(--pri)':'1px solid var(--line)'};border-radius:12px;padding:10px 12px;margin:0 0 8px">
-    <b>${esc(x.emit_nome||'Fornecedor')}</b>${x.entrada_at?`<span class="sm"> · entrada no estoque em ${fmtD(x.entrada_at)}</span>`:'<span class="sm bad"> · entrada no estoque não feita</span>'}${x.devolvido>0?`<span class="sm bad"> · ${x.devolvido} já devolvido(s)</span>`:''}
-    <div class="sm">Nota ${esc(x.numero||'')} · ${fmtD(x.dh_emi)} · ${R(x.valor)}</div>
-    ${(x.itens||[]).slice(0,6).map(i=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)"><span>${marca(i.nome)}</span><span>${i.qtd} ${esc(i.un)}</span></div>`).join('')}${(x.itens||[]).length>6?`<div class="sm">e mais ${x.itens.length-6} item(ns)</div>`:''}</div>`).join('')}</div>${mais}`;
+  const q=norm(DEV.f.q||''),ts=q.split(/\s+/).filter(t=>t.length>=2);
+  const marca=t=>{let h=esc(t);ts.forEach(w=>{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return h};
+  const achou=i=>ts.length&&ts.some(t=>norm(i.nome+' '+i.cod+' '+i.ean).includes(t));
+  const L=DEV.notas.slice(0,40);
+  if(!L.length){l.innerHTML=DEV.f.q.trim()?'Nenhuma nota encontrada. Tente outra palavra, o número da nota ou o CNPJ.':'Nenhuma nota neste período. Escolha "Tudo" ou envie o XML abaixo.';return}
+  const qn=x=>String(+(+x).toFixed(3)).replace('.',',');
+  l.innerHTML=`<div class="sm" style="margin-bottom:6px">${DEV.notas.length>40?'Mostrando 40 de '+DEV.notas.length+' notas: refine a busca.':DEV.notas.length+' nota(s)'}${DEV.limite?' · só as 150 mais recentes do período: digite para buscar em todas':''}</div>
+  <div style="max-height:340px;overflow:auto">${L.map(x=>{
+    const its=(x.itens||[]).slice().sort((a,b)=>(achou(b)?1:0)-(achou(a)?1:0)),show=its.filter((i,k)=>k<6||achou(i));
+    return`<div onclick="devSel('${esc(x.chave)}')" style="cursor:pointer;border:${DEV.sel===x.chave?'2px solid var(--pri)':'1px solid var(--line)'};border-radius:12px;padding:10px 12px;margin:0 0 8px">
+    <b>${marca(x.emit_nome||'Fornecedor')}</b>${x.entrada_at?`<span class="sm"> · entrada no estoque em ${fmtD(x.entrada_at)}</span>`:'<span class="sm bad"> · entrada no estoque não feita</span>'}
+    <div class="sm">Nota ${marca(String(x.numero||''))} · ${fmtD(x.dh_emi)} · ${R(x.valor)}${x.devolvido>0?' · <span class="bad">já teve devolução</span>':''}</div>
+    ${show.map(i=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)${achou(i)?';background:rgba(245,184,0,.10)':''}"><span>${marca(i.nome)}${i.cod?` <span class="sm">· cód. ${marca(i.cod)}</span>`:''}</span><span style="white-space:nowrap">${i.devolvido>0?`<span class="sm">comprado ${qn(i.qtd)} · devolvido ${qn(i.devolvido)} ·</span> <b class="${i.resta>0?'':'bad'}">${i.resta>0?'pode devolver '+qn(i.resta):'tudo devolvido'}</b>`:`${qn(i.qtd)} ${esc(i.un)}`}</span></div>`).join('')}${its.length>show.length?`<div class="sm">e mais ${its.length-show.length} item(ns)</div>`:''}</div>`}).join('')}</div>`;
 }
 function devSel(ch){DEV.sel=ch;devFiltra();const b=$('#dvGo'),x=DEV.notas.find(n=>n.chave===ch);if(b){b.disabled=false;b.textContent='Continuar com a nota '+(x?x.numero+' · '+(x.emit_nome||''):'')+' →'}}
 async function devArquivo(){
