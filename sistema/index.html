@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.92'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.93'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -66,6 +66,7 @@ html.avpend button[aria-label="Central de avisos"]{border-radius:12px;animation:
 .upbox .appv[data-appforce]{font-size:11.5px;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:3px 8px}
 .upbox .appvs{font-size:9.5px!important;opacity:.7;padding:0!important;border:0!important;background:none!important}
 .L-mini .upbox{display:none}
+.stpill #licled{display:inline-flex!important;gap:4px;align-items:center;width:auto!important;height:auto!important;border:0!important;border-radius:0!important;margin:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
 #modal{position:fixed;inset:0;background:rgba(10,14,28,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
 #modal.open{display:flex}
 .box{background:var(--card);border-radius:16px;max-width:820px;width:100%;padding:20px;position:relative}
@@ -7647,8 +7648,10 @@ const LIC=(()=>{
     if(typeof document==='undefined'||!document.body)return;
     const l=led(),sy=document.getElementById('sync');let e=document.getElementById('licled');
     if(!l||!sy){if(e)e.remove();return}
-    css();if(!e){e=document.createElement('span');e.id='licled';e.setAttribute('role','img');e.onclick=()=>open();sy.parentNode.insertBefore(e,sy)}
-    e.className=l.c;e.title=l.t;e.setAttribute('aria-label',l.t);
+    css();const pill=sy.closest('.stpill');
+    if(!e){e=document.createElement('span');e.id='licled';e.setAttribute('role','img');e.onclick=ev=>{ev.stopPropagation();open()};
+      if(pill){e.innerHTML='<i></i>Lic';pill.insertBefore(e,pill.firstChild)}else sy.parentNode.insertBefore(e,sy)}
+    e.className=pill?'ld '+({v:'g',a:'y',r:'r'}[l.c]||''):l.c;e.title=l.t+' (clique para ver)';e.setAttribute('aria-label',l.t);
   }
   function emit(){bar();ledUi();try{H.onChange&&H.onChange(S,pode())}catch(e){}}
   async function load(){ /* chave e resposta guardadas */
