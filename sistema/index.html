@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.88'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.89'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -45,6 +45,18 @@ html.ajopen body{margin-right:380px}
 @media(max-width:900px){#ajp{top:auto;left:0;width:auto;height:46vh;border-left:0;border-top:3px solid var(--pri);box-shadow:0 -6px 24px rgba(0,0,0,.28)}html.ajopen body{margin-right:0;padding-bottom:46vh}html.ajopen.ajmini body{padding-bottom:0}#ajp.mini{left:auto;height:auto}}
 @media print{#ajp{display:none}html.ajopen body{margin:0;padding:0}}
 .cli-t td:first-child{min-width:240px}.cli-t td:nth-child(4){min-width:170px}.cli-t td:last-child{white-space:nowrap;text-align:right}
+#avtoast{position:fixed;left:14px;top:var(--avtop,70px);z-index:99999;width:min(330px,calc(100vw - 28px));display:flex;gap:10px;align-items:flex-start;background:var(--card,#1e293b);color:var(--text,#111);border:1px solid var(--line);border-left:5px solid #d92d20;border-radius:12px;padding:10px 10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;animation:avin .35s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes avin{from{transform:translateX(-120%)}to{transform:none}}
+#avtoast .avi{width:34px;height:34px;border-radius:50%;background:#d92d20;color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+#avtoast .avt{min-width:0;flex:1}#avtoast .avt b{display:block;font-size:15px}#avtoast .avt span{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+#avtoast .avb{display:flex;gap:6px;margin-top:8px}#avtoast .avx{background:none;border:0;color:inherit;opacity:.6;font-weight:800;font-size:15px;cursor:pointer;padding:2px 4px}
+#avtoast .avbar{position:absolute;left:0;bottom:0;height:4px;background:#d92d20;width:100%;animation:avbar 30s linear forwards}
+#avtoast.pausa .avbar{animation-play-state:paused}
+@keyframes avbar{to{width:0}}
+html.avpend button[aria-label="Central de avisos"]{border-radius:12px;animation:avpulse 1.6s ease-in-out infinite}
+@keyframes avpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.0)}50%{box-shadow:0 0 0 5px rgba(217,45,32,.55)}}
+@media (max-width:700px){#avtoast{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}}
+@media print{#avtoast{display:none!important}}
 #modal{position:fixed;inset:0;background:rgba(10,14,28,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
 #modal.open{display:flex}
 .box{background:var(--card);border-radius:16px;max-width:820px;width:100%;padding:20px;position:relative}
@@ -5132,12 +5144,27 @@ function beep(){
   }catch(e){}
   try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,500])}catch(e){}
 }
-function avisoToast(txt){ // faixa bem visível no topo até clicar ou passar 30 s
-  try{let e=document.getElementById('avtoast');if(!e){e=document.createElement('div');e.id='avtoast';e.setAttribute('role','alert');
-    e.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#d92d20;color:#fff;font:700 16px system-ui;padding:14px 20px;border-radius:14px;box-shadow:0 8px 30px #0009;cursor:pointer;max-width:92vw;text-align:center';
-    e.onclick=()=>{e.remove();notifOpen()};document.body.appendChild(e)}
-    e.textContent='🔔 '+txt+' — toque para ver';clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),30000)}catch(x){}
+const AV_ROT={pedido:['pedido do catálogo','pedidos do catálogo'],nota:['nota fiscal recebida','notas fiscais recebidas'],cobrar:['cliente para cobrar','clientes para cobrar'],pagar:['conta a pagar','contas a pagar'],
+  pdv:['aviso do PDV','avisos do PDV'],contrato:['contrato','contratos'],pgto:['pagamento recebido','pagamentos recebidos'],estoque:['estoque baixo','estoques baixos'],cert:['certificado','certificados'],
+  fiscal:['aviso fiscal','avisos fiscais'],backup:['backup','backups'],parcela:['parcela','parcelas'],venda:['venda','vendas'],cliente:['cliente','clientes'],consumidor:['consumidor','consumidores'],cce:['carta de correção','cartas de correção']};
+function avisoResumo(L){if(!L||!L.length)return'';const c={};L.forEach(n=>{c[n.kind]=(c[n.kind]||0)+1});
+  const hoje=L.some(n=>(n.kind==='pagar'||n.kind==='cobrar')&&n.days===0);
+  return Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([k,n])=>{const r=AV_ROT[k]||['aviso','avisos'];return n+' '+r[n>1?1:0]}).join(' · ')+(Object.keys(c).length>3?' · …':'')+(hoje?' · vence hoje':'')}
+function avisoToast(txt,lista){ // cartão à esquerda, abaixo da logo: não cobre o menu nem as abas
+  try{
+    let e=document.getElementById('avtoast');
+    if(!e){e=document.createElement('div');e.id='avtoast';e.setAttribute('role','alert');document.body.appendChild(e);
+      e.addEventListener('mouseenter',()=>e.classList.add('pausa'));e.addEventListener('mouseleave',()=>e.classList.remove('pausa'))}
+    const det=avisoResumo(lista);
+    e.innerHTML=`<div class="avi">🔔</div><div class="avt"><b>${esc(txt)}</b>${det?`<span>${esc(det)}</span>`:''}<div class="avb"><button type="button" class="btn s" onclick="avisoFecha(1)">Ver avisos</button><button type="button" class="btn g s" onclick="avisoFecha()">Depois</button></div></div><button type="button" class="avx" aria-label="Fechar" onclick="avisoFecha()">✕</button><i class="avbar"></i>`;
+    const hd=document.querySelector('header'),top=hd?Math.max(8,Math.round(hd.getBoundingClientRect().bottom)+8):70;
+    e.style.setProperty('--avtop',top+'px');
+    e.style.animation='none';void e.offsetWidth;e.style.animation='';
+    clearTimeout(e._t);const tick=()=>{e._t=setTimeout(()=>{if(e.classList.contains('pausa'))return tick();avisoFecha()},30000)};tick();
+    document.documentElement.classList.add('avpend');
+  }catch(x){}
 }
+function avisoFecha(abrir){const e=document.getElementById('avtoast');if(e){clearTimeout(e._t);e.remove()}if(abrir){document.documentElement.classList.remove('avpend');notifOpen()}}
 let lastRep=0;
 const urgente=n=>n.kind==='pedido'||n.kind==='contrato'||n.kind==='nota'||n.kind==='pdv'||n.kind==='fiscal'||n.kind==='cert'||n.kind==='backup'||((n.kind==='cobrar'||n.kind==='pagar')&&n.days<=0);
 function notifCheck(){
@@ -5148,7 +5175,7 @@ function notifCheck(){
     const mins=+(o.rep??15),pend=L.filter(urgente);
     if(mins>0&&pend.length&&Date.now()-lastRep>=mins*60000){
       lastRep=Date.now();const tx=pend.length+' aviso'+(pend.length>1?'s':'')+' pendente'+(pend.length>1?'s':'');
-      if(o.sound!==false)beep();avisoToast(tx);
+      if(o.sound!==false)beep();avisoToast(tx,pend);
       if(o.push&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){try{new Notification('MultMix: '+tx,{body:pend.slice(0,3).map(n=>n.title).join('\n'),icon:'icon-192.png',tag:'mm-avisos-rep',renotify:true})}catch(e){}}
     }
     return;
@@ -5158,7 +5185,7 @@ function notifCheck(){
   const c=nw.filter(n=>n.kind==='cobrar').length,p=nw.filter(n=>n.kind==='pagar').length;
   const ce=nw.some(n=>n.kind==='cert'||n.kind==='ibpt'||n.kind==='fiscal'||n.kind==='pacote'||n.kind==='codigos'),pv=nw.filter(n=>n.kind==='pdv').length,bk=nw.some(n=>n.kind==='backup'),es=nw.some(n=>n.kind==='estoque'),nt=nw.some(n=>n.kind==='nota'),ctn=nw.filter(n=>n.kind==='contrato').length,pg=nw.filter(n=>n.kind==='pgto').length,pd=nw.filter(n=>n.kind==='pedido').length,txt=[pd?(pd>1?pd+' pedidos pagos para entregar':'pedido pago no catálogo, entregar'):'',pg?(pg>1?pg+' parcelas pagas':'parcela paga pelo cliente'):'',ctn?(ctn>1?ctn+' contratos assinados':'contrato assinado pelo cliente'):'',c?`${c} para cobrar`:'',p?`${p} para pagar`:'',nt?'nota de compra recebida':'',es?'estoque baixo':'',ce?'certificado, tabela IBPT ou pacote do contador':'',pv?pv+' aviso(s) do PDV':'',bk?'backup pendente':''].filter(Boolean).join(' e ');
   if(o.sound!==false)beep();
-  avisoToast(txt);
+  avisoToast(txt,nw);
   if(o.push&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){
     try{new Notification('MultMix: '+txt,{body:nw.slice(0,3).map(n=>n.title+(n.amount?' · '+R(n.amount):'')).join('\n'),icon:'icon-192.png',tag:'mm-avisos'})}catch(e){}
   }
@@ -5181,7 +5208,7 @@ async function ctrPoll(){
   }catch(e){}
 }
 setInterval(()=>{try{ctrPoll()}catch(e){}},45000);setTimeout(()=>{try{ctrPoll()}catch(e){}},6000);
-function notifOpen(){
+function notifOpen(){document.documentElement.classList.remove('avpend');
   const L=notifs(),o=NS(),row=n=>`<div class="pri" style="cursor:default;align-items:flex-start"><span class="pn"><b>${esc(n.title)}</b><span class="sm ${n.days<0?'bad':''}">${esc(n.sub)}</span></span>
     <span class="pv">${['backup','estoque','nota','cert','pdv','ibpt','fiscal','pacote','codigos','contrato'].includes(n.kind)?'':`<b>${R(n.amount)}</b>`}<span style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">${n.kind==='cobrar'?`<button class="btn s" onclick="pixAtual('${n.iid}','${n.sid}')">Cobrar</button>`:n.kind==='pagar'?`<button class="btn s" onclick="pagPay('${n.pid}')">Pagar</button>`:n.kind==='nota'?`<button class="btn s" onclick="closeM();go('dfe')">Ver notas</button>`:n.kind==='estoque'?`<button class="btn s" onclick="closeM();go('ini')">Ver lista</button>`:n.kind==='pacote'?`<button class="btn s" onclick="pacoteDoAviso('${n.ym}')">Gerar pacote</button>`:n.kind==='codigos'?`<button class="btn s" onclick="codOpen()">Ver faixas</button>`:n.kind==='contrato'?`<button class="btn s" onclick="ctrSeen('${n.cid}');carne('${n.sid}')">Ver contrato</button>`:n.kind==='pedido'?`<button class="btn s" onclick="closeM();go('ped')">Ver pedido</button>`:n.kind==='pgto'?`<button class="btn s" onclick="pgSeen('${n.pid}')">Ok, visto</button><button class="btn g s" onclick="pgSeen('${n.pid}');carne('${n.sid}')">Ver carnê</button>`:n.kind==='cert'||n.kind==='ibpt'||n.kind==='fiscal'?`<button class="btn s" onclick="closeM();go('fis')">Ver Fiscal</button>`:n.kind==='pdv'?`<button class="btn s" onclick="closeM();BAL.tab='av';go('bal')">Ver avisos</button>`:`<button class="btn s" onclick="closeM();go('emp')">Ir ao backup</button>`}</span></span></div>`;
   const PD=L.filter(n=>n.kind==='pedido'),G=L.filter(n=>n.kind==='pgto'),C=L.filter(n=>n.kind==='cobrar'),P=L.filter(n=>n.kind==='pagar'),B=L.filter(n=>['backup','estoque','nota','cert','pdv','ibpt','fiscal','pacote','codigos','contrato'].includes(n.kind));
