@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.98'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.100'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -70,6 +70,12 @@ header .sync.stpill,.stpill{display:inline-flex!important;gap:8px!important;alig
 @media (min-width:901px){body.L-top .navhome span,body.L-duo .navhome span,body.L-dock .navhome span{display:none!important}body.L-top .navhome,body.L-duo .navhome,body.L-dock .navhome{padding-left:6px!important;padding-right:6px!important}}
 .navhome.on svg,.navhome.on .ic{color:#111!important;stroke:#111!important}
 .navhome.on{background:#f5b800!important;border-radius:12px;color:#111!important}
+.scb{display:inline-flex;align-items:center;font-weight:800;font-size:12px;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.scA{background:#14532d;color:#bbf7d0}.scB{background:#1e3a8a;color:#bfdbfe}.scC{background:#854d0e;color:#fef08a}.scD{background:#9a3412;color:#fed7aa}.scE{background:#991b1b;color:#fecaca}.scN{background:#475569;color:#e2e8f0}
+.credc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.credr{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;flex:none}.credr>div{width:62px;height:62px;border-radius:50%;background:var(--card,#fff);display:grid;place-items:center;text-align:center;font-weight:900;font-size:20px;line-height:1}.credr small{display:block;font-size:12px}
+.credk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.credk>div{border:1px solid var(--line);border-radius:10px;padding:7px 10px}.credk b{display:block;font-size:15px}.credk span{display:block}
+.credb{height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;margin:5px 0 3px}.credb i{display:block;height:100%}
 #modal{position:fixed;inset:0;background:rgba(10,14,28,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
 #modal.open{display:flex}
 .box{background:var(--card);border-radius:16px;max-width:820px;width:100%;padding:20px;position:relative}
@@ -3614,6 +3620,9 @@ async function finish(){
     let c=db.customers.find(x=>x.id===selCli)||db.customers.find(x=>(digits(c_c.value)&&digits(x.cpf)===digits(c_c.value))||x.name===c_n.value.trim())||{id:uid()};
     Object.assign(c,{name:c_n.value.trim(),cpf:c_c.value.trim(),phone:c_p.value.trim(),address:c.address||window.preAddr||''});const pc=window.preCli;if(pc&&digits(pc.cpf)===digits(c_c.value)){Object.entries(pc).forEach(([k,v])=>{if(v&&k!=='name'&&k!=='phone'&&!c[k])c[k]=v});if(!c.address&&c.street)c.address=`${c.street}, ${c.number||'s/n'} - ${c.district||''}, ${c.city||''}/${c.uf||''}`;if(pc.name&&!c.trade_name)c.trade_name=pc.trade_name||''}window.preCli=null;window.preAddr='';put('customers',c);cid=c.id;
   }else if(t==='crediario')return alert('Carnê exige o nome do cliente.');
+  if(t==='crediario'&&cid){const r=credito(cid);
+    if(r&&r.classe==='E'&&!confirm(`ATENÇÃO: carnê BLOQUEADO para ${c_n.value.trim()}.\n${credMotivo(r)}.\n\nO certo é receber a parcela atrasada ou vender à vista.\nVender no carnê mesmo assim (liberação do gerente)?`))return;
+    if(r&&r.classe==='D'&&!confirm(`Crédito RUIM (D · ${r.nota}) para ${c_n.value.trim()}.\n${credMotivo(r)}.\n\nSugestão: só com aprovação do gerente. Continuar no carnê?`))return;}
   const sale={id:uid(),customer_id:cid,pay_type:t,method:/^__(ip|mp)$/.test(s_m.value)?'Pix':s_m.value,total:tot,entry:e,n_inst:n,fiscal_status:'pendente',doc_type:'nfe',nat_op:'Venda de mercadoria',freight:'9',...sellerInfo(),created_at:now(),
    items:cart.map(i=>{const p=db.products.find(x=>x.id===i.id);return{id:p.id,name:p.name,qty:i.qty,price:unitE(p),...(t==='crediario'&&unitE(p)<unit(p,'crediario')-0.004?{list_price:unit(p,'crediario')}:{}),ncm:p.ncm,cfop:p.cfop,unit:p.unit,cest:p.cest,csosn:p.csosn,...(p.serial_kind&&SER[p.id]?{serial_kind:p.serial_kind,serials:SER[p.id]}:{})}})};
   if(ctCustom()){ // acerta os centavos do arredondamento nas linhas, para a soma dos itens bater com o total combinado
@@ -3675,11 +3684,28 @@ function vCli(){
   <button class="btn" onclick="cliForm()">Novo cadastro</button></div>
   <div id="csum"></div>
   <div class="bar" style="align-items:center"><label class="sm" style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;min-width:0;margin:0;padding:0;flex:none" ${showInat?'checked':''} onchange="showInat=this.checked;cliList()"> Mostrar inativos</label>
-  <details class="more"><summary class="btn g s">Mais ações ▾</summary><div><button class="btn g s" onclick="pagCfg()">Média de atraso (exibir)</button><button class="btn g s" onclick="cliImpOpen()">Importar planilha</button><button class="btn g s" onclick="cliExport('xlsx')">Exportar Excel</button><button class="btn g s" onclick="cliExport('csv')">Exportar CSV</button></div></details><span class="sm" id="cn" style="margin:0"></span></div>
+  <details class="more"><summary class="btn g s">Mais ações ▾</summary><div><button class="btn g s" onclick="credCfgOpen()">Escore de crédito</button><button class="btn g s" onclick="cliImpOpen()">Importar planilha</button><button class="btn g s" onclick="cliExport('xlsx')">Exportar Excel</button><button class="btn g s" onclick="cliExport('csv')">Exportar CSV</button></div></details><span class="sm" id="cn" style="margin:0"></span></div>
   <div id="cl" style="overflow:auto"></div>`;cliList();
 }
 function cliZap(id){const c=db.customers.find(x=>x.id===id)||{},I=cliInfo(),o=I.M.get(id);
   window.open('https://wa.me/'+waTel(c.phone)+(o&&o.atr>0?'?text='+encodeURIComponent(extratoTxt(id)):''),'_blank','noopener')}
+/* Inadimplência do mês: só sobre o que JÁ venceu no mês (venceu e não pagou ÷ venceu); o que ainda vai vencer fica à parte */
+function inadCards(){
+  const hoje=ld(now()),m1=hoje.slice(0,8)+'01',dt=new Date(+hoje.slice(0,4),+hoje.slice(5,7),0),mf=hoje.slice(0,8)+String(dt.getDate()).padStart(2,'0'),d90=ld(new Date(Date.parse(hoje+'T12:00:00')-90*864e5).toISOString());
+  const ok=new Set(db.sales.filter(x=>!x.canceled_at).map(x=>x.id));
+  let venc=0,pagoV=0,naoP=0,aVencer=0,prev=0,receb=0,aberto=0,v90=0;
+  db.installments.forEach(i=>{if(!ok.has(i.sale_id)||i.canceled_at||!(+i.amount>0))return;const v=+i.amount,pago=!!i.paid_at;
+    if(!pago){aberto+=v;if(i.due_date<d90)v90+=v}
+    if(i.due_date<m1||i.due_date>mf)return;
+    prev+=v;if(pago)receb+=v;
+    if(i.due_date<hoje){venc+=v;if(pago)pagoV+=v;else naoP+=v}else if(!pago)aVencer+=v});
+  const pct=venc?naoP/venc*100:0,cor=pct<=5?'#22c55e':pct<=10?'#eab308':'#ef4444',p90=aberto?v90/aberto*100:0,c90=p90<=3?'#22c55e':p90<=8?'#eab308':'#ef4444';
+  const mes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+hoje.slice(5,7)-1],f=x=>x.toFixed(1).replace('.',','),tb=pagoV+naoP+aVencer||1;
+  return`<div class="card" style="padding:8px 12px;grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="sm">Inadimplência de ${mes} <span title="Venceu no mês e não foi pago ÷ tudo que já venceu no mês. O que ainda vai vencer não entra no percentual.">ⓘ</span></span><b style="font-size:22px;color:${venc?cor:'inherit'}">${venc?f(pct)+'%':'—'}</b></div>
+  <div style="height:9px;border-radius:6px;background:var(--line);display:flex;overflow:hidden;margin:6px 0">${pagoV?`<i style="width:${pagoV/tb*100}%;background:#22c55e"></i>`:''}${naoP?`<i style="width:${naoP/tb*100}%;background:#ef4444"></i>`:''}${aVencer?`<i style="width:${aVencer/tb*100}%;background:#3b82f6"></i>`:''}</div>
+  <div class="sm" style="line-height:1.6"><span style="color:#22c55e">■</span> Pago: <b>${R(pagoV)}</b> (de ${R(venc)} que já venceu)<br><span style="color:#ef4444">■</span> Venceu e não pagou: <b>${R(naoP)}</b>${venc?` → <b style="color:${cor}">${f(pct)}%</b> do que venceu`:''}<br><span style="color:#3b82f6">■</span> Ainda vai vencer até ${fmtD(mf)}: <b>${R(aVencer)}</b></div>
+  <div class="sm" style="margin-top:4px">Previsto para o mês: ${R(prev)} · recebido até agora ${prev?Math.round(receb/prev*100):0}%</div></div>
+  <div class="card" style="padding:8px 12px;grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="sm">Inadimplência geral (90+ dias) <span title="Valor vencido há mais de 90 dias ÷ total a receber.">ⓘ</span></span><b style="font-size:18px;color:${c90}">${f(p90)}%</b></div><div class="sm">${R(v90)} vencidos há mais de 90 dias, de ${R(aberto)} a receber</div></div>`}
 function cliList(){
   const I=cliInfo(),base=cliFilter(),today=I.today;
   const cnt={atraso:0,saldo:0,emdia:0,sem:0};let totAb=0,totAt=0;
@@ -3691,13 +3717,13 @@ function cliList(){
     antigo:(a,b)=>(I.last.get(a.id)||'0000').localeCompare(I.last.get(b.id)||'0000')}[cord];
   if(ord)l=l.slice().sort(ord);
   $('#cn').textContent=l.length+(l.length===1?' cadastro':' cadastros');
-  $('#csum').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 8px"><div class="card" style="padding:8px 12px"><span class="sm">A receber (parcelas em aberto)</span><br><b style="font-size:20px">${R(totAb)}</b></div><div class="card" style="padding:8px 12px"><span class="sm">Em atraso</span><br><b style="font-size:20px" class="${totAt>0?'bad':''}">${R(totAt)}</b> <span class="sm">${cnt.atraso} cliente${cnt.atraso===1?'':'s'}</span></div></div>
+  $('#csum').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 8px"><div class="card" style="padding:8px 12px"><span class="sm">A receber (parcelas em aberto)</span><br><b style="font-size:20px">${R(totAb)}</b></div><div class="card" style="padding:8px 12px"><span class="sm">Em atraso</span><br><b style="font-size:20px" class="${totAt>0?'bad':''}">${R(totAt)}</b> <span class="sm">${cnt.atraso} cliente${cnt.atraso===1?'':'s'}</span></div>${inadCards()}</div>
   <div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${cliChip('todos','Todos')}${cliChip('atraso','Em atraso',cnt.atraso)}${cliChip('saldo','Com saldo a vencer',cnt.saldo)}${cliChip('emdia','Em dia',cnt.emdia)}${cliChip('sem','Sem compras',cnt.sem)}</div>`;
-  $('#cl').innerHTML=l.length?`<table class="cli-t"><tr><th>Cliente</th><th>Telefone</th><th>Última compra</th><th>Em aberto</th><th></th></tr>${l.map(c=>{const o=I.M.get(c.id),st=cliSt(c,I),forn=st==='forn',lb=I.last.get(c.id);
+  $('#cl').innerHTML=l.length?`<table class="cli-t"><tr><th>Cliente</th><th>Telefone</th>${pagG().cli?'<th>Crédito</th>':''}<th>Última compra</th><th>Em aberto</th><th></th></tr>${l.map(c=>{const o=I.M.get(c.id),st=cliSt(c,I),forn=st==='forn',lb=I.last.get(c.id);
   const ab=forn?'—':st==='atraso'?`<span class="bad"><b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm bad">Atrasado há ${o.atrDias} dia${o.atrDias>1?'s':''}</div></span>`
     :st==='saldo'?`<b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm">Vence ${fmtD(o.prox)}${(()=>{const d=dayDiff(o.prox,today);return d===0?' (hoje)':d===1?' (amanhã)':d>0&&d<=30?' (em '+d+' dias)':''})()}</div>`
     :st==='emdia'?'<span class="ok">Em dia</span>':'<span class="sm">Sem compras</span>';
-  return`<tr><td>${esc(c.name)} ${forn?'<span class="tag">fornecedor</span>':''}${c.person_type==='PJ'?' <span class="tag">PJ</span>':''}${c.active===false?' <span class="tag">inativo</span>':''}${c.trade_name?`<div class="sm">${esc(c.trade_name)}</div>`:''}${(c.cpf||c.city)?`<div class="sm">${[c.cpf?esc(c.cpf):'',c.city?esc(c.city)+(c.uf?'/'+esc(c.uf):''):''].filter(Boolean).join(' · ')}</div>`:''}${!forn&&pagG().cli?`<div>${pagTag(c.id)}</div>`:''}</td><td style="white-space:nowrap">${esc(fmtFone(c.phone))}</td>
+  return`<tr><td>${esc(c.name)} ${forn?'<span class="tag">fornecedor</span>':''}${c.person_type==='PJ'?' <span class="tag">PJ</span>':''}${c.active===false?' <span class="tag">inativo</span>':''}${c.trade_name?`<div class="sm">${esc(c.trade_name)}</div>`:''}${(c.cpf||c.city)?`<div class="sm">${[c.cpf?esc(c.cpf):'',c.city?esc(c.city)+(c.uf?'/'+esc(c.uf):''):''].filter(Boolean).join(' · ')}</div>`:''}</td><td style="white-space:nowrap">${esc(fmtFone(c.phone))}</td>${pagG().cli?`<td style="min-width:150px">${forn?'':(()=>{const r=credito(c.id);return r?credBadge(r)+`<div class="sm">${esc(credMotivo(r))}</div>`:''})()}</td>`:''}
   <td style="white-space:nowrap">${lb?fmtD(lb):'<span class="sm">—</span>'}</td><td>${ab}</td>
   <td style="white-space:nowrap"><button class="btn g s" onclick="cliForm('${c.id}')">Abrir</button>${forn?'':` <button class="btn g s" onclick="cliHist('${c.id}')" title="Histórico de compras do cliente">Compras</button>`} <button class="btn g s" onclick="extratoOpen('${c.id}')" style="${o?'':'visibility:hidden'}" ${o?'':'tabindex="-1" aria-hidden="true"'}>Extrato</button>${c.phone?` <button class="btn g s" onclick="cliZap('${c.id}')" title="${st==='atraso'?'Cobrar pelo WhatsApp (já leva o extrato)':'Abrir conversa no WhatsApp'}">WhatsApp</button>`:''}</td></tr>`}).join('')}</table>`:(window.__syncing&&!db.customers.length?skel(6):empty('Nenhum cadastro encontrado',cq.trim()||cstat!=='todos'?'Tente outro termo de busca ou outro filtro.':'Cadastre o primeiro cliente ou importe uma planilha.',`<button class="btn" onclick="cliForm()">Novo cadastro</button>`));
 }
@@ -3719,11 +3745,8 @@ function chPg(s){const n=Math.max(1,+s.n_inst||1);
   if(s.pay_type==='cartao')return n>1?'Cartão '+n+'x':'Cartão';
   return'À vista'}
 function chPgList(set){return [...set].sort((a,b)=>(parseInt(b.replace(/\D/g,''))||0)-(parseInt(a.replace(/\D/g,''))||0)).join(', ')}
-function chAtraso(){ // média de atraso do cliente (todas as parcelas), com texto pronto
-  const a=pagAvg(CH.id,0);if(!a.n)return{n:0,txt:'sem parcelas ainda',cl:''};
-  const v=a.avg,tx=v<-0.05?'adianta em média '+Math.abs(v).toFixed(1).replace('.',',')+' dia(s)':v<=0.5?'paga em dia':'atrasa em média '+fSg(v).replace('+','')+' dia(s)';
-  return{n:a.n,v,txt:tx+' ('+a.n+' parcela'+(a.n>1?'s':'')+')',cl:v<=0.5?'ok':v<=5?'':'bad'};
-}
+function chAtraso(){const r=credito(CH.id);if(!r||r.novo)return{n:0,txt:'cliente novo, sem histórico de carnê',cl:''};
+  return{n:r.n,txt:(r.bloq?'E · bloqueado':r.classe+' · '+r.nota)+' ('+CRED_NOME[r.classe].toLowerCase()+') · '+credMotivo(r),cl:r.classe==='A'||r.classe==='B'?'ok':r.classe==='C'?'':'bad'}}
 function chBr(d){return d?d.split('-').reverse().join('/'):''}
 function chQ(n){return String(+(+n).toFixed(3)).replace('.',',')}
 function chAgg(r){ // resumo por produto + números gerais
@@ -4075,6 +4098,7 @@ function cliForm(id){
    <button class="btn" onclick="saveCli('${id||''}')">Salvar cliente</button>
    ${id?`<button class="btn g" onclick="toggleCli('${id}')">${c.active===false?'Reativar':'Inativar'} cliente</button>`:''}
    ${c.phone?` <a class="btn g" target="_blank" rel="noopener" href="https://wa.me/55${digits(c.phone)}">WhatsApp</a>`:''}
+   ${id&&pagG().car?credCard(id):''}
    ${hist.length?`<h3 style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Compras <button type="button" class="btn s" onclick="cliHist('${id}')">Histórico de compras</button></h3><table>${hist.map(s=>`<tr><td>${s.created_at.slice(0,10).split('-').reverse().join('/')}</td><td>${{avista:'À vista',cartao:'Cartão',crediario:'Carnê'}[s.pay_type]}</td><td>${R(s.total)}</td>
    <td>${s.pay_type==='crediario'?`<button class="btn g s" onclick="carne('${s.id}')">Ver carnê</button> `:''}<button class="btn g s" onclick="cupom('${s.id}')">Cupom</button></td></tr>`).join('')}</table>`:''}`);
   if(id&&sb&&ADM())cliDocsLoad(id);
@@ -4238,7 +4262,7 @@ function cliRapidoSalvar(){
 function pickCli(id){
   const c=db.customers.find(x=>x.id===id);if(!c)return;
   c_n.value=c.name||'';c_c.value=c.cpf||'';c_p.value=c.phone||'';selCli=id;
-  $('#cs').innerHTML=`<p class="sm ok">Cliente selecionado: <b>${esc(c.name)}</b>. Para trocar, comece a digitar de novo.</p>${pagG().pdv?`<p style="margin:2px 0">${pagTag(id)}</p>`:''}`;
+  $('#cs').innerHTML=`<p class="sm ok">Cliente selecionado: <b>${esc(c.name)}</b>. Para trocar, comece a digitar de novo.</p>${pagG().pdv?(()=>{const r=credito(id);if(!r)return'';const cor={C:'#a16207',D:'#c2410c',E:'#b91c1c'}[r.classe];return cor?`<div style="border:1px solid ${cor};border-radius:10px;padding:8px 10px;margin:6px 0">${credBadge(r)} <b>${r.classe==='E'?'Carnê bloqueado':CRED_NOME[r.classe]}</b>: ${esc(credMotivo(r))}. <span class="sm">Sugestão: ${CRED_SUG[r.classe]}.</span></div>`:`<p style="margin:2px 0">${pagTag(id)}</p>`})():''}`;
 }
 
 /* ========= Carnês ========= */
@@ -4397,7 +4421,7 @@ const METHODS='<option>Dinheiro</option><option>Pix</option><option>Cartão déb
 function carne(id){
   const s=db.sales.find(x=>x.id===id),c=db.customers.find(x=>x.id===s.customer_id)||{};
   const ins=db.installments.filter(i=>i.sale_id===id).sort((a,b)=>a.number-b.number);
-  modal(`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><img src="${esc(logoIcon())}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:8px"><p class="sm" style="margin:0">${esc(coLine())}</p></div><h2>Carnê · ${esc(c.name)}</h2>${s.canceled_at?`<p class="bad"><b>Venda cancelada em ${ld(s.canceled_at).split('-').reverse().join('/')}</b>${s.cancel_reason?' · '+esc(s.cancel_reason):''}${+s.refund_amount?` · devolvido ${R(s.refund_amount)}`:''}</p>`:''}${pagG().car?`<p style="margin:2px 0">${pagTag(s.customer_id)}</p>`:''}<p class="sm">${esc(c.phone||'')} · Total ${R(s.total)} · Entrada ${R(s.entry)} · Multa ${CFG.MULTA}% + juros ${CFG.JURO_MES}% ao mês após o vencimento</p>
+  modal(`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><img src="${esc(logoIcon())}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:8px"><p class="sm" style="margin:0">${esc(coLine())}</p></div><h2>Carnê · ${esc(c.name)}</h2>${pagG().car&&c.id?`<p style="margin:0 0 8px">${pagTag(c.id)}</p>`:''}${s.canceled_at?`<p class="bad"><b>Venda cancelada em ${ld(s.canceled_at).split('-').reverse().join('/')}</b>${s.cancel_reason?' · '+esc(s.cancel_reason):''}${+s.refund_amount?` · devolvido ${R(s.refund_amount)}`:''}</p>`:''}${pagG().car?`<p style="margin:2px 0">${pagTag(s.customer_id)}</p>`:''}<p class="sm">${esc(c.phone||'')} · Total ${R(s.total)} · Entrada ${R(s.entry)} · Multa ${CFG.MULTA}% + juros ${CFG.JURO_MES}% ao mês após o vencimento</p>
   <div style="overflow:auto"><table><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Hoje</th><th></th></tr>${ins.map(i=>{const d=due(i);if(i.canceled_at&&!i.paid_at)return`<tr><td>${i.number}/${ins.length}</td><td>${i.due_date.split('-').reverse().join('/')}</td><td>${R(origAmt(i))}</td><td>—</td><td><span class="sm">Cancelada</span></td></tr>`;return`<tr><td>${i.number}/${ins.length}</td>
   <td class="${d.dl>0?'bad':''}">${i.due_date.split('-').reverse().join('/')}${d.dl>0?`<div class="sm">${d.dl} dias de atraso</div>`:''}${i.due_orig&&i.due_orig!==i.due_date?`<div class="sm">alterado (era ${fmtD(i.due_orig)})</div>`:''}</td><td>${R(origAmt(i))}${(+i.paid_total||+i.rebate)&&!i.paid_at?`<div class="sm">${+i.paid_total?'pago '+R(i.paid_total):''}${+i.rebate?' · abatido '+R(i.rebate):''}<br><b>falta ${R(i.amount)}</b></div>`:''}</td>
   <td>${i.paid_at?`${R(i.paid_amount||i.amount)}${+i.rebate?`<div class="sm">abatido ${R(i.rebate)}</div>`:''}`:`<b>${R(d.v)}</b>`}</td>
@@ -6033,11 +6057,69 @@ function pagDays(cid){ // dias de atraso (com sinal) de cada parcela já paga ou
   return L.sort((a,b)=>a[0].localeCompare(b[0])).map(x=>x[1]);
 }
 function pagAvg(cid,n){const g=pagG(),d=pagDays(cid),N=n==null?+g.n:n,u=N>0?d.slice(-N):d;return{n:u.length,avg:u.length?u.reduce((a,b)=>a+b,0)/u.length:0}}
-function pagTag(cid){
-  if(!cid)return'';const a=pagAvg(cid);if(!a.n)return'';
-  const cl=a.avg<=0.5?'ok':a.avg<=5?'':'bad',tx=a.avg<-0.05?'adianta em média '+Math.abs(a.avg).toFixed(1).replace('.',',')+' d':a.avg<=0.5?'paga em dia':'atrasa em média '+fSg(a.avg).replace('+','')+' d';
-  return`<span class="sm ${cl}" title="Média de atraso nas últimas ${a.n} parcelas (negativo = pagou antes do vencimento)"${cl===''?' style="color:#b7791f"':''}>Pagador: ${tx} (${a.n} parc.)</span>`;
+/* ===== Escore de crédito do cliente (A–E, 0–1000): todo o histórico, pesado pelo VALOR e pela data =====
+   - tolerância (5 dias) conta como em dia; pagar adiantado conta "em dia" (não compensa atraso)
+   - faixas: 6–30 d leve, 31–60 médio, 61–90 grave, 90+ inadimplência
+   - últimos 12 meses pesam 100%, 1–2 anos 60%, mais de 2 anos 30%
+   - parcela vencida hoje há mais de N dias (30) = carnê bloqueado (E), qualquer que seja a nota
+   A mesma conta roda no banco (mm_credito, SQL v62) para o PDV. */
+const CRED_D={tol:5,bloq:30};
+function credCfg(){const c=(CO().credit_cfg)||{};return{tol:Math.max(0,+(c.tol??CRED_D.tol)),bloq:Math.max(1,+(c.bloq??CRED_D.bloq))}}
+function credPen(d,tol){return d<=tol?0:d<=30?0.35:d<=60?0.65:d<=90?0.85:1}
+function credito(cid){
+  if(!cid)return null;const g=credCfg(),hoje=ld(now()),S=new Map();let desde='';
+  db.sales.forEach(x=>{if(x.customer_id===cid&&!x.canceled_at){S.set(x.id,x);const d=ld(x.created_at||'');if(d&&(!desde||d<desde))desde=d}});
+  if(!S.size)return{novo:true,classe:'N',nota:null};
+  let W=0,B=0,pagoTot=0,pagoDia=0,vencDias=0,vencValor=0,n=0,maior=null,recTot=0;const fx=[0,0,0,0,0],rec=[];
+  db.installments.forEach(i=>{if(!S.has(i.sale_id)||i.canceled_at||!(+i.amount>0))return;
+    let d,ref,pago=false;
+    if(i.paid_at){ref=ld(i.paid_at);d=dayDiff(ref,i.due_date);pago=true}else if(i.due_date<hoje){ref=hoje;d=dayDiff(hoje,i.due_date)}else return;
+    const v=+i.amount,age=dayDiff(hoje,ref),rw=age<=365?1:age<=730?0.6:0.3,w=v*rw;
+    W+=w;B+=w*credPen(d,g.tol);n++;if(age<=365){recTot+=v;if(d>30)rec.push([d,v])}
+    fx[d<=g.tol?0:d<=30?1:d<=60?2:d<=90?3:4]+=v;
+    if(pago){pagoTot+=v;if(d<=g.tol)pagoDia+=v}else{vencValor+=v;if(d>vencDias)vencDias=d}
+    if(d>g.tol&&(!maior||d>maior.d))maior={d,v,ref,aberto:!pago};
+  });
+  if(!W)return{novo:true,classe:'N',nota:null,desde};
+  const q=1-B/W,meses=desde?Math.max(0,dayDiff(hoje,desde)/30.4):0;
+  let nota=Math.round(Math.min(1000,300+600*q+Math.min(60,pagoDia/250)+Math.min(40,meses*2)));
+  if(vencDias>g.tol)nota=Math.min(nota,799);
+  // atraso grande e recente (último ano), com valor relevante (10%+ do que venceu no ano), limita a nota: não some no histórico bom
+  const pior=rec.filter(([d,v])=>v>=recTot*0.1).reduce((m,[d])=>Math.max(m,d),0);
+  if(pior>90)nota=Math.min(nota,449);else if(pior>60)nota=Math.min(nota,549);else if(pior>30)nota=Math.min(nota,699);
+  const bloq=vencDias>g.bloq,classe=bloq?'E':nota>=850?'A':nota>=700?'B':nota>=500?'C':nota>=300?'D':'E';
+  const tot=fx.reduce((a,b)=>a+b,0);
+  return{nota,classe,bloq,q,n,pagoTot,pagoDia,pct:pagoTot?pagoDia/pagoTot:1,vencDias,vencValor,maior,desde,fx:fx.map(x=>tot?x/tot:0),tol:g.tol,bloqDias:g.bloq};
 }
+const CRED_NOME={A:'Ótimo pagador',B:'Bom pagador',C:'Crédito regular',D:'Crédito ruim',E:'Bloqueado',N:'Cliente novo'};
+const CRED_SUG={A:'limite cheio, aprova direto',B:'normal',C:'pedir entrada ou limite menor',D:'só com aprovação do gerente',E:'só à vista (ou liberação do gerente)',N:'sem histórico de carnê'};
+function credMotivo(r){if(!r)return'';if(r.novo)return'sem histórico de carnê';
+  if(r.bloq)return`parcela vencida há ${r.vencDias} dias (${R(r.vencValor)})`;
+  if(r.vencDias>r.tol)return`atrasado há ${r.vencDias} dias agora · ${Math.round(r.pct*100)}% do valor pago em dia`;
+  if(r.maior)return`${Math.round(r.pct*100)}% do valor pago em dia · maior atraso ${r.maior.d} dias (${R(r.maior.v)})`;
+  return`${Math.round(r.pct*100)}% do valor pago em dia${r.desde?' · cliente desde '+r.desde.slice(0,4):''}`}
+function credBadge(r){if(!r)return'';return`<span class="scb sc${r.classe}">${r.novo?'Novo · sem histórico':r.classe==='E'&&r.bloq?'E · bloqueado':r.classe+' · '+r.nota}</span>`}
+function credCard(cid){const r=credito(cid);if(!r)return'';
+  if(r.novo)return`<div class="credc"><div>${credBadge(r)} <span class="sm">Ainda sem parcelas vencidas ou pagas no carnê.</span></div></div>`;
+  const pc=Math.round(r.pct*100),cor={A:'#22c55e',B:'#3b82f6',C:'#eab308',D:'#f97316',E:'#ef4444'}[r.classe],fl=['em dia','6–30 dias','31–60 dias','61–90 dias','90+ dias'],fc=['#22c55e','#eab308','#f97316','#ef4444','#991b1b'];
+  return`<div class="credc"><div style="display:flex;gap:14px;align-items:center"><div class="credr" style="background:conic-gradient(${cor} 0 ${r.nota/10}%,var(--line) ${r.nota/10}% 100%)"><div>${r.bloq?'—':r.nota}<small style="color:${cor}">${r.classe}</small></div></div>
+  <div><b style="font-size:16px">${CRED_NOME[r.classe]}</b><div class="sm">${r.desde?'Cliente desde '+fmtD(r.desde)+' · ':''}${r.n} parcela(s) consideradas</div><div class="sm">Sugestão: ${CRED_SUG[r.classe]}</div></div></div>
+  <div class="credk"><div><span class="sm">Total pago</span><b>${R(r.pagoTot)}</b></div><div><span class="sm">Pago em dia (pelo valor)</span><b class="${pc>=90?'ok':pc>=70?'':'bad'}">${pc}%</b></div>
+  <div><span class="sm">Maior atraso</span><b>${r.maior?r.maior.d+' dias':'nenhum'}</b>${r.maior?`<span class="sm">${R(r.maior.v)} · ${fmtD(r.maior.ref)}${r.maior.aberto?' · em aberto':''}</span>`:''}</div>
+  <div><span class="sm">Vencido hoje</span><b class="${r.vencValor?'bad':'ok'}">${r.vencValor?R(r.vencValor)+' · '+r.vencDias+' d':'nada'}</b></div></div>
+  <div style="margin-top:10px"><span class="sm">Como pagou (pelo valor)</span><div class="credb">${r.fx.map((x,k)=>x>0?`<i style="width:${(x*100).toFixed(1)}%;background:${fc[k]}"></i>`:'').join('')}</div><span class="sm">${r.fx.map((x,k)=>x>0?`<span style="color:${fc[k]}">■</span> ${fl[k]} ${Math.round(x*100)}%`:'').filter(Boolean).join(' · ')}</span></div>
+  <p class="sm" style="margin:8px 0 0">Conta todo o histórico, pesado pelo valor (até ${r.tol} dias = em dia; o mais recente pesa mais). <a href="#" onclick="credCfgOpen();return false">Ajustar regras</a></p></div>`}
+function credCfgOpen(){const g=credCfg();
+  modal(`<h2>Escore de crédito</h2><p class="sm">Nota de 0 a 1000 e classe A a E para cada cliente, pelo histórico de pagamento do carnê, pesado pelo <b>valor</b> (R$ 100 atrasados não derrubam quem pagou R$ 1.000 em dia) e pela data (o mais recente pesa mais). Vale para todos os aparelhos.</p>
+  <div class="f"><div><label>Tolerância: atraso até X dias conta como em dia</label><input id="cr_t" type="number" min="0" max="30" value="${g.tol}"></div>
+  <div><label>Bloquear carnê com parcela vencida há mais de X dias</label><input id="cr_b" type="number" min="1" max="365" value="${g.bloq}"></div></div>
+  <p class="sm">A 850+ ótimo · B 700–849 bom · C 500–699 regular · D 300–499 ruim · E abaixo de 300 ou bloqueado.</p>
+  <h3 style="margin-top:14px">Onde mostrar (neste aparelho)</h3>${['cli:Na lista de Clientes','car:No cadastro e no Carnê','cob:Na tela de Cobrança','pdv:Ao escolher o cliente na Nova venda'].map(x=>{const[k,l]=x.split(':');return`<label class="sm" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" style="width:auto" id="pg_${k}" ${pagG()[k]?'checked':''}> ${l}</label>`}).join('')}
+  <div class="bar"><button class="btn" onclick="credCfgSave()">Salvar</button></div>`)}
+function credCfgSave(){const o={tol:Math.max(0,+$('#cr_t').value||0),bloq:Math.max(1,+$('#cr_b').value||30)};
+  const pg={...pagG()};['cli','car','cob','pdv'].forEach(k=>pg[k]=$('#pg_'+k).checked?1:0);try{localStorage.mm_pag=JSON.stringify(pg)}catch(e){}
+  const row={...CO(),credit_cfg:o};master(async()=>{put('company',row);closeM();render()})}
+function pagTag(cid){if(!cid)return'';const r=credito(cid);if(!r)return'';return`<span class="sm">${credBadge(r)} ${esc(credMotivo(r))}</span>`}
 function pagCfg(){
   const g=pagG(),ck=(k,l)=>`<label class="sm" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" style="width:auto" id="pg_${k}" ${g[k]?'checked':''}> ${l}</label>`;
   modal(`<h2>Média de atraso do cliente</h2><p class="sm">Mostra o quanto o cliente costuma atrasar (ou adiantar) o pagamento. Pagar depois do vencimento aumenta a média; pagar antes diminui; parcela vencida em aberto soma os dias até hoje. Vale para este computador/aparelho.</p>
