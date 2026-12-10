@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.45'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.46'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -1655,7 +1655,7 @@ function vPdv(){
    <p id="p_msg" class="sm pmsg" role="status" aria-live="polite"></p><div id="p_res" class="pgrid"></div></section>
   <section class="pdvr box" id="pdvcart" aria-label="Carrinho"><h2>Carrinho</h2>
    <div class="cact"><button class="btn fin" id="btnfin" onclick="finish()">Finalizar venda</button></div>
-   <div class="bar" style="margin:0 0 8px"><button type="button" class="btn g s" onclick="holdSave()">Pausar venda</button><button type="button" class="btn g s" id="hbtn" onclick="holdList()">Em espera (0)</button></div>
+   <div class="bar" style="margin:0 0 8px"><button type="button" class="btn g s" onclick="holdSave()">Pausar venda</button><button type="button" class="btn g s" id="hbtn" onclick="holdList()">Em espera (0)</button><button type="button" class="btn g s" onclick="propOpen()" title="Monta uma proposta com fotos, preços e condições para mandar ao cliente">Enviar proposta</button><button type="button" class="btn g s" onclick="propList()">Propostas</button></div>
    <div id="cartv"></div>
    <div class="f pay"><div><label>Forma de pagamento</label><select id="s_t" onchange="cartView()"><option value="avista">À vista</option><option value="cartao">Cartão</option>${carne?'<option value="crediario">Carnê (crediário)</option>':(ME&&ME.role!=='admin'?'<option value="crediario">Carnê (com autorização do administrador)</option>':'')}</select></div>
    <div><label>Meio de pagamento</label><select id="s_m"><option>Dinheiro</option><option>Pix</option>${CO.mp_pix_on&&CO.pix_provider==='both'?'<option value="__mp">Gerar com Mercado Pago (QR Pix automático)</option><option value="__ip">Gerar com InfinitePay (link/QR automático)</option>':''}<option>Cartão débito</option><option>Cartão crédito</option></select></div>
@@ -1940,6 +1940,162 @@ function holdResume(id){
 }
 function holdDel(id){if(!confirm('Descartar esta venda em espera?'))return;LS.set(holdKey(),holdGet().filter(v=>v.id!==id));holdList();cartView()}
 
+/* ===== Proposta de venda: fotos, preços e as condições que o cliente pediu (ex.: 3x de 150), em imagem, PDF, impressão ou texto ===== */
+let PR=null,PROP_FROM=null;
+const PROP_T={avista:'À vista',cartao:'Cartão',carne:'Carnê'};
+const c2=x=>Math.ceil((+x||0)*100-1e-6)/100;
+const nBR=v=>String(v==null?'':v).replace('.',',');
+const pNum=v=>Math.max(0,+String(v||'').replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')||0);
+function propMin(t){return cartCalc(t==='carne'?'crediario':t).total}
+function propRule(c){c.n=Math.max(1,Math.min(c.tipo==='avista'?1:24,Math.round(+c.n||1)));if(c.tipo!=='carne')c.entrada=0;
+  c.parcela=c.tipo==='avista'?propMin('avista'):c2((propMin(c.tipo)-(+c.entrada||0))/c.n);return c}
+const propTot=c=>r2((+c.entrada||0)+c.n*(+c.parcela||0));
+const propFalta=c=>r2(Math.max(0,propMin(c.tipo)-propTot(c)));
+function propOpen(){
+  if(!cart.length)return alert('Coloque os produtos no carrinho antes de montar a proposta.');
+  const carne=!!(ME&&(ME.can_carne||ME.role==='admin')),mi=maxInst(),nc=Math.min(10,mi);
+  const conds=[propRule({tipo:'avista',n:1,on:true}),propRule({tipo:'cartao',n:nc,on:true})];if(carne||ME.role!=='admin')conds.push(propRule({tipo:'carne',n:Math.min(mi,6),entrada:0,on:true}));
+  PR={conds,nome:($('#c_n')&&$('#c_n').value.trim())||'',fone:($('#c_p')&&$('#c_p').value.trim())||'',cli:selCli||null,dias:3,saved:null,auth:''};
+  propDraw()}
+function propDraw(){const k=PR;
+  modal(`<h2>Proposta para o cliente</h2><p class="sm">${cart.reduce((a,i)=>a+i.qty,0)} item(ns) do carrinho. Marque as formas de pagamento que vão na proposta e ajuste como o cliente pediu (ex.: <b>3x de 150</b>).</p>
+  <div class="f"><div><label for="pr_n">Cliente</label><input id="pr_n" value="${esc(k.nome)}" oninput="PR.nome=this.value" placeholder="Nome (opcional)"></div><div><label for="pr_f">WhatsApp</label><input id="pr_f" inputmode="tel" value="${esc(k.fone)}" oninput="PR.fone=this.value" placeholder="(93) 99999-0000"></div>
+  <div><label for="pr_v">Válida por</label><select id="pr_v" onchange="PR.dias=+this.value">${[1,2,3,5,7,15].map(d=>`<option value="${d}" ${d===k.dias?'selected':''}>${d} dia${d>1?'s':''}</option>`).join('')}</select></div></div>
+  <div id="pr_c">${k.conds.map((c,ix)=>propRow(c,ix)).join('')}</div>
+  <div class="bar" style="margin:6px 0 10px"><button type="button" class="btn g s" onclick="propAdd('carne')">+ outra opção no carnê</button><button type="button" class="btn g s" onclick="propAdd('cartao')">+ outra opção no cartão</button></div>
+  <p id="pr_m" class="sm" role="status" style="display:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></p>
+  <div class="bar"><button class="btn" onclick="propSend('img')">${window.WA_ICO||''} Imagem no WhatsApp</button><button class="btn g" onclick="propSend('pdf')">PDF no WhatsApp</button><button class="btn g" onclick="propSend('print')">Imprimir</button><button class="btn g" onclick="propSend('txt')">Copiar texto</button></div>`)}
+function propRow(c,ix){const f=propFalta(c),min=propMin(c.tipo);
+  return`<div class="prrow" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;${c.on?'':'opacity:.55'}">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:800"><input type="checkbox" style="width:auto" ${c.on?'checked':''} onchange="PR.conds[${ix}].on=this.checked;propDraw()"> ${PROP_T[c.tipo]}</label>
+   <span class="sm">regra da loja: ${R(min)}</span>${ix>2?`<button type="button" class="btn g s" style="margin-left:auto" onclick="PR.conds.splice(${ix},1);propDraw()">Remover</button>`:''}</div>
+  ${c.on?`<div class="f" style="margin-top:6px">${c.tipo==='avista'?`<div><label>Valor à vista</label><input inputmode="decimal" value="${nBR(c.parcela)}" onchange="propSet(${ix},'parcela',this.value)"></div>`
+   :`${c.tipo==='carne'?`<div><label>Entrada</label><input inputmode="decimal" value="${nBR(c.entrada||0)}" onchange="propSet(${ix},'entrada',this.value)"></div>`:''}<div><label>Parcelas</label><input type="number" min="1" max="24" value="${c.n}" onchange="propSet(${ix},'n',this.value)"></div><div><label>Valor de cada</label><input inputmode="decimal" value="${nBR(c.parcela)}" onchange="propSet(${ix},'parcela',this.value)"></div>`}</div>
+   <div class="sm" style="margin-top:4px">${propLinha(c)} · total <b>${R(propTot(c))}</b> ${f>0.009?`<span class="bad">· ⚠ abaixo da regra em ${R(f)}${ME.role==='admin'?'':' (precisa do administrador)'}</span>`:'<span style="color:var(--ok)">· ✓ dentro da regra</span>'}</div>`:''}</div>`}
+function propLinha(c){return c.tipo==='avista'?R(c.parcela):(c.entrada>0?'Entrada '+R(c.entrada)+' + ':'')+c.n+'x de '+R(c.parcela)}
+function propSet(ix,campo,v){const c=PR.conds[ix];
+  if(campo==='n'){c.n=v;const keep=+c.parcela;propRule(c);if(c.tipo==='avista')c.parcela=keep}
+  else if(campo==='entrada'){c.entrada=Math.min(pNum(v),propMin(c.tipo));propRule(c)}
+  else c.parcela=pNum(v);
+  PR.saved=null;propDraw()}
+function propAdd(t){PR.conds.push(propRule({tipo:t,n:t==='carne'?Math.min(maxInst(),10):Math.min(12,maxInst()),entrada:0,on:true}));PR.saved=null;propDraw()}
+function propMsg(t){const m=$('#pr_m');if(m){m.textContent=t;m.style.display=t?'block':'none'}}
+function propDados(){const cc=cartCalc('avista'),on=PR.conds.filter(c=>c.on);
+  const val=new Date();val.setDate(val.getDate()+(PR.dias||3));
+  return{itens:cart.map(i=>{const p=P.find(x=>x.id===i.id)||{};return{id:i.id,name:p.name||'',qty:i.qty,price:unit(p,'avista'),price_card:unit(p,'cartao'),price_credit:unit(p,'crediario'),photo:pPhoto(p)}}),
+    conds:on.map(c=>({tipo:c.tipo,n:c.n,entrada:+c.entrada||0,parcela:+c.parcela,total:propTot(c)})),totAv:cc.total,
+    nome:String(PR.nome||'').trim(),fone:String(PR.fone||'').trim(),valid:val.toISOString().slice(0,10)}}
+async function propPrep(){
+  const on=PR.conds.filter(c=>c.on);if(!on.length){alert('Marque pelo menos uma forma de pagamento.');return null}
+  if(on.some(c=>!(c.parcela>0)))return alert('Tem condição com valor zerado.'),null;
+  const falta=on.reduce((m,c)=>Math.max(m,propFalta(c)),0),D=propDados(),sig=JSON.stringify([D.conds,D.itens.map(i=>[i.id,i.qty])]);
+  if(falta>0.009&&ME.role!=='admin'&&PR.auth!==sig){
+    if(navigator.onLine===false){alert('Valor abaixo da regra da loja precisa do administrador e de internet.');return null}
+    const ok=await askAdmin(falta);if(!ok)return null;PR.auth=sig;propDraw()}
+  if(!PR.saved||PR.saved.sig!==sig){
+    PR.saved={sig,numero:null,id:null};
+    if(navigator.onLine!==false){try{const{data,error}=await sb.rpc('pdv_proposta_salvar',{p:{customer_id:PR.cli,customer_name:D.nome,phone:D.fone,itens:D.itens,conds:D.conds,valid_until:D.valid}});if(!error&&data){PR.saved.numero=data.numero;PR.saved.id=data.id}}catch(e){}}
+  }
+  D.numero=PR.saved.numero;return D}
+async function propImg(D){ // monta a imagem (largura 1000)
+  const co=CO||{},nome=co.trade_name||co.legal_name||'MultMix',W=1000,F='system-ui,Segoe UI,Arial,sans-serif',AZ1='#002e68',AZ2='#00468f',AM='#ffc21a',TX='#0b1f44';
+  const cv0=document.createElement('canvas');cv0.width=W;cv0.height=6000;const g=cv0.getContext('2d');
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  const fit=(t,px,wt,max)=>{let f=px;do{g.font=`${wt} ${f}px ${F}`;f-=2}while(g.measureText(t).width>max&&f>14)};
+  const wrap=(t,font,max,lim)=>{g.font=font;const L=[];let c='';String(t).split(' ').forEach(w=>{const n=c?c+' '+w:w;if(g.measureText(n).width>max&&c){L.push(c);c=w}else c=n});if(c)L.push(c);return lim&&L.length>lim?[...L.slice(0,lim-1),L.slice(lim-1).join(' ').slice(0,40)+'…']:L};
+  const img=u=>!u?Promise.resolve(null):Promise.race([(async()=>{try{const r=await fetch(u,{mode:'cors'});if(!r.ok)return null;return await createImageBitmap(await r.blob())}catch(e){return null}})(),new Promise(ok=>setTimeout(()=>ok(null),8000))]); // foto lenta não trava a proposta
+  const fotos=await Promise.all(D.itens.slice(0,12).map(i=>img(i.photo))),lg=await img('logo.jpg');
+  g.fillStyle='#f4f6fb';g.fillRect(0,0,W,6000);
+  let gr=g.createLinearGradient(0,0,W,220);gr.addColorStop(0,AZ1);gr.addColorStop(1,AZ2);g.fillStyle=gr;g.fillRect(0,0,W,220);g.fillStyle=AM;g.fillRect(0,220,W,12);
+  let tx=60;if(lg){g.save();rr(50,35,150,150,30);g.clip();g.drawImage(lg,50,35,150,150);g.restore();tx=235}
+  g.textAlign='left';g.fillStyle='#fff';fit(nome,56,'900',W-tx-50);g.fillText(nome,tx,100);
+  g.fillStyle='rgba(255,255,255,.88)';const sub=[co.phone?'Fone '+co.phone:'',co.city?co.city+(co.uf?'/'+co.uf:''):''].filter(Boolean).join(' · ');if(sub){fit(sub,28,'600',W-tx-50);g.fillText(sub,tx,146)}
+  g.fillStyle='rgba(255,255,255,.75)';g.font=`600 24px ${F}`;g.fillText('Vendedor: '+(ME.name||''),tx,186);
+  let y=300;g.fillStyle=AZ2;g.font=`900 50px ${F}`;g.fillText('PROPOSTA'+(D.numero?' Nº '+D.numero:''),50,y);
+  g.textAlign='right';g.fillStyle='#475569';g.font=`600 28px ${F}`;g.fillText(new Date().toLocaleDateString('pt-BR'),W-50,y);g.textAlign='left';
+  if(D.nome){y+=50;g.fillStyle=TX;fit('Para: '+D.nome,36,'700',W-100);g.fillText('Para: '+D.nome,50,y)}
+  y+=40;
+  D.itens.forEach((it,ix)=>{const f=fotos[ix],h=200;
+    g.save();g.shadowColor='rgba(0,46,104,.12)';g.shadowBlur=16;g.shadowOffsetY=4;rr(50,y,W-100,h,24);g.fillStyle='#fff';g.fill();g.restore();
+    rr(70,y+20,160,160,18);g.fillStyle='#eef2f8';g.fill();
+    if(f){g.save();rr(70,y+20,160,160,18);g.clip();const s=Math.min(160/f.width,160/f.height),w=f.width*s,hh=f.height*s;g.drawImage(f,70+(160-w)/2,y+20+(160-hh)/2,w,hh);g.restore()}
+    else{g.fillStyle='#94a3b8';g.font=`700 22px ${F}`;g.textAlign='center';g.fillText('sem foto',150,y+108);g.textAlign='left'}
+    const L=wrap(it.name,`800 32px ${F}`,W-100-220-40,2);g.fillStyle=TX;g.font=`800 32px ${F}`;L.forEach((t,k)=>g.fillText(t,260,y+62+k*40));
+    g.fillStyle='#475569';g.font=`600 26px ${F}`;g.fillText((it.qty>1?it.qty+' unidades · ':'')+'à vista '+R(it.price)+(it.qty>1?' cada':''),260,y+62+L.length*40+6);
+    g.textAlign='right';g.fillStyle=AZ2;g.font=`900 36px ${F}`;g.fillText(R(it.price*it.qty),W-76,y+h-30);g.textAlign='left';
+    y+=h+18});
+  if(D.itens.length>1){g.textAlign='right';g.fillStyle=TX;g.font=`800 32px ${F}`;g.fillText('Total à vista: '+R(D.totAv),W-60,y+30);g.textAlign='left';y+=60}
+  y+=20;g.fillStyle='#64748b';g.font=`800 24px ${F}`;try{g.letterSpacing='3px'}catch(e){}g.fillText('FORMAS DE PAGAMENTO',50,y);try{g.letterSpacing='0px'}catch(e){}y+=24;
+  D.conds.forEach(c=>{const h=150,big=c.tipo==='avista';
+    rr(50,y,W-100,h,26);g.fillStyle=big?AZ2:'#fff';g.fill();if(!big){g.strokeStyle='#dfe6f0';g.lineWidth=3;g.stroke()}
+    g.fillStyle=big?AM:AZ2;g.fillRect(50,y+30,10,h-60);
+    g.fillStyle=big?'#ffd966':'#64748b';g.font=`800 26px ${F}`;g.fillText(PROP_T[c.tipo].toUpperCase()+(c.tipo==='cartao'?' DE CRÉDITO':c.tipo==='carne'?' (CREDIÁRIO)':''),90,y+48);
+    const lin=c.tipo==='avista'?R(c.parcela):c.n+'x de '+R(c.parcela);g.fillStyle=big?'#fff':TX;fit(lin,64,'900',W-200);g.fillText(lin,90,y+118);
+    g.textAlign='right';g.fillStyle=big?'rgba(255,255,255,.85)':'#475569';g.font=`600 24px ${F}`;
+    if(c.tipo==='carne'&&c.entrada>0)g.fillText('entrada '+R(c.entrada),W-80,y+48);
+    if(c.tipo!=='avista')g.fillText('total '+R(c.total),W-80,y+118);
+    g.textAlign='left';y+=h+16});
+  y+=10;rr(50,y,W-100,84,20);g.fillStyle='#fff8e1';g.fill();g.strokeStyle=AM;g.lineWidth=3;g.stroke();
+  g.fillStyle='#8a6100';g.font=`700 28px ${F}`;g.fillText('Proposta válida até '+fmtD(D.valid)+' · sujeita ao estoque',80,y+53);y+=84+40;
+  gr=g.createLinearGradient(0,y,W,y+110);gr.addColorStop(0,AZ1);gr.addColorStop(1,AZ2);g.fillStyle=gr;g.fillRect(0,y,W,110);g.fillStyle=AM;g.fillRect(0,y,W,8);
+  g.textAlign='center';g.fillStyle='#fff';fit('Gostou? Responda esta mensagem que separamos para você!',30,'700',W-80);g.fillText('Gostou? Responda esta mensagem que separamos para você!',W/2,y+50);
+  g.fillStyle='rgba(255,255,255,.8)';const rod=nome+(co.cnpj?' · CNPJ '+docBR(co.cnpj):'');fit(rod,24,'600',W-80);g.fillText(rod,W/2,y+88);
+  const H=y+110,cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
+function propPages(cv){const ph=Math.round(cv.width*842/595),N=Math.max(1,Math.ceil(cv.height/ph)),out=[];
+  for(let k=0;k<N;k++){const p=document.createElement('canvas');p.width=cv.width;p.height=ph;const g=p.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,p.width,ph);g.drawImage(cv,0,k*ph,cv.width,ph,0,0,cv.width,ph);out.push(p)}return out}
+function propPdf(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=u=>{parts.push(u);len+=u.length},str=t=>push(enc.encode(t)),N=2+pages.length*3;
+  str('%PDF-1.4\n');const obj=(n,f)=>{offs[n]=len;str(n+' 0 obj\n');f();str('endobj\n')};
+  obj(1,()=>str('<< /Type /Catalog /Pages 2 0 R >>\n'));
+  obj(2,()=>str('<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+pages.length+' >>\n'));
+  pages.forEach((cv,i)=>{const b=atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),jpg=new Uint8Array(b.length);for(let k=0;k<b.length;k++)jpg[k]=b.charCodeAt(k);
+    const po=3+i*3,co=po+1,io=po+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
+    obj(po,()=>str(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${io} 0 R >> >> /Contents ${co} 0 R >>\n`));
+    obj(co,()=>str(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\n`));
+    obj(io,()=>{str(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);str('\nendstream\n')})});
+  const xr=len;str(`xref\n0 ${N+1}\n0000000000 65535 f \n`);for(let n=1;n<=N;n++)str(String(offs[n]).padStart(10,'0')+' 00000 n \n');
+  str(`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+function propTxt(D){const co=CO||{},nm=String(D.nome||'').split(' ')[0];
+  return `*Proposta${D.numero?' nº '+D.numero:''} · ${co.trade_name||'MultMix'}*\n${nm?'Olá, '+nm+'! ':''}Segue a proposta:\n\n${D.itens.map(i=>`• ${i.qty>1?i.qty+'x ':''}${i.name} · ${R(i.price*i.qty)} à vista`).join('\n')}\n\n*Formas de pagamento*\n${D.conds.map(c=>(c.tipo==='avista'?'✅ À vista: ':c.tipo==='cartao'?'💳 Cartão: ':'📒 Carnê: ')+propLinha(c)+(c.tipo==='avista'?'':' (total '+R(c.total)+')')).join('\n')}\n\nVálida até ${fmtD(D.valid)}, sujeita ao estoque.\nVendedor: ${ME.name||''}`}
+const propArq=(D,ext)=>'proposta'+(D.numero?'-'+D.numero:'')+'.'+ext;
+async function propSend(modo){
+  const D=await propPrep();if(!D)return;
+  if(modo==='txt'){const t=propTxt(D);try{await navigator.clipboard.writeText(t);propMsg('Texto copiado. Cole no WhatsApp ou onde quiser.')}catch(e){prompt('Copie o texto:',t)}return}
+  propMsg('Montando a proposta…');let cv;try{cv=await propImg(D)}catch(e){propMsg('');return alert('Não consegui montar a imagem: '+(e&&e.message||e))}
+  const fone=waTel(D.fone),leg='Proposta'+(D.numero?' nº '+D.numero:'')+' - '+((CO||{}).trade_name||'MultMix');
+  if(modo==='print'){const u=cv.toDataURL('image/jpeg',.9),fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+    fr.srcdoc=`<!doctype html><html><head><title>${esc(leg)}</title><style>@page{margin:8mm}body{margin:0}img{width:100%;display:block}</style></head><body><img src="${u}"></body></html>`;
+    fr.onload=()=>setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){}setTimeout(()=>fr.remove(),800)},200);propMsg('');return}
+  if(modo==='img'){const blP=new Promise(ok=>cv.toBlob(ok,'image/png'));
+    if(window.mmDesk){await waImgDesk(blP,fone,'pr_m',propArq(D,'png'));return}
+    const bl=await blP;try{const f=new File([bl],propArq(D,'png'),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){propMsg('');await navigator.share({files:[f],text:leg});return}}catch(e){if(e&&e.name==='AbortError'){propMsg('');return}}
+    return waImgDesk(Promise.resolve(bl),fone,'pr_m',propArq(D,'png'))}
+  const bl=propPdf(propPages(cv)),nome=propArq(D,'pdf');
+  try{const f=new File([bl],nome,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){propMsg('');await navigator.share({files:[f],text:leg});return}}catch(e){if(e&&e.name==='AbortError'){propMsg('');return}}
+  if(window.mmDesk&&mmDesk.clipFile){let ok=false;try{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(bl)});ok=!!(await mmDesk.clipFile(u,nome))}catch(e){}
+    if(ok){window.open('https://wa.me/'+fone,'_blank','noopener');const env=localStorage.mm_wa_enter==='1';propMsg(mmDesk.colar?'WhatsApp aberto. Anexando o PDF… confira o cliente e aperte Enter para enviar.':'PDF copiado. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.');if(mmDesk.colar)mmDesk.colar(3500,env);return}}
+  if(window.mmDesk){propMsg('Este computador tem o programa MultMix antigo, que não anexa PDF. Vai a imagem.');return waImgDesk(new Promise(ok=>cv.toBlob(ok,'image/png')),fone,'pr_m',propArq(D,'png'))}
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;a.click();window.open('https://wa.me/'+fone,'_blank','noopener');
+  propMsg('PDF baixado. No WhatsApp que abriu: anexe o arquivo '+nome+' e envie.')}
+async function propList(){
+  if(navigator.onLine===false)return alert('Sem internet: a lista de propostas precisa de conexão.');
+  modal('<h2>Propostas enviadas</h2><p class="sm">Carregando…</p>');
+  const{data,error}=await sb.rpc('pdv_propostas',{p_dias:60});
+  if(error)return modal(`<h2>Propostas enviadas</h2><p class="bad">${/function|does not exist/i.test(error.message)?'Falta rodar a atualização do banco (supabase-v63.sql).':esc(error.message)}</p>`);
+  const L=data||[],st={aberta:['aberta','#1e3a8a','#bfdbfe'],vendida:['vendida','#14532d','#bbf7d0'],cancelada:['cancelada','#475569','#e2e8f0']};window.__PL=L;
+  modal(`<h2>Propostas enviadas</h2><p class="sm">Últimos 60 dias${ME.role==='admin'?' (todos os vendedores)':''}. <b>Abrir no carrinho</b> traz os produtos de volta com o preço de hoje.</p>
+  ${L.length?L.map((x,k)=>{const s0=st[x.status]||st.aberta,venc=x.valid_until&&x.valid_until<new Date().toISOString().slice(0,10)&&x.status==='aberta';return`<div class="citem" style="grid-template-columns:minmax(0,1fr) auto"><div class="cn"><b>Nº ${x.numero} · ${esc(x.customer_name||'sem nome')}</b><span class="sm">${new Date(x.created_at).toLocaleDateString('pt-BR')} · ${(x.itens||[]).map(i=>esc(i.name)).join(', ').slice(0,90)}</span><span class="sm">${(x.conds||[]).map(c=>PROP_T[c.tipo]+' '+propLinha(c)).join(' · ')}${ME.role==='admin'&&x.seller_name?' · '+esc(x.seller_name):''}</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center"><span class="tag" style="background:${s0[1]};color:${s0[2]};border-color:transparent;padding:2px 8px;border-radius:99px;font-size:12px">${venc?'vencida':s0[0]}</span>${x.status==='aberta'?`<button class="btn s" onclick="propLoad(${k})">Abrir no carrinho</button><button class="btn g s" onclick="propCanc(${k})">Cancelar</button>`:''}</div></div>`}).join(''):'<p class="sm">Nenhuma proposta ainda.</p>'}`)}
+function propLoad(k){const x=(window.__PL||[])[k];if(!x)return;
+  if(cart.length&&!confirm('O carrinho atual vai para "Em espera". Continuar?'))return;if(cart.length)holdSave(true);
+  const falt=[];cart=[];(x.itens||[]).forEach(i=>{if(P.find(p=>p.id===i.id))cart.push({id:i.id,qty:+i.qty||1});else falt.push(i.name)});
+  PROP_FROM=x.id;const c0=(x.conds||[])[0];
+  if($('#c_n'))$('#c_n').value=x.customer_name||'';if($('#c_p'))$('#c_p').value=x.phone||'';selCli=x.customer_id||null;
+  if(c0&&$('#s_t')){$('#s_t').value=c0.tipo==='carne'?'crediario':c0.tipo;if(c0.tipo==='carne'){if($('#s_n'))$('#s_n').value=c0.n;if($('#s_e'))$('#s_e').value=c0.entrada||0}}
+  closeM();cartView();pdvMsg('Proposta nº '+x.numero+' no carrinho. Confira a forma de pagamento e finalize.'+(falt.length?' Sem cadastro/estoque: '+falt.join(', '):''),true)}
+async function propCanc(k){const x=(window.__PL||[])[k];if(!x||!confirm('Cancelar a proposta nº '+x.numero+'?'))return;
+  const{error}=await sb.rpc('pdv_proposta_status',{p_id:x.id,p_status:'cancelada'});if(error)return alert(error.message);propList()}
+
 /* ----- autorização do administrador (e-mail e senha dele, numa sessão à parte; nada fica gravado) ----- */
 function askAdmin(valor,kind){
   return new Promise(res=>{
@@ -2017,6 +2173,7 @@ async function finish(){
     Q.push(sale);saveQ();
     if(mpId)mpCall({action:'aplicado',id:mpId,note:'venda '+sale.id}).catch(()=>{});
     cart.forEach(i=>{const p=P.find(x=>x.id===i.id);if(p)pDec(p,i.qty)});LS.set('pdv_prod',P);
+    if(PROP_FROM){const pid=PROP_FROM;PROP_FROM=null;if(navigator.onLine!==false)sb.rpc('pdv_proposta_status',{p_id:pid,p_status:'vendida',p_sale:sale.id}).then(()=>{},()=>{})}
     cart=[];saleDisc={mode:'val',val:0};window.lastRec=rec;
     modal(`<h2>Venda registrada</h2><p><b>${R(tot)}</b> · ${esc(t==='crediario'?'Carnê '+n+'x':sale.method)}${cc.disc>0.004?` · desconto ${R(cc.disc)}`:''}</p><p class="sm">Se estiver sem internet, a venda fica guardada e é enviada sozinha quando a conexão voltar.</p>
     <div class="f"><div class="w"><label>WhatsApp do cliente (para enviar o recibo)</label><input id="wa_n" inputmode="tel" placeholder="(93) 99999-0000" value="${esc((rec.customer&&rec.customer.phone)||'')}"></div></div>
