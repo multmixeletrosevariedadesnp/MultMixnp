@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.100'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.103'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -44,7 +44,7 @@ html.ajopen body{margin-right:380px}
 #ajp.mini{top:auto;left:auto;bottom:14px;right:14px;width:auto;border:0;border-radius:12px;overflow:hidden}#ajp.mini #ajbody{display:none}html.ajopen.ajmini body{margin-right:0}
 @media(max-width:900px){#ajp{top:auto;left:0;width:auto;height:46vh;border-left:0;border-top:3px solid var(--pri);box-shadow:0 -6px 24px rgba(0,0,0,.28)}html.ajopen body{margin-right:0;padding-bottom:46vh}html.ajopen.ajmini body{padding-bottom:0}#ajp.mini{left:auto;height:auto}}
 @media print{#ajp{display:none}html.ajopen body{margin:0;padding:0}}
-.cli-t td:first-child{min-width:240px}.cli-t td:nth-child(4){min-width:170px}.cli-t td:last-child{white-space:nowrap;text-align:right}
+.cli-t td:first-child{min-width:200px}.cli-t td:last-child{white-space:normal;text-align:right;width:1%}.cli-t .acts{display:grid;grid-template-columns:auto auto;gap:5px;justify-content:end}.cli-t .acts .btn{margin:0;white-space:nowrap}.cli-t .acts .wa{padding-left:8px;padding-right:8px}
 #avtoast{position:fixed;left:var(--avleft,8px);top:var(--avtop,70px);z-index:99999;width:min(330px,calc(100vw - 28px));display:flex;gap:10px;align-items:flex-start;background:#1e293b;color:#f8fafc;border:1px solid #475569;border-left:5px solid #d92d20;border-radius:12px;padding:10px 10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;animation:avin .35s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes avin{from{transform:translateX(-120%)}to{transform:none}}
 #avtoast .avi{width:34px;height:34px;border-radius:50%;background:#d92d20;color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
@@ -76,6 +76,12 @@ header .sync.stpill,.stpill{display:inline-flex!important;gap:8px!important;alig
 .credr{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;flex:none}.credr>div{width:62px;height:62px;border-radius:50%;background:var(--card,#fff);display:grid;place-items:center;text-align:center;font-weight:900;font-size:20px;line-height:1}.credr small{display:block;font-size:12px}
 .credk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.credk>div{border:1px solid var(--line);border-radius:10px;padding:7px 10px}.credk b{display:block;font-size:15px}.credk span{display:block}
 .credb{height:8px;border-radius:5px;background:var(--line);overflow:hidden;display:flex;margin:5px 0 3px}.credb i{display:block;height:100%}
+.sumg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.sumc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px 9px 14px;min-width:0}
+.sumc>i{position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0}
+.sumc span{display:block;font-size:12.5px;opacity:.75}.sumc b{display:block;font-size:20px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sumc small{display:block;font-size:11.5px;opacity:.7}
+.sumb{height:5px;border-radius:4px;background:var(--line);margin:5px 0 3px;overflow:hidden}.sumb i{display:block;height:100%;background:#22c55e}
+@media (max-width:760px){.sumg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #modal{position:fixed;inset:0;background:rgba(10,14,28,.6);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
 #modal.open{display:flex}
 .box{background:var(--card);border-radius:16px;max-width:820px;width:100%;padding:20px;position:relative}
@@ -3690,22 +3696,29 @@ function vCli(){
 function cliZap(id){const c=db.customers.find(x=>x.id===id)||{},I=cliInfo(),o=I.M.get(id);
   window.open('https://wa.me/'+waTel(c.phone)+(o&&o.atr>0?'?text='+encodeURIComponent(extratoTxt(id)):''),'_blank','noopener')}
 /* Inadimplência do mês: só sobre o que JÁ venceu no mês (venceu e não pagou ÷ venceu); o que ainda vai vencer fica à parte */
-function inadCards(){
+function inadDados(){ // inadimplência do mês: só sobre o que JÁ venceu no mês; o que ainda vai vencer fica à parte
   const hoje=ld(now()),m1=hoje.slice(0,8)+'01',dt=new Date(+hoje.slice(0,4),+hoje.slice(5,7),0),mf=hoje.slice(0,8)+String(dt.getDate()).padStart(2,'0'),d90=ld(new Date(Date.parse(hoje+'T12:00:00')-90*864e5).toISOString());
   const ok=new Set(db.sales.filter(x=>!x.canceled_at).map(x=>x.id));
-  let venc=0,pagoV=0,naoP=0,aVencer=0,prev=0,receb=0,aberto=0,v90=0;
-  db.installments.forEach(i=>{if(!ok.has(i.sale_id)||i.canceled_at||!(+i.amount>0))return;const v=+i.amount,pago=!!i.paid_at;
-    if(!pago){aberto+=v;if(i.due_date<d90)v90+=v}
+  const o={hoje,mf,venc:0,pagoV:0,naoP:0,naoPn:0,aVencer:0,aVn:0,prev:0,receb:0,aberto:0,v90:0};
+  db.installments.forEach(i=>{if(!ok.has(i.sale_id)||i.canceled_at)return;const pago=!!i.paid_at,v=pago?(+(i.orig_amount??i.amount)||+i.paid_total||0):+i.amount;if(!(v>0))return;
+    if(!pago){o.aberto+=v;if(i.due_date<d90)o.v90+=v}
     if(i.due_date<m1||i.due_date>mf)return;
-    prev+=v;if(pago)receb+=v;
-    if(i.due_date<hoje){venc+=v;if(pago)pagoV+=v;else naoP+=v}else if(!pago)aVencer+=v});
-  const pct=venc?naoP/venc*100:0,cor=pct<=5?'#22c55e':pct<=10?'#eab308':'#ef4444',p90=aberto?v90/aberto*100:0,c90=p90<=3?'#22c55e':p90<=8?'#eab308':'#ef4444';
-  const mes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+hoje.slice(5,7)-1],f=x=>x.toFixed(1).replace('.',','),tb=pagoV+naoP+aVencer||1;
-  return`<div class="card" style="padding:8px 12px;grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="sm">Inadimplência de ${mes} <span title="Venceu no mês e não foi pago ÷ tudo que já venceu no mês. O que ainda vai vencer não entra no percentual.">ⓘ</span></span><b style="font-size:22px;color:${venc?cor:'inherit'}">${venc?f(pct)+'%':'—'}</b></div>
-  <div style="height:9px;border-radius:6px;background:var(--line);display:flex;overflow:hidden;margin:6px 0">${pagoV?`<i style="width:${pagoV/tb*100}%;background:#22c55e"></i>`:''}${naoP?`<i style="width:${naoP/tb*100}%;background:#ef4444"></i>`:''}${aVencer?`<i style="width:${aVencer/tb*100}%;background:#3b82f6"></i>`:''}</div>
-  <div class="sm" style="line-height:1.6"><span style="color:#22c55e">■</span> Pago: <b>${R(pagoV)}</b> (de ${R(venc)} que já venceu)<br><span style="color:#ef4444">■</span> Venceu e não pagou: <b>${R(naoP)}</b>${venc?` → <b style="color:${cor}">${f(pct)}%</b> do que venceu`:''}<br><span style="color:#3b82f6">■</span> Ainda vai vencer até ${fmtD(mf)}: <b>${R(aVencer)}</b></div>
-  <div class="sm" style="margin-top:4px">Previsto para o mês: ${R(prev)} · recebido até agora ${prev?Math.round(receb/prev*100):0}%</div></div>
-  <div class="card" style="padding:8px 12px;grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="sm">Inadimplência geral (90+ dias) <span title="Valor vencido há mais de 90 dias ÷ total a receber.">ⓘ</span></span><b style="font-size:18px;color:${c90}">${f(p90)}%</b></div><div class="sm">${R(v90)} vencidos há mais de 90 dias, de ${R(aberto)} a receber</div></div>`}
+    o.prev+=v;if(pago)o.receb+=v;
+    if(i.due_date<hoje){o.venc+=v;if(pago)o.pagoV+=v;else{o.naoP+=v;o.naoPn++}}else if(!pago){o.aVencer+=v;o.aVn++}});
+  o.pct=o.venc?o.naoP/o.venc*100:0;o.p90=o.aberto?o.v90/o.aberto*100:0;
+  o.mes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+hoje.slice(5,7)-1];
+  return o}
+function sumCards(totAb,totAt,nAt,nSaldo){
+  const o=inadDados(),f=x=>x.toFixed(1).replace('.',','),cP=o.pct<=5?'#22c55e':o.pct<=10?'#eab308':'#ef4444',c90=o.p90<=3?'#22c55e':o.p90<=8?'#eab308':'#ef4444',pl=n=>n+(n===1?' parcela':' parcelas'),cl=n=>n+(n===1?' cliente':' clientes');
+  const k=(cor,tit,val,sub,vc,extra,tip)=>`<div class="sumc"${tip?` title="${tip}"`:''}>${cor?`<i style="background:${cor}"></i>`:''}<span>${tit}</span><b${vc?` style="color:${vc}"`:''}>${val}</b>${extra||''}<small>${sub}</small></div>`;
+  const rp=o.prev?Math.round(o.receb/o.prev*100):0;
+  return`<div class="sumg">${k('','A receber (parcelas em aberto)',R(totAb),cl(nSaldo))}${k('#ef4444','Em atraso (total)',R(totAt),cl(nAt),totAt>0?'#ef4444':'')}
+  ${k(o.venc?cP:'','Inadimplência de '+o.mes,o.venc?f(o.pct)+'%':'—','do que já venceu no mês',o.venc?cP:'','','Venceu no mês e não foi pago ÷ tudo que já venceu no mês. O que ainda vai vencer não entra.')}
+  ${k(c90,'Inadimplência 90+ dias',f(o.p90)+'%',R(o.v90)+' do total a receber',c90,'','Valor vencido há mais de 90 dias ÷ total a receber.')}
+  ${k('','Previsto para '+o.mes,R(o.prev),rp+'% já recebido','',`<div class="sumb"><i style="width:${rp}%"></i></div>`)}
+  ${k('#22c55e','Pago no mês',R(o.pagoV),'de '+R(o.venc)+' que já venceu',o.pagoV?'#22c55e':'')}
+  ${k('#ef4444','Venceu e não pagou',R(o.naoP),'no mês · '+pl(o.naoPn),o.naoP?'#ef4444':'')}
+  ${k('#3b82f6','Ainda vai vencer',R(o.aVencer),'até '+fmtD(o.mf).slice(0,5)+' · '+pl(o.aVn),'#3b82f6')}</div>`}
 function cliList(){
   const I=cliInfo(),base=cliFilter(),today=I.today;
   const cnt={atraso:0,saldo:0,emdia:0,sem:0};let totAb=0,totAt=0;
@@ -3717,7 +3730,7 @@ function cliList(){
     antigo:(a,b)=>(I.last.get(a.id)||'0000').localeCompare(I.last.get(b.id)||'0000')}[cord];
   if(ord)l=l.slice().sort(ord);
   $('#cn').textContent=l.length+(l.length===1?' cadastro':' cadastros');
-  $('#csum').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 8px"><div class="card" style="padding:8px 12px"><span class="sm">A receber (parcelas em aberto)</span><br><b style="font-size:20px">${R(totAb)}</b></div><div class="card" style="padding:8px 12px"><span class="sm">Em atraso</span><br><b style="font-size:20px" class="${totAt>0?'bad':''}">${R(totAt)}</b> <span class="sm">${cnt.atraso} cliente${cnt.atraso===1?'':'s'}</span></div>${inadCards()}</div>
+  $('#csum').innerHTML=sumCards(totAb,totAt,cnt.atraso,cnt.atraso+cnt.saldo)+`
   <div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${cliChip('todos','Todos')}${cliChip('atraso','Em atraso',cnt.atraso)}${cliChip('saldo','Com saldo a vencer',cnt.saldo)}${cliChip('emdia','Em dia',cnt.emdia)}${cliChip('sem','Sem compras',cnt.sem)}</div>`;
   $('#cl').innerHTML=l.length?`<table class="cli-t"><tr><th>Cliente</th><th>Telefone</th>${pagG().cli?'<th>Crédito</th>':''}<th>Última compra</th><th>Em aberto</th><th></th></tr>${l.map(c=>{const o=I.M.get(c.id),st=cliSt(c,I),forn=st==='forn',lb=I.last.get(c.id);
   const ab=forn?'—':st==='atraso'?`<span class="bad"><b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm bad">Atrasado há ${o.atrDias} dia${o.atrDias>1?'s':''}</div></span>`
@@ -3725,7 +3738,7 @@ function cliList(){
     :st==='emdia'?'<span class="ok">Em dia</span>':'<span class="sm">Sem compras</span>';
   return`<tr><td>${esc(c.name)} ${forn?'<span class="tag">fornecedor</span>':''}${c.person_type==='PJ'?' <span class="tag">PJ</span>':''}${c.active===false?' <span class="tag">inativo</span>':''}${c.trade_name?`<div class="sm">${esc(c.trade_name)}</div>`:''}${(c.cpf||c.city)?`<div class="sm">${[c.cpf?esc(c.cpf):'',c.city?esc(c.city)+(c.uf?'/'+esc(c.uf):''):''].filter(Boolean).join(' · ')}</div>`:''}</td><td style="white-space:nowrap">${esc(fmtFone(c.phone))}</td>${pagG().cli?`<td style="min-width:150px">${forn?'':(()=>{const r=credito(c.id);return r?credBadge(r)+`<div class="sm">${esc(credMotivo(r))}</div>`:''})()}</td>`:''}
   <td style="white-space:nowrap">${lb?fmtD(lb):'<span class="sm">—</span>'}</td><td>${ab}</td>
-  <td style="white-space:nowrap"><button class="btn g s" onclick="cliForm('${c.id}')">Abrir</button>${forn?'':` <button class="btn g s" onclick="cliHist('${c.id}')" title="Histórico de compras do cliente">Compras</button>`} <button class="btn g s" onclick="extratoOpen('${c.id}')" style="${o?'':'visibility:hidden'}" ${o?'':'tabindex="-1" aria-hidden="true"'}>Extrato</button>${c.phone?` <button class="btn g s" onclick="cliZap('${c.id}')" title="${st==='atraso'?'Cobrar pelo WhatsApp (já leva o extrato)':'Abrir conversa no WhatsApp'}">WhatsApp</button>`:''}</td></tr>`}).join('')}</table>`:(window.__syncing&&!db.customers.length?skel(6):empty('Nenhum cadastro encontrado',cq.trim()||cstat!=='todos'?'Tente outro termo de busca ou outro filtro.':'Cadastre o primeiro cliente ou importe uma planilha.',`<button class="btn" onclick="cliForm()">Novo cadastro</button>`));
+  <td><div class="acts"><button class="btn g s" onclick="cliForm('${c.id}')">Abrir</button>${forn?'':` <button class="btn g s" onclick="cliHist('${c.id}')" title="Histórico de compras do cliente">Compras</button>`} <button class="btn g s" onclick="extratoOpen('${c.id}')" style="${o?'':'visibility:hidden'}" ${o?'':'tabindex="-1" aria-hidden="true"'}>Extrato</button>${c.phone?` <button class="btn g s" onclick="cliZap('${c.id}')" title="${st==='atraso'?'Cobrar pelo WhatsApp (já leva o extrato)':'Abrir conversa no WhatsApp'}" aria-label="WhatsApp">WhatsApp</button>`:''}</div></td></tr>`}).join('')}</table>`:(window.__syncing&&!db.customers.length?skel(6):empty('Nenhum cadastro encontrado',cq.trim()||cstat!=='todos'?'Tente outro termo de busca ou outro filtro.':'Cadastre o primeiro cliente ou importe uma planilha.',`<button class="btn" onclick="cliForm()">Novo cadastro</button>`));
 }
 
 /* ===== Histórico de produtos comprados pelo cliente ===== */
@@ -6071,10 +6084,12 @@ function credito(cid){
   db.sales.forEach(x=>{if(x.customer_id===cid&&!x.canceled_at){S.set(x.id,x);const d=ld(x.created_at||'');if(d&&(!desde||d<desde))desde=d}});
   if(!S.size)return{novo:true,classe:'N',nota:null};
   let W=0,B=0,pagoTot=0,pagoDia=0,vencDias=0,vencValor=0,n=0,maior=null,recTot=0;const fx=[0,0,0,0,0],rec=[];
-  db.installments.forEach(i=>{if(!S.has(i.sale_id)||i.canceled_at||!(+i.amount>0))return;
+  db.installments.forEach(i=>{if(!S.has(i.sale_id)||i.canceled_at)return;
+    const vv=i.paid_at?(+(i.orig_amount??i.amount)||+i.paid_total||+i.paid_amount||0):+i.amount; // parcela quitada fica com amount 0: usa o valor original
+    if(!(vv>0))return;
     let d,ref,pago=false;
     if(i.paid_at){ref=ld(i.paid_at);d=dayDiff(ref,i.due_date);pago=true}else if(i.due_date<hoje){ref=hoje;d=dayDiff(hoje,i.due_date)}else return;
-    const v=+i.amount,age=dayDiff(hoje,ref),rw=age<=365?1:age<=730?0.6:0.3,w=v*rw;
+    const v=vv,age=dayDiff(hoje,ref),rw=age<=365?1:age<=730?0.6:0.3,w=v*rw;
     W+=w;B+=w*credPen(d,g.tol);n++;if(age<=365){recTot+=v;if(d>30)rec.push([d,v])}
     fx[d<=g.tol?0:d<=30?1:d<=60?2:d<=90?3:4]+=v;
     if(pago){pagoTot+=v;if(d<=g.tol)pagoDia+=v}else{vencValor+=v;if(d>vencDias)vencDias=d}
