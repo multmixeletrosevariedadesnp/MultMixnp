@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.43'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.44'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -1641,7 +1641,7 @@ const stockMin=()=>3,pdvNarrow=()=>matchMedia('(max-width:899px)').matches;
 const maxInst=()=>Math.max(1,Math.min(24,...cart.map(i=>(P.find(p=>p.id===i.id)||{}).max_inst||12)));
 
 function vPdv(){
-  selCli=null;const carne=!!(ME&&ME.can_carne);
+  selCli=null;CRED=null;const carne=!!(ME&&ME.can_carne);
   $('#app').innerHTML=`<div class="pdv">
   <section class="pdvl box" aria-label="Produtos"><h2>Nova venda</h2>
    <p class="sm pkeys">Atalhos: <b>F2</b> buscar · <b>F4</b> finalizar · <b>F6</b> quantidade · <b>F8</b> limpar carrinho · <b>3*código</b> para 3 unidades</p>
@@ -1659,7 +1659,7 @@ function vPdv(){
    <div class="cr"><label>Parcelas</label><input id="s_n" type="number" min="1" max="24" value="6" oninput="cartView()"></div>
    <div class="cr"><label>1º vencimento</label><input id="s_d" type="date" value="${new Date(Date.now()+30*864e5).toISOString().slice(0,10)}"></div></div>
    <div class="f"><div><label for="sd_v">Desconto da venda</label><div class="pwd"><select id="sd_m" onchange="sdSet()" style="max-width:90px"><option value="val">R$</option><option value="pct">%</option></select><input id="sd_v" type="number" step="0.01" min="0" value="0" inputmode="decimal" oninput="sdSet()"></div></div></div>
-   <div class="f cli"><div class="w"><label id="c_l">Cliente (opcional)</label><input id="c_n" autocomplete="off" placeholder="Digite o nome para buscar" oninput="selCli=null;cliSug()"><div id="cs" class="cs" aria-live="polite" style="margin-top:6px"></div><button type="button" class="btn g s" style="margin-top:6px" onclick="cliNovo()">+ Cadastrar cliente novo</button></div><div><label>CPF / CNPJ</label><input id="c_c" inputmode="numeric" autocomplete="off"></div><div><label>Telefone</label><input id="c_p" inputmode="tel" autocomplete="off"></div></div>
+   <div class="f cli"><div class="w"><label id="c_l">Cliente (opcional)</label><input id="c_n" autocomplete="off" placeholder="Digite o nome para buscar" oninput="selCli=null;CRED=null;pdvCredShow();cliSug()"><div id="cs" class="cs" aria-live="polite" style="margin-top:6px"></div><button type="button" class="btn g s" style="margin-top:6px" onclick="cliNovo()">+ Cadastrar cliente novo</button></div><div><label>CPF / CNPJ</label><input id="c_c" inputmode="numeric" autocomplete="off"></div><div><label>Telefone</label><input id="c_p" inputmode="tel" autocomplete="off"></div></div>
    </section>
   </div>
   <div class="pbar" id="pbar"><div><span class="sm">Carrinho</span><b id="pbt">R$ 0,00</b></div><button class="btn" onclick="document.getElementById('pdvcart').scrollIntoView({behavior:'smooth',block:'start'})">Ver carrinho</button></div>`;cartView();
@@ -1707,7 +1707,7 @@ async function cliNovoSalvar(){
   const b=$('#n_ok');b.disabled=true;msg.className='sm';msg.textContent='Salvando…';
   let r;try{r=await sb.rpc('pdv_new_customer',{p:pay})}catch(e){r={error:e}}
   const row=r&&r.data&&r.data[0];
-  const put=(id,c)=>{selCli=id;$('#c_n').value=c.name||nm;$('#c_c').value=c.cpf||'';$('#c_c').placeholder=!c.cpf&&c.tem_cpf?'já no cadastro':'';$('#c_p').value=c.phone||'';const cs=$('#cs');if(cs)cs.innerHTML=''};
+  const put=(id,c)=>{selCli=id;$('#c_n').value=c.name||nm;$('#c_c').value=c.cpf||'';$('#c_c').placeholder=!c.cpf&&c.tem_cpf?'já no cadastro':'';$('#c_p').value=c.phone||'';const cs=$('#cs');if(cs)cs.innerHTML='';pdvCred(id)};
   if(row){closeM();put(row.id,row);const cs=$('#cs');if(cs)cs.innerHTML='<span class="sm ok">'+(row.ja_existia?'Esse CPF/CNPJ já estava cadastrado: usei o cadastro que existia.':'Cliente cadastrado e escolhido para esta venda.')+'</span>';return}
   const m=String((r&&r.error&&r.error.message)||'');
   if(/permiss|incompleto|nome/i.test(m)){b.disabled=false;msg.textContent=m;msg.className='sm bad';return}
@@ -1716,7 +1716,19 @@ async function cliNovoSalvar(){
   closeM();selCli=null;$('#c_n').value=nm;$('#c_c').value=g('n_cpf')||'';$('#c_p').value=g('n_tel')||'';
   const cs=$('#cs');if(cs)cs.innerHTML='<span class="sm">Sem conexão agora: o cliente será cadastrado quando a venda for enviada.</span>';
 }
-function cliPick(i){const c=(window.CLIS||[])[i];if(!c)return;selCli=c.id;$('#c_n').value=c.name;$('#c_c').value=c.cpf||'';$('#c_c').placeholder=!c.cpf&&c.tem_cpf?'já no cadastro':'';$('#c_p').value=c.phone||'';$('#cs').innerHTML=''}
+/* Escore de crédito do cliente (mesma conta do Sistema; banco: pdv_credito, SQL v62) */
+let CRED=null;
+const CR_NOME={A:'Ótimo pagador',B:'Bom pagador',C:'Crédito regular',D:'Crédito ruim',E:'Carnê bloqueado',N:'Cliente novo'},CR_SUG={C:'pedir entrada ou limite menor',D:'só com aprovação do gerente',E:'receba a parcela atrasada ou venda à vista'};
+async function pdvCred(id){CRED=null;pdvCredShow();if(!id||navigator.onLine===false)return;
+  try{const{data,error}=await sb.rpc('pdv_credito',{p_customer:id});if(error||!data||selCli!==id)return;CRED={...data,id};pdvCredShow()}catch(e){}}
+function pdvCredShow(){let el=$('#c_cred');const cs=$('#cs');if(!el&&cs){el=document.createElement('div');el.id='c_cred';cs.parentNode.insertBefore(el,cs.nextSibling)}if(!el)return;
+  const r=CRED;if(!r){el.innerHTML='';return}
+  const bg={A:'#14532d',B:'#1e3a8a',C:'#854d0e',D:'#9a3412',E:'#991b1b',N:'#475569'}[r.classe]||'#475569',fg={A:'#bbf7d0',B:'#bfdbfe',C:'#fef08a',D:'#fed7aa',E:'#fecaca',N:'#e2e8f0'}[r.classe]||'#fff';
+  const tag=`<span style="display:inline-block;font-weight:800;font-size:12px;border-radius:20px;padding:2px 9px;background:${bg};color:${fg}">${r.novo?'Novo · sem histórico':r.bloq?'E · bloqueado':r.classe+' · '+r.nota}</span>`;
+  const mot=r.novo?'sem histórico de carnê':r.bloq?`parcela vencida há ${r.venc_dias} dias (${R(r.venc_valor)})`:r.venc_dias>r.tol?`atrasado há ${r.venc_dias} dias agora`:`${Math.round((+r.pct||0)*100)}% do valor pago em dia`+(+r.maior_d?` · maior atraso ${r.maior_d} dias`:'');
+  const forte=['C','D','E'].includes(r.classe);
+  el.innerHTML=`<div style="margin:6px 0;${forte?`border:1px solid ${bg};border-radius:10px;padding:8px 10px`:''}">${tag} <b>${CR_NOME[r.classe]||''}</b> <span class="sm">· ${mot}${forte?'. Sugestão: '+CR_SUG[r.classe]+'.':''}</span></div>`}
+function cliPick(i){const c=(window.CLIS||[])[i];if(!c)return;selCli=c.id;$('#c_n').value=c.name;$('#c_c').value=c.cpf||'';$('#c_c').placeholder=!c.cpf&&c.tem_cpf?'já no cadastro':'';$('#c_p').value=c.phone||'';$('#cs').innerHTML='';pdvCred(c.id)}
 
 function pdvList(){
   const k=norm($('#p_q').value),d=digits($('#p_q').value);
@@ -1979,7 +1991,13 @@ async function finish(){
       authId=await askAdmin(cc.disc);if(!authId)return;
     }
     let carneId=null;
-    if(t==='crediario'&&ME.role!=='admin'&&!ME.can_carne){
+    if(t==='crediario'&&CRED&&CRED.id===selCli&&CRED.classe==='D'&&!confirm('Crédito RUIM ('+(CRED.nota||'')+') para este cliente.\nSugestão: só com aprovação do gerente. Vender no carnê mesmo assim?'))return;
+    if(t==='crediario'&&CRED&&CRED.id===selCli&&CRED.classe==='E'&&ME.role!=='admin'){
+      if(navigator.onLine===false)return alert('Carnê BLOQUEADO para este cliente (parcela vencida há '+CRED.venc_dias+' dias). Receba a parcela ou venda à vista.');
+      alert('Carnê BLOQUEADO para este cliente: parcela vencida há '+CRED.venc_dias+' dias.\nPara vender no carnê mesmo assim, o administrador precisa liberar.');
+      carneId=await askAdmin(0,'carne');if(!carneId)return;
+    }
+    if(t==='crediario'&&!carneId&&ME.role!=='admin'&&!ME.can_carne){
       if(navigator.onLine===false)return alert('Venda no carnê precisa da autorização do administrador e de internet. Conecte-se e tente de novo.');
       carneId=await askAdmin(0,'carne');if(!carneId)return;
     }
