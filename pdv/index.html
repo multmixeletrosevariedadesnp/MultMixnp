@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.46'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.48'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -1959,12 +1959,12 @@ function propOpen(){
   propDraw()}
 function propDraw(){const k=PR;
   modal(`<h2>Proposta para o cliente</h2><p class="sm">${cart.reduce((a,i)=>a+i.qty,0)} item(ns) do carrinho. Marque as formas de pagamento que vão na proposta e ajuste como o cliente pediu (ex.: <b>3x de 150</b>).</p>
-  <div class="f"><div><label for="pr_n">Cliente</label><input id="pr_n" value="${esc(k.nome)}" oninput="PR.nome=this.value" placeholder="Nome (opcional)"></div><div><label for="pr_f">WhatsApp</label><input id="pr_f" inputmode="tel" value="${esc(k.fone)}" oninput="PR.fone=this.value" placeholder="(93) 99999-0000"></div>
+  <div class="f"><div class="w"><label for="pr_n">Cliente</label><input id="pr_n" autocomplete="off" value="${esc(k.nome)}" oninput="PR.nome=this.value;PR.cli=null;propCliSug()" placeholder="Digite o nome para buscar no cadastro (ou deixe só o nome)"><div id="pr_cs" style="margin-top:6px">${k.cli?'<span class="sm" style="color:var(--ok)">✓ cliente do cadastro</span>':''}</div></div><div><label for="pr_f">WhatsApp</label><input id="pr_f" inputmode="tel" value="${esc(k.fone)}" oninput="PR.fone=this.value" placeholder="(93) 99999-0000"></div>
   <div><label for="pr_v">Válida por</label><select id="pr_v" onchange="PR.dias=+this.value">${[1,2,3,5,7,15].map(d=>`<option value="${d}" ${d===k.dias?'selected':''}>${d} dia${d>1?'s':''}</option>`).join('')}</select></div></div>
   <div id="pr_c">${k.conds.map((c,ix)=>propRow(c,ix)).join('')}</div>
   <div class="bar" style="margin:6px 0 10px"><button type="button" class="btn g s" onclick="propAdd('carne')">+ outra opção no carnê</button><button type="button" class="btn g s" onclick="propAdd('cartao')">+ outra opção no cartão</button></div>
-  <p id="pr_m" class="sm" role="status" style="display:none;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></p>
-  <div class="bar"><button class="btn" onclick="propSend('img')">${window.WA_ICO||''} Imagem no WhatsApp</button><button class="btn g" onclick="propSend('pdf')">PDF no WhatsApp</button><button class="btn g" onclick="propSend('print')">Imprimir</button><button class="btn g" onclick="propSend('txt')">Copiar texto</button></div>`)}
+  <p id="pr_m" class="sm" role="status" style="display:none;overflow-wrap:anywhere;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></p>
+  <div class="bar" style="flex-wrap:wrap"><button class="btn" onclick="propSend('img')">Imagem no WhatsApp</button><button class="btn g" onclick="propSend('pdf')">PDF no WhatsApp</button><button class="btn g" onclick="propSend('print')">Imprimir</button><button class="btn g" onclick="propSend('txt')">Copiar texto</button></div>`)}
 function propRow(c,ix){const f=propFalta(c),min=propMin(c.tipo);
   return`<div class="prrow" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;${c.on?'':'opacity:.55'}">
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:800"><input type="checkbox" style="width:auto" ${c.on?'checked':''} onchange="PR.conds[${ix}].on=this.checked;propDraw()"> ${PROP_T[c.tipo]}</label>
@@ -1972,6 +1972,17 @@ function propRow(c,ix){const f=propFalta(c),min=propMin(c.tipo);
   ${c.on?`<div class="f" style="margin-top:6px">${c.tipo==='avista'?`<div><label>Valor à vista</label><input inputmode="decimal" value="${nBR(c.parcela)}" onchange="propSet(${ix},'parcela',this.value)"></div>`
    :`${c.tipo==='carne'?`<div><label>Entrada</label><input inputmode="decimal" value="${nBR(c.entrada||0)}" onchange="propSet(${ix},'entrada',this.value)"></div>`:''}<div><label>Parcelas</label><input type="number" min="1" max="24" value="${c.n}" onchange="propSet(${ix},'n',this.value)"></div><div><label>Valor de cada</label><input inputmode="decimal" value="${nBR(c.parcela)}" onchange="propSet(${ix},'parcela',this.value)"></div>`}</div>
    <div class="sm" style="margin-top:4px">${propLinha(c)} · total <b>${R(propTot(c))}</b> ${f>0.009?`<span class="bad">· ⚠ abaixo da regra em ${R(f)}${ME.role==='admin'?'':' (precisa do administrador)'}</span>`:'<span style="color:var(--ok)">· ✓ dentro da regra</span>'}</div>`:''}</div>`}
+let prT=0;
+function propCliSug(){clearTimeout(prT);const v=($('#pr_n')||{}).value.trim(),box=$('#pr_cs');if(!box)return;
+  if(v.length<3||navigator.onLine===false){box.innerHTML='';return}
+  box.innerHTML='<span class="sm">Buscando no cadastro…</span>';
+  prT=setTimeout(async()=>{let r;try{r=await sb.rpc('pdv_find_customer',{q:v})}catch(e){r={error:e}}
+    const b=$('#pr_cs');if(!b||$('#pr_n').value.trim()!==v)return;
+    if(r.error){b.innerHTML='<span class="sm">Não consegui buscar agora. Fica o nome digitado.</span>';return}
+    window.PRCLIS=r.data||[];
+    b.innerHTML=window.PRCLIS.length?window.PRCLIS.map((c,i)=>`<button type="button" class="btn g s" onclick="propCliPick(${i})">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</button>`).join(' '):'<span class="sm">Não está no cadastro. Fica o nome digitado.</span>'},350)}
+function propCliPick(i){const c=(window.PRCLIS||[])[i];if(!c)return;PR.cli=c.id;PR.nome=c.name;if(c.phone)PR.fone=c.phone;PR.saved=null;
+  $('#pr_n').value=c.name;if(c.phone)$('#pr_f').value=c.phone;$('#pr_cs').innerHTML='<span class="sm" style="color:var(--ok)">✓ cliente do cadastro</span>'}
 function propLinha(c){return c.tipo==='avista'?R(c.parcela):(c.entrada>0?'Entrada '+R(c.entrada)+' + ':'')+c.n+'x de '+R(c.parcela)}
 function propSet(ix,campo,v){const c=PR.conds[ix];
   if(campo==='n'){c.n=v;const keep=+c.parcela;propRule(c);if(c.tipo==='avista')c.parcela=keep}
@@ -1988,10 +1999,11 @@ function propDados(){const cc=cartCalc('avista'),on=PR.conds.filter(c=>c.on);
 async function propPrep(){
   const on=PR.conds.filter(c=>c.on);if(!on.length){alert('Marque pelo menos uma forma de pagamento.');return null}
   if(on.some(c=>!(c.parcela>0)))return alert('Tem condição com valor zerado.'),null;
-  const falta=on.reduce((m,c)=>Math.max(m,propFalta(c)),0),D=propDados(),sig=JSON.stringify([D.conds,D.itens.map(i=>[i.id,i.qty])]);
-  if(falta>0.009&&ME.role!=='admin'&&PR.auth!==sig){
+  const falta=on.reduce((m,c)=>Math.max(m,propFalta(c)),0),D=propDados(),sig=JSON.stringify([D.conds,D.itens.map(i=>[i.id,i.qty]),D.nome,D.fone,PR.cli]);
+  const sigA=JSON.stringify([D.conds,D.itens.map(i=>[i.id,i.qty])]);
+  if(falta>0.009&&ME.role!=='admin'&&PR.auth!==sigA){
     if(navigator.onLine===false){alert('Valor abaixo da regra da loja precisa do administrador e de internet.');return null}
-    const ok=await askAdmin(falta);if(!ok)return null;PR.auth=sig;propDraw()}
+    const ok=await askAdmin(falta);if(!ok)return null;PR.auth=sigA;propDraw()}
   if(!PR.saved||PR.saved.sig!==sig){
     PR.saved={sig,numero:null,id:null};
     if(navigator.onLine!==false){try{const{data,error}=await sb.rpc('pdv_proposta_salvar',{p:{customer_id:PR.cli,customer_name:D.nome,phone:D.fone,itens:D.itens,conds:D.conds,valid_until:D.valid}});if(!error&&data){PR.saved.numero=data.numero;PR.saved.id=data.id}}catch(e){}}
@@ -2067,14 +2079,14 @@ async function propSend(modo){
     fr.srcdoc=`<!doctype html><html><head><title>${esc(leg)}</title><style>@page{margin:8mm}body{margin:0}img{width:100%;display:block}</style></head><body><img src="${u}"></body></html>`;
     fr.onload=()=>setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){}setTimeout(()=>fr.remove(),800)},200);propMsg('');return}
   if(modo==='img'){const blP=new Promise(ok=>cv.toBlob(ok,'image/png'));
-    if(window.mmDesk){await waImgDesk(blP,fone,'pr_m',propArq(D,'png'));return}
+    if(window.mmDesk){await waImgDesk(blP,fone,'pr_m',propArq(D,'png'),'proposta');return}
     const bl=await blP;try{const f=new File([bl],propArq(D,'png'),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){propMsg('');await navigator.share({files:[f],text:leg});return}}catch(e){if(e&&e.name==='AbortError'){propMsg('');return}}
-    return waImgDesk(Promise.resolve(bl),fone,'pr_m',propArq(D,'png'))}
+    return waImgDesk(Promise.resolve(bl),fone,'pr_m',propArq(D,'png'),'proposta')}
   const bl=propPdf(propPages(cv)),nome=propArq(D,'pdf');
   try{const f=new File([bl],nome,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){propMsg('');await navigator.share({files:[f],text:leg});return}}catch(e){if(e&&e.name==='AbortError'){propMsg('');return}}
   if(window.mmDesk&&mmDesk.clipFile){let ok=false;try{const u=await new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(bl)});ok=!!(await mmDesk.clipFile(u,nome))}catch(e){}
     if(ok){window.open('https://wa.me/'+fone,'_blank','noopener');const env=localStorage.mm_wa_enter==='1';propMsg(mmDesk.colar?'WhatsApp aberto. Anexando o PDF… confira o cliente e aperte Enter para enviar.':'PDF copiado. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.');if(mmDesk.colar)mmDesk.colar(3500,env);return}}
-  if(window.mmDesk){propMsg('Este computador tem o programa MultMix antigo, que não anexa PDF. Vai a imagem.');return waImgDesk(new Promise(ok=>cv.toBlob(ok,'image/png')),fone,'pr_m',propArq(D,'png'))}
+  if(window.mmDesk){propMsg('Este computador tem o programa MultMix antigo, que não anexa PDF. Vai a imagem.');return waImgDesk(new Promise(ok=>cv.toBlob(ok,'image/png')),fone,'pr_m',propArq(D,'png'),'proposta')}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nome;a.click();window.open('https://wa.me/'+fone,'_blank','noopener');
   propMsg('PDF baixado. No WhatsApp que abriu: anexe o arquivo '+nome+' e envie.')}
 async function propList(){
@@ -2685,7 +2697,8 @@ async function recImg(){
 
 
 /* Desktop (Windows): copia a imagem do recibo e abre a conversa direto no WhatsApp instalado; é só colar (Ctrl+V) e enviar */
-async function waImgDesk(blP,phone,msgId,nome){
+async function waImgDesk(blP,phone,msgId,nome,oque){
+  oque=oque||'recibo';
   let ok=false;
   try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':blP.then(b=>{if(!b)throw new Error('png');return b})})]);ok=true}}catch(e){}
   const bl=await blP;if(!bl)return null;
@@ -2694,8 +2707,8 @@ async function waImgDesk(blP,phone,msgId,nome){
   window.open('https://wa.me/'+(phone||''),'_blank','noopener'); // no programa do Windows isto abre o WhatsApp instalado
   const m=document.getElementById(msgId),auto=ok&&window.mmDesk&&mmDesk.colar,env=localStorage.mm_wa_enter==='1';
   const t=!ok?'Imagem salva na pasta Downloads. No WhatsApp que abriu: anexe a imagem e envie.'
-    :auto?(env?'WhatsApp aberto. Colando e enviando o recibo sozinho… (se a imagem não sair: clique na caixa de mensagem, cole com Ctrl+V e envie.)':'WhatsApp aberto. Colando a imagem do recibo… confira o cliente e aperte Enter para enviar. (Se a imagem não aparecer: clique na caixa de mensagem e cole com Ctrl+V.)')
-    :'Imagem do recibo copiada. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.';
+    :auto?(env?'WhatsApp aberto. Colando e enviando '+(oque==='recibo'?'o recibo':'a '+oque)+' sozinho… (se a imagem não sair: clique na caixa de mensagem, cole com Ctrl+V e envie.)':'WhatsApp aberto. Colando a imagem d'+(oque==='recibo'?'o recibo':'a '+oque)+'… confira o cliente e aperte Enter para enviar. (Se a imagem não aparecer: clique na caixa de mensagem e cole com Ctrl+V.)')
+    :'Imagem d'+(oque==='recibo'?'o recibo':'a '+oque)+' copiada. No WhatsApp que abriu: clique na caixa de mensagem, cole (Ctrl+V) e envie.';
   if(m){m.textContent=t;m.style.display='block'}else alert(t);
   if(auto){try{await mmDesk.colar(2500,env)}catch(e){}} // cola sozinho no WhatsApp; quem envia é você (Enter)
   return true;
