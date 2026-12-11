@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.103'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.104'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -532,7 +532,7 @@ const CFG={URL:'https://meswiziqgcjwxslbgmeu.supabase.co',KEY:'eyJhbGciOiJIUzI1N
 /* Sem URL/KEY o sistema roda em modo demonstração (só neste navegador). */
 
 const sb=CFG.URL?supabase.createClient(CFG.URL,CFG.KEY):null;
-const T=['products','customers','sales','installments','orders','company','company_private','payables','parcel_payments'];
+const T=['products','customers','sales','installments','orders','company','company_private','payables','parcel_payments','promessas'];
 const $=s=>document.querySelector(s);
 /* ===== Tema sazonal (Black Friday, Natal...) — mesmo bloco no sistema e no catálogo ===== */
 const TEMAS={
@@ -601,7 +601,7 @@ if(!db){db={products:[],customers:[],sales:[],installments:[],orders:[],company:
   ['Liquidificador 900W','Cozinha',169,179,199,['Potência: 900W','Copo: 2,2 L','Lâminas: aço inox','Voltagem: 127V'],'Potente e fácil de limpar.'],
   ['Ventilador de Mesa 40cm','Variedades',119,129,139,['Hélices: 6','Velocidades: 3','Potência: 80W'],'Silencioso, ideal para o calor.']
  ].forEach(p=>db.products.push({id:uid(),name:p[0],category:p[1],price_cash:p[2],price_card:p[3],price_credit:p[4],max_inst:10,stock:10,active:true,specs:p[5].map(s=>{const[k,...v]=s.split(':');return{k,v:v.join(':').trim()}}),photos:[],description:p[6],ncm:'',cfop:'5102',unit:'UN'}));}
-db.rejeitados=db.rejeitados||[];db.orders=db.orders||[];db.payables=db.payables||[];db.parcel_payments=db.parcel_payments||[];db.company=db.company||[];db.company_private=db.company_private||[];
+db.rejeitados=db.rejeitados||[];db.orders=db.orders||[];db.payables=db.payables||[];db.parcel_payments=db.parcel_payments||[];db.promessas=db.promessas||[];db.company=db.company||[];db.company_private=db.company_private||[];
 const save=()=>localStorage.mm=JSON.stringify(db);
 let session=null;
 let role=null;
@@ -670,7 +670,7 @@ async function doSync(){
     for(const t of role?T:['company']){
       if((t==='payables'||t==='parcel_payments')&&role!=='admin')continue; // contas a pagar e recebimentos: só administrador
       const{data,error}=await pullAll(t);
-      if(error){if(t==='payables'||t==='parcel_payments')continue;throw error} // se a tabela ainda não existir, não trava o resto
+      if(error){if(t==='payables'||t==='parcel_payments'||t==='promessas')continue;throw error} // se a tabela ainda não existir, não trava o resto
       if(!db.outbox.length)db[t]=data;
     }
     save();setSync('sincronizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+((db.rejeitados||[]).length?' · '+db.rejeitados.length+' recusado(s)':''));
@@ -3733,7 +3733,7 @@ function cliList(){
   $('#csum').innerHTML=sumCards(totAb,totAt,cnt.atraso,cnt.atraso+cnt.saldo)+`
   <div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${cliChip('todos','Todos')}${cliChip('atraso','Em atraso',cnt.atraso)}${cliChip('saldo','Com saldo a vencer',cnt.saldo)}${cliChip('emdia','Em dia',cnt.emdia)}${cliChip('sem','Sem compras',cnt.sem)}</div>`;
   $('#cl').innerHTML=l.length?`<table class="cli-t"><tr><th>Cliente</th><th>Telefone</th>${pagG().cli?'<th>Crédito</th>':''}<th>Última compra</th><th>Em aberto</th><th></th></tr>${l.map(c=>{const o=I.M.get(c.id),st=cliSt(c,I),forn=st==='forn',lb=I.last.get(c.id);
-  const ab=forn?'—':st==='atraso'?`<span class="bad"><b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm bad">Atrasado há ${o.atrDias} dia${o.atrDias>1?'s':''}</div></span>`
+  const ab=forn?'—':st==='atraso'?`<span class="bad"><b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm bad">Atrasado há ${o.atrDias} dia${o.atrDias>1?'s':''}</div></span>${promTag(c.id)?`<div>${promTag(c.id)}</div>`:''}`
     :st==='saldo'?`<b>${R(o.saldo)}</b> (${o.n} parc.)<div class="sm">Vence ${fmtD(o.prox)}${(()=>{const d=dayDiff(o.prox,today);return d===0?' (hoje)':d===1?' (amanhã)':d>0&&d<=30?' (em '+d+' dias)':''})()}</div>`
     :st==='emdia'?'<span class="ok">Em dia</span>':'<span class="sm">Sem compras</span>';
   return`<tr><td>${esc(c.name)} ${forn?'<span class="tag">fornecedor</span>':''}${c.person_type==='PJ'?' <span class="tag">PJ</span>':''}${c.active===false?' <span class="tag">inativo</span>':''}${c.trade_name?`<div class="sm">${esc(c.trade_name)}</div>`:''}${(c.cpf||c.city)?`<div class="sm">${[c.cpf?esc(c.cpf):'',c.city?esc(c.city)+(c.uf?'/'+esc(c.uf):''):''].filter(Boolean).join(' · ')}</div>`:''}</td><td style="white-space:nowrap">${esc(fmtFone(c.phone))}</td>${pagG().cli?`<td style="min-width:150px">${forn?'':(()=>{const r=credito(c.id);return r?credBadge(r)+`<div class="sm">${esc(credMotivo(r))}</div>`:''})()}</td>`:''}
@@ -4435,13 +4435,13 @@ function carne(id){
   const s=db.sales.find(x=>x.id===id),c=db.customers.find(x=>x.id===s.customer_id)||{};
   const ins=db.installments.filter(i=>i.sale_id===id).sort((a,b)=>a.number-b.number);
   modal(`<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><img src="${esc(logoIcon())}" alt="" style="width:48px;height:48px;object-fit:contain;border-radius:8px"><p class="sm" style="margin:0">${esc(coLine())}</p></div><h2>Carnê · ${esc(c.name)}</h2>${pagG().car&&c.id?`<p style="margin:0 0 8px">${pagTag(c.id)}</p>`:''}${s.canceled_at?`<p class="bad"><b>Venda cancelada em ${ld(s.canceled_at).split('-').reverse().join('/')}</b>${s.cancel_reason?' · '+esc(s.cancel_reason):''}${+s.refund_amount?` · devolvido ${R(s.refund_amount)}`:''}</p>`:''}${pagG().car?`<p style="margin:2px 0">${pagTag(s.customer_id)}</p>`:''}<p class="sm">${esc(c.phone||'')} · Total ${R(s.total)} · Entrada ${R(s.entry)} · Multa ${CFG.MULTA}% + juros ${CFG.JURO_MES}% ao mês após o vencimento</p>
-  <div style="overflow:auto"><table><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Hoje</th><th></th></tr>${ins.map(i=>{const d=due(i);if(i.canceled_at&&!i.paid_at)return`<tr><td>${i.number}/${ins.length}</td><td>${i.due_date.split('-').reverse().join('/')}</td><td>${R(origAmt(i))}</td><td>—</td><td><span class="sm">Cancelada</span></td></tr>`;return`<tr><td>${i.number}/${ins.length}</td>
+  <div style="overflow:auto"><table><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Hoje</th><th></th></tr>${ins.map(i=>{const d=due(i);if(i.canceled_at&&!i.paid_at)return`<tr><td>${i.number}/${ins.length}</td><td>${i.due_date.split('-').reverse().join('/')}</td><td>${R(origAmt(i))}</td><td>—</td><td><span class="sm">${i.reneg_sale?`Renegociada · <a href="#" onclick="carne('${i.reneg_sale}');return false">${esc((i.due_note||'').replace('Renegociada no ',''))}</a>`:'Cancelada'}</span></td></tr>`;return`<tr><td>${i.number}/${ins.length}</td>
   <td class="${d.dl>0?'bad':''}">${i.due_date.split('-').reverse().join('/')}${d.dl>0?`<div class="sm">${d.dl} dias de atraso</div>`:''}${i.due_orig&&i.due_orig!==i.due_date?`<div class="sm">alterado (era ${fmtD(i.due_orig)})</div>`:''}</td><td>${R(origAmt(i))}${(+i.paid_total||+i.rebate)&&!i.paid_at?`<div class="sm">${+i.paid_total?'pago '+R(i.paid_total):''}${+i.rebate?' · abatido '+R(i.rebate):''}<br><b>falta ${R(i.amount)}</b></div>`:''}</td>
   <td>${i.paid_at?`${R(i.paid_amount||i.amount)}${+i.rebate?`<div class="sm">abatido ${R(i.rebate)}</div>`:''}`:`<b>${R(d.v)}</b>`}</td>
   <td>${i.paid_at?`<span class="ok">Paga${i.method?' · '+esc(i.method):''}</span>`:`<button class="btn s" onclick="payAsk('${i.id}','${id}')">Receber</button>${s.canceled_at?'':` <button class="btn g s" onclick="pixAtual('${i.id}','${id}')">Pix atualizado</button> <button class="btn g s" onclick="vencAsk('${i.id}','${id}')">Vencimento</button>`}`}</td></tr>`}).join('')}</table></div>
   ${s.carne_code&&CO().cli_portal_on?`<p style="margin:10px 0;padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px">Código do carnê: <b style="font-size:18px;letter-spacing:2px">${esc(s.carne_code)}</b><br><span class="sm">Pague pelo celular: abra o catálogo da loja, toque em <b>Meu carnê</b> e entre com seu CPF ou CNPJ. No 1º acesso, use este código para criar sua senha.</span></p>`:''}
   ${CO().cli_portal_on&&s.customer_id?`<div class="row noprint" style="align-items:center;gap:8px;margin:6px 0"><span class="sm" id="cliac">Acesso do cliente pelo catálogo: …</span><button class="btn g s" onclick="cliReset('${s.customer_id}','${id}')">Liberar novo acesso</button></div>`:''}
-  <div id="ctrbox" class="noprint"></div>${carnePag(id)}<div class="row noprint">${s.canceled_at?'':`<button class="btn g" onclick="quitaOpen('${s.customer_id}')">Receber várias parcelas</button><button class="btn g" onclick="extratoOpen('${s.customer_id}')">Extrato do cliente</button><button class="btn g" onclick="contrato('${id}')">Ver / imprimir contrato</button><button class="btn" onclick="carnePdf('${id}',false)">Gerar PDF do carnê</button><button class="btn g" onclick="carnePdf('${id}',true)">Só as parcelas em aberto</button><button class="btn g" onclick="cancelSale('${id}')">Cancelar venda</button>`}</div>`);
+  <div id="ctrbox" class="noprint"></div>${carnePag(id)}<div class="row noprint">${s.canceled_at?'':`<button class="btn g" onclick="quitaOpen('${s.customer_id}')">Receber várias parcelas</button>${s.customer_id?`<button class="btn g" onclick="promOpen('${s.customer_id}')">Promessa de pagamento</button><button class="btn g" onclick="renegOpen('${s.customer_id}')">Renegociar</button>`:''}${s.acordo?`<button class="btn g" onclick="termoPrint('${s.id}')">Termo do acordo</button>`:''}<button class="btn g" onclick="extratoOpen('${s.customer_id}')">Extrato do cliente</button><button class="btn g" onclick="contrato('${id}')">Ver / imprimir contrato</button><button class="btn" onclick="carnePdf('${id}',false)">Gerar PDF do carnê</button><button class="btn g" onclick="carnePdf('${id}',true)">Só as parcelas em aberto</button><button class="btn g" onclick="cancelSale('${id}')">Cancelar venda</button>`}</div>`);
   ctrLoad(id);if(CO().cli_portal_on&&s.customer_id)cliAcesso(s.customer_id);
 }
 async function cliAcesso(cid){
@@ -5128,7 +5128,7 @@ function extratoTxt(cid){
 function extratoOpen(cid){
   const c=db.customers.find(x=>x.id===cid)||{};
   modal(`<h2>Extrato · ${esc(c.name||'')}</h2><iframe id="ex_fr" style="width:100%;height:380px;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
-  <div class="row"><button class="btn" onclick="printFrame(extratoHtml('${cid}'))">Imprimir / salvar PDF</button><button class="btn g" onclick="window.open('https://wa.me/${waTel(c.phone)}?text='+encodeURIComponent(extratoTxt('${cid}')),'_blank','noopener')">Enviar por WhatsApp</button>${owed(cid).length?`<button class="btn g" onclick="quitaOpen('${cid}')">Receber parcelas</button>`:''}</div>`);
+  <div class="row"><button class="btn" onclick="printFrame(extratoHtml('${cid}'))">Imprimir / salvar PDF</button><button class="btn g" onclick="promOpen('${cid}')">Promessa</button><button class="btn g" onclick="renegOpen('${cid}')">Renegociar</button><button class="btn g" onclick="window.open('https://wa.me/${waTel(c.phone)}?text='+encodeURIComponent(extratoTxt('${cid}')),'_blank','noopener')">Enviar por WhatsApp</button>${owed(cid).length?`<button class="btn g" onclick="quitaOpen('${cid}')">Receber parcelas</button>`:''}</div>`);
   $('#ex_fr').srcdoc=extratoHtml(cid);
 }
 
@@ -5165,9 +5165,15 @@ function notifs(){
     if(i.paid_at||i.canceled_at)return;
     const sl=db.sales.find(x=>x.id===i.sale_id);if(!sl||sl.canceled_at)return;
     const n=dleft(i.due_date);if(n>aR)return;
+    if(promAtiva(sl.customer_id))return; // cliente com promessa de pagamento: cobrança pausada até a data
     const c=db.customers.find(x=>x.id===sl.customer_id)||{},tot=db.installments.filter(x=>x.sale_id===sl.id&&!x.canceled_at).length;
     out.push({id:'r'+i.id+(n<0?'L':n===0?'H':'S'),kind:'cobrar',days:n,title:'Cobrar '+(c.name||'cliente'),sub:`Parcela ${i.number}/${tot} · ${dtxt(n)}`,amount:due(i).v,iid:i.id,sid:sl.id});
   });
+  promResolve();
+  (db.promessas||[]).forEach(p=>{const c=db.customers.find(x=>x.id===p.customer_id)||{},n=dleft(p.due);
+    if(p.status==='aguardando'&&n===0)out.push({id:'pm'+p.id+'H',kind:'promessa',days:0,title:'Dia da promessa: '+(c.name||'cliente'),sub:`Prometeu pagar ${R(p.amount)} hoje`+(p.canal?' · combinado por '+p.canal:''),amount:+p.amount,cid:p.customer_id});
+    else if(p.status==='aguardando'&&n===1&&p.lembrete!==false)out.push({id:'pm'+p.id+'S',kind:'promessa',days:1,title:'Lembrar '+(c.name||'cliente')+': promessa amanhã',sub:`${R(p.amount)} para ${fmtD(p.due)}`,amount:+p.amount,cid:p.customer_id,lembrar:1});
+    else if(p.status==='quebrada'&&p.resolved_at&&Date.now()-new Date(p.resolved_at)<7*864e5)out.push({id:'pm'+p.id+'Q',kind:'promessa',days:-1,title:'Promessa não cumprida: '+(c.name||'cliente'),sub:`Prometeu ${R(p.amount)} para ${fmtD(p.due)} e não pagou. Voltou para a cobrança.`,amount:+p.amount,cid:p.customer_id})});
   if(ADM())(db.payables||[]).forEach(p=>{
     if(p.paid_at||p.canceled_at)return;
     const n=dleft(p.due_date);if(n>aP)return;
@@ -5223,7 +5229,7 @@ function beep(){
   }catch(e){}
   try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,500])}catch(e){}
 }
-const AV_ROT={pedido:['pedido do catálogo','pedidos do catálogo'],nota:['nota fiscal recebida','notas fiscais recebidas'],cobrar:['cliente para cobrar','clientes para cobrar'],pagar:['conta a pagar','contas a pagar'],
+const AV_ROT={promessa:['promessa de pagamento','promessas de pagamento'],pedido:['pedido do catálogo','pedidos do catálogo'],nota:['nota fiscal recebida','notas fiscais recebidas'],cobrar:['cliente para cobrar','clientes para cobrar'],pagar:['conta a pagar','contas a pagar'],
   pdv:['aviso do PDV','avisos do PDV'],contrato:['contrato','contratos'],pgto:['pagamento recebido','pagamentos recebidos'],estoque:['estoque baixo','estoques baixos'],cert:['certificado','certificados'],
   fiscal:['aviso fiscal','avisos fiscais'],backup:['backup','backups'],parcela:['parcela','parcelas'],venda:['venda','vendas'],cliente:['cliente','clientes'],consumidor:['consumidor','consumidores'],cce:['carta de correção','cartas de correção']};
 function avisoResumo(L){if(!L||!L.length)return'';const c={};L.forEach(n=>{c[n.kind]=(c[n.kind]||0)+1});
@@ -5291,7 +5297,7 @@ async function ctrPoll(){
 setInterval(()=>{try{ctrPoll()}catch(e){}},45000);setTimeout(()=>{try{ctrPoll()}catch(e){}},6000);
 function notifOpen(){document.documentElement.classList.remove('avpend');
   const L=notifs(),o=NS(),row=n=>`<div class="pri" style="cursor:default;align-items:flex-start"><span class="pn"><b>${esc(n.title)}</b><span class="sm ${n.days<0?'bad':''}">${esc(n.sub)}</span></span>
-    <span class="pv">${['backup','estoque','nota','cert','pdv','ibpt','fiscal','pacote','codigos','contrato'].includes(n.kind)?'':`<b>${R(n.amount)}</b>`}<span style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">${n.kind==='cobrar'?`<button class="btn s" onclick="pixAtual('${n.iid}','${n.sid}')">Cobrar</button>`:n.kind==='pagar'?`<button class="btn s" onclick="pagPay('${n.pid}')">Pagar</button>`:n.kind==='nota'?`<button class="btn s" onclick="closeM();go('dfe')">Ver notas</button>`:n.kind==='estoque'?`<button class="btn s" onclick="closeM();go('ini')">Ver lista</button>`:n.kind==='pacote'?`<button class="btn s" onclick="pacoteDoAviso('${n.ym}')">Gerar pacote</button>`:n.kind==='codigos'?`<button class="btn s" onclick="codOpen()">Ver faixas</button>`:n.kind==='contrato'?`<button class="btn s" onclick="ctrSeen('${n.cid}');carne('${n.sid}')">Ver contrato</button>`:n.kind==='pedido'?`<button class="btn s" onclick="closeM();go('ped')">Ver pedido</button>`:n.kind==='pgto'?`<button class="btn s" onclick="pgSeen('${n.pid}')">Ok, visto</button><button class="btn g s" onclick="pgSeen('${n.pid}');carne('${n.sid}')">Ver carnê</button>`:n.kind==='cert'||n.kind==='ibpt'||n.kind==='fiscal'?`<button class="btn s" onclick="closeM();go('fis')">Ver Fiscal</button>`:n.kind==='pdv'?`<button class="btn s" onclick="closeM();BAL.tab='av';go('bal')">Ver avisos</button>`:`<button class="btn s" onclick="closeM();go('emp')">Ir ao backup</button>`}</span></span></div>`;
+    <span class="pv">${['backup','estoque','nota','cert','pdv','ibpt','fiscal','pacote','codigos','contrato'].includes(n.kind)?'':`<b>${R(n.amount)}</b>`}<span style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">${n.kind==='promessa'?(n.lembrar?`<button class="btn s" onclick="promLembrar('${n.cid}')">Lembrar no WhatsApp</button>`:`<button class="btn s" onclick="closeM();promOpen('${n.cid}')">Ver promessa</button>`):n.kind==='cobrar'?`<button class="btn s" onclick="pixAtual('${n.iid}','${n.sid}')">Cobrar</button>`:n.kind==='pagar'?`<button class="btn s" onclick="pagPay('${n.pid}')">Pagar</button>`:n.kind==='nota'?`<button class="btn s" onclick="closeM();go('dfe')">Ver notas</button>`:n.kind==='estoque'?`<button class="btn s" onclick="closeM();go('ini')">Ver lista</button>`:n.kind==='pacote'?`<button class="btn s" onclick="pacoteDoAviso('${n.ym}')">Gerar pacote</button>`:n.kind==='codigos'?`<button class="btn s" onclick="codOpen()">Ver faixas</button>`:n.kind==='contrato'?`<button class="btn s" onclick="ctrSeen('${n.cid}');carne('${n.sid}')">Ver contrato</button>`:n.kind==='pedido'?`<button class="btn s" onclick="closeM();go('ped')">Ver pedido</button>`:n.kind==='pgto'?`<button class="btn s" onclick="pgSeen('${n.pid}')">Ok, visto</button><button class="btn g s" onclick="pgSeen('${n.pid}');carne('${n.sid}')">Ver carnê</button>`:n.kind==='cert'||n.kind==='ibpt'||n.kind==='fiscal'?`<button class="btn s" onclick="closeM();go('fis')">Ver Fiscal</button>`:n.kind==='pdv'?`<button class="btn s" onclick="closeM();BAL.tab='av';go('bal')">Ver avisos</button>`:`<button class="btn s" onclick="closeM();go('emp')">Ir ao backup</button>`}</span></span></div>`;
   const PD=L.filter(n=>n.kind==='pedido'),G=L.filter(n=>n.kind==='pgto'),C=L.filter(n=>n.kind==='cobrar'),P=L.filter(n=>n.kind==='pagar'),B=L.filter(n=>['backup','estoque','nota','cert','pdv','ibpt','fiscal','pacote','codigos','contrato'].includes(n.kind));
   modal(`<h2>Central de avisos</h2>
   ${L.length?'':'<p>Nada pendente por enquanto. 🎉</p>'}
@@ -5920,6 +5926,7 @@ function reguaItens(){
   const out=[],st=[...(REG.atraso||[])].map(Number).filter(x=>x>0).sort((a,b)=>a-b),last=st[st.length-1];
   db.installments.forEach(i=>{
     if(i.paid_at||i.canceled_at)return;const sl=db.sales.find(x=>x.id===i.sale_id);if(!sl||sl.canceled_at)return;
+    if(promAtiva(sl.customer_id))return; // promessa de pagamento: régua pausada
     const n=dleft(i.due_date);let et=null,tipo='',rot='';
     if(n===0){et='hoje';tipo='hoje';rot='Vence hoje'}
     else if(n>0&&REG.antes>0&&n<=REG.antes){et='antes';tipo='antes';rot=n===1?'Vence amanhã':'Vence em '+n+' dias'}
@@ -5998,9 +6005,9 @@ function vCob(){
   <div class="pr"><span>Vencem em ${N} dias (${wk.length})</span><b>${R(sum(wk))}</b></div><div class="pr"><span>Total a receber (${rows.length})</span><b>${R(sum(rows))}</b></div></div>
   <div class="bar"><button class="btn g s" onclick="pagCfg()">Média de atraso</button><select style="max-width:260px" onchange="cobF=this.value;vCob()">${opt('regua','Régua de hoje'+(RGN?' ('+RGN+')':''))}${opt('atraso','Parcelas em atraso')}${opt('atrasoN','Atrasadas há X dias ou mais')}${opt('hoje','Vencem hoje')}${opt('prox','Vencem nos próximos X dias')}${opt('faixa','Vencimento entre datas')}${opt('todas','Todas em aberto')}</select>${extra}</div>
   ${list.length?`<div style="overflow:auto"><table><tr><th>Cliente</th><th>Parcela</th><th>Vencimento</th><th>Valor hoje</th><th></th></tr>
-  ${list.map(r=>`<tr><td>${esc(r.c.name||'Cliente')}<div class="sm">${esc(r.c.phone||'sem telefone')}</div>${pagG().cob?`<div>${pagTag(r.c.id)}</div>`:''}</td><td>${r.i.number}/${r.tot}</td>
+  ${list.map(r=>`<tr><td>${esc(r.c.name||'Cliente')}<div class="sm">${esc(r.c.phone||'sem telefone')}</div>${pagG().cob?`<div>${pagTag(r.c.id)}</div>`:''}${promTag(r.c.id)?`<div>${promTag(r.c.id)} <span class="sm">cobrança pausada</span></div>`:''}</td><td>${r.i.number}/${r.tot}</td>
   <td class="${r.n<0?'bad':''}">${fmtD(r.i.due_date)}<div class="sm">${dtxt(r.n)}</div></td><td><b>${R(r.d.v)}</b>${r.d.fee?`<div class="sm">com R$ ${(+r.d.fee).toFixed(2).replace('.',',')} de encargos</div>`:''}</td>
-  <td style="white-space:nowrap"><button class="btn s" onclick="pixAtual('${r.i.id}','${r.sl.id}')">Cobrar</button> <button class="btn g s" onclick="payAsk('${r.i.id}','${r.sl.id}')">Receber</button> <button class="btn g s" onclick="carne('${r.sl.id}')">Carnê</button> <button class="btn g s" onclick="vencAsk('${r.i.id}','${r.sl.id}')">Vencimento</button> <button class="btn g s" onclick="quitaOpen('${r.c.id}')">Receber várias</button> <button class="btn g s" onclick="extratoOpen('${r.c.id}')">Extrato</button></td></tr>`).join('')}</table></div>`
+  <td style="white-space:nowrap"><button class="btn s" onclick="pixAtual('${r.i.id}','${r.sl.id}')">Cobrar</button> <button class="btn g s" onclick="payAsk('${r.i.id}','${r.sl.id}')">Receber</button> <button class="btn g s" onclick="promOpen('${r.c.id}')" title="Cliente combinou uma data para pagar">Promessa</button> <button class="btn g s" onclick="carne('${r.sl.id}')">Carnê</button> <button class="btn g s" onclick="vencAsk('${r.i.id}','${r.sl.id}')">Vencimento</button> <button class="btn g s" onclick="quitaOpen('${r.c.id}')">Receber várias</button> <button class="btn g s" onclick="extratoOpen('${r.c.id}')">Extrato</button></td></tr>`).join('')}</table></div>`
   :empty('Nenhuma parcela nesta lista 🎉','Tudo em dia por aqui.')}`;
 }
 
@@ -6078,13 +6085,132 @@ function pagAvg(cid,n){const g=pagG(),d=pagDays(cid),N=n==null?+g.n:n,u=N>0?d.sl
    A mesma conta roda no banco (mm_credito, SQL v62) para o PDV. */
 const CRED_D={tol:5,bloq:30};
 function credCfg(){const c=(CO().credit_cfg)||{};return{tol:Math.max(0,+(c.tol??CRED_D.tol)),bloq:Math.max(1,+(c.bloq??CRED_D.bloq))}}
+/* ===== Renegociação: junta parcelas em aberto (com multa e juros) num acordo novo; as antigas ficam marcadas como renegociadas ===== */
+let RG=null;
+function renegOpen(cid){const c=db.customers.find(x=>x.id===cid)||{},h=ld(now());
+  const S=db.sales.filter(x=>x.customer_id===cid&&!x.canceled_at),L=[];
+  db.installments.forEach(i=>{if(i.paid_at||i.canceled_at||!(+i.amount>0))return;const sl=S.find(x=>x.id===i.sale_id);if(!sl)return;const d=due(i);L.push({i,sl,fee:d.fee,dl:d.dl,late:i.due_date<h})});
+  L.sort((a,b)=>a.i.due_date.localeCompare(b.i.due_date));
+  if(!L.length)return alert('Este cliente não tem parcelas em aberto.');
+  const p1=new Date();p1.setMonth(p1.getMonth()+1);
+  RG={cid,L,sel:new Set(L.filter(x=>x.late).map(x=>x.i.id))};if(!RG.sel.size)L.forEach(x=>RG.sel.add(x.i.id));
+  modal(`<h2>Renegociar dívida</h2><p class="sm"><b>${esc(c.name||'')}</b> · marque as parcelas que entram no acordo. As antigas ficam como <b>renegociadas</b> e o cliente recebe um carnê novo.</p>
+  <div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px"><table>${L.map(x=>`<tr><td style="width:28px"><input type="checkbox" style="width:auto" data-rg="${x.i.id}" ${RG.sel.has(x.i.id)?'checked':''} onchange="RG.sel[this.checked?'add':'delete'](this.dataset.rg);renegCalc()"></td><td>${fmtD(x.i.due_date)} <span class="sm">parc. ${x.i.number} · venda ${fmtD(x.sl.created_at).slice(0,5)}</span>${x.dl?`<div class="sm bad">${x.dl} dia${x.dl>1?'s':''} de atraso</div>`:''}</td><td style="text-align:right">${R(x.i.amount)}${x.fee?`<div class="sm">+ ${R(x.fee)} encargos</div>`:''}</td></tr>`).join('')}</table></div>
+  <div class="f" style="margin-top:10px">
+   <div class="w"><label class="sm" style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" id="rg_perd" onchange="renegCalc()"> Perdoar multa e juros do atraso</label></div>
+   ${ADM()?`<div><label>Desconto no valor (R$)</label><input id="rg_desc" inputmode="decimal" placeholder="0,00" oninput="renegCalc()"></div>`:''}
+   <div><label>Entrada hoje (R$)</label><input id="rg_ent" inputmode="decimal" placeholder="0,00" oninput="renegCalc()"></div>
+   <div><label>Parcelas</label><input id="rg_n" type="number" min="1" max="36" value="3" oninput="renegCalc()"></div>
+   <div><label>1º vencimento</label><input id="rg_d" type="date" value="${ld(p1.toISOString())}" min="${h}" oninput="renegCalc()"></div>
+   <div><label>Juros do acordo (% ao mês)</label><input id="rg_j" inputmode="decimal" value="0" oninput="renegCalc()"></div>
+  </div>
+  <div id="rg_res" style="margin-top:10px"></div>
+  <div class="bar" style="margin-top:10px"><button class="btn" onclick="renegFaz()">Fechar acordo</button><button class="btn g" onclick="closeM()">Cancelar</button></div>`);
+  renegCalc()}
+function rgNum(id){const e=$('#'+id);return e?Math.max(0,+String(e.value||'').replace(/\./g,'').replace(',','.')||0):0}
+function renegConta(){const X=RG.L.filter(x=>RG.sel.has(x.i.id)),perd=$('#rg_perd')&&$('#rg_perd').checked;
+  const princ=r2(X.reduce((t,x)=>t+(+x.i.amount),0)),enc=perd?0:r2(X.reduce((t,x)=>t+x.fee,0)),encOrig=r2(X.reduce((t,x)=>t+x.fee,0));
+  const desc=Math.min(princ,rgNum('rg_desc')),base=r2(princ+enc-desc),ent=Math.min(base,rgNum('rg_ent')),n=Math.max(1,Math.min(36,Math.round(+($('#rg_n')||{}).value||1)));
+  const j=Math.min(10,rgNum('rg_j'))/100,fin=r2(base-ent);
+  let parc=j>0?r2(fin*j/(1-Math.pow(1+j,-n))):r2(fin/n);if(!(fin>0))parc=0;
+  const totParc=j>0?r2(parc*n):fin;
+  return{X,perd,princ,enc,encOrig,desc,base,ent,n,j:j*100,fin,parc,totParc,total:r2(ent+totParc),d1:($('#rg_d')||{}).value}}
+function renegCalc(){if(!RG)return;const k=renegConta(),el=$('#rg_res');if(!el)return;
+  el.innerHTML=`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.7">
+  <div style="display:flex;justify-content:space-between"><span>Valor das parcelas (${k.X.length})</span><b>${R(k.princ)}</b></div>
+  <div style="display:flex;justify-content:space-between"><span>Multa e juros do atraso</span><b>${k.perd&&k.encOrig?`<s class="sm">${R(k.encOrig)}</s> perdoado`:R(k.enc)}</b></div>
+  ${k.desc?`<div style="display:flex;justify-content:space-between"><span>Desconto</span><b>− ${R(k.desc)}</b></div>`:''}
+  <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Dívida renegociada</span><b>${R(k.base)}</b></div>
+  ${k.ent?`<div style="display:flex;justify-content:space-between"><span>Entrada hoje</span><b>${R(k.ent)}</b></div>`:''}
+  <div style="display:flex;justify-content:space-between;font-size:1.15em"><span>Novo carnê</span><b>${k.fin>0?`${k.n}x de ${R(k.parc)}`:'—'}</b></div>
+  ${k.j?`<div class="sm">Com juros de ${String(k.j).replace('.',',')}% a.m. · total ${R(k.total)}</div>`:''}</div>`}
+function renegFaz(){if(!RG)return;const k=renegConta(),c=db.customers.find(x=>x.id===RG.cid)||{};
+  if(!k.X.length)return alert('Marque pelo menos uma parcela.');if(!(k.base>0))return alert('O valor do acordo ficou zerado.');
+  if(k.fin>0&&(!k.d1||k.d1<ld(now())))return alert('Escolha o 1º vencimento (hoje ou depois).');
+  if(!confirm(`Fechar acordo de ${R(k.base)} para ${c.name||'o cliente'}?\n${k.ent?'Entrada '+R(k.ent)+' + ':''}${k.fin>0?k.n+'x de '+R(k.parc):''}\n\nAs ${k.X.length} parcelas marcadas ficam como renegociadas.`))return;
+  const num=db.sales.filter(x=>x.acordo).reduce((m,x)=>Math.max(m,+x.acordo.numero||0),0)+1,quando=now();
+  const acordo={numero:num,data:quando,principal:k.princ,encargos:k.enc,encargos_perdoados:k.perd?k.encOrig:0,desconto:k.desc,valor:k.base,entrada:k.ent,n:k.fin>0?k.n:0,parcela:k.parc,juros_mes:k.j,total:k.total,
+    parcelas_antigas:k.X.map(x=>({id:x.i.id,sale_id:x.sl.id,numero:x.i.number,vencimento:x.i.due_date,valor:+x.i.amount,encargos:x.fee}))};
+  const tot=k.total,ni=(k.ent?1:0)+(k.fin>0?k.n:0);
+  const sale={id:uid(),customer_id:RG.cid,pay_type:'crediario',method:'Carnê',total:tot,entry:0,n_inst:ni,fiscal_status:'dispensada',doc_type:'nfe',nat_op:'Renegociação',freight:'9',
+    legacy:true,legacy_note:'Acordo nº '+num,acordo,...sellerInfo(),commission_pct:0,created_at:quando,items:[]};
+  put('sales',sale,true);
+  let nr=1,entId=null;
+  if(k.ent){entId=uid();put('installments',{id:entId,sale_id:sale.id,number:nr++,due_date:ld(quando),amount:k.ent,paid_at:null,due_note:'Entrada do acordo'},true)}
+  if(k.fin>0){let dt=new Date(k.d1+'T12:00');const per=k.parc,last=r2(k.totParc-per*(k.n-1));
+    for(let q=1;q<=k.n;q++){put('installments',{id:uid(),sale_id:sale.id,number:nr++,due_date:dt.toISOString().slice(0,10),amount:q===k.n?last:per,paid_at:null},true);dt=new Date(dt);dt.setMonth(dt.getMonth()+1)}}
+  k.X.forEach(x=>put('installments',{...x.i,canceled_at:quando,reneg_sale:sale.id,due_note:'Renegociada no acordo nº '+num},true));
+  (db.promessas||[]).filter(p=>p.customer_id===RG.cid&&p.status==='aguardando').forEach(p=>put('promessas',{...p,status:'cancelada',obs:((p.obs||'')+' · substituída pelo acordo nº '+num).replace(/^ · /,''),resolved_at:quando},true));
+  RG=null;closeM();setTimeout(sync,50);
+  modal(`<h2>Acordo nº ${num} fechado</h2><p>${esc(c.name||'')} · <b>${R(k.base)}</b></p><p class="sm">${k.ent?'Entrada '+R(k.ent)+' hoje. ':''}${k.fin>0?'Carnê novo: '+k.n+'x de '+R(k.parc)+', 1º vencimento '+fmtD(k.d1)+'.':''}</p>
+  <div class="bar">${entId?`<button class="btn" onclick="closeM();payAsk('${entId}','${sale.id}')">Receber a entrada</button>`:''}<button class="btn ${entId?'g':''}" onclick="termoPrint('${sale.id}')">Imprimir termo</button><button class="btn g" onclick="termoZap('${sale.id}')">Enviar no WhatsApp</button><button class="btn g" onclick="closeM();carne('${sale.id}')">Ver carnê</button></div>`);
+  render()}
+function termoTxt(sid){const s=db.sales.find(x=>x.id===sid)||{},a=s.acordo||{},c=db.customers.find(x=>x.id===s.customer_id)||{},co=CO();
+  const P=db.installments.filter(i=>i.sale_id===sid&&!i.canceled_at).sort((x,y)=>x.number-y.number);
+  return `*Acordo de renegociação nº ${a.numero}*\n${co.trade_name||'MultMix'}\nCliente: ${c.name||''}\nData: ${fmtD(a.data)}\n\nDívida: ${R(a.principal)}\n${a.encargos_perdoados?'Multa e juros perdoados: '+R(a.encargos_perdoados):'Multa e juros: '+R(a.encargos)}${a.desconto?'\nDesconto: '+R(a.desconto):''}\n*Valor do acordo: ${R(a.valor)}*\n\n${P.map(i=>`${i.due_note==='Entrada do acordo'?'Entrada':'Parcela '+i.number} · ${fmtD(i.due_date)} · ${R(i.orig_amount||i.amount)}`).join('\n')}\n\nSe atrasar, valem multa e juros do carnê.`}
+function termoZap(sid){const s=db.sales.find(x=>x.id===sid)||{},c=db.customers.find(x=>x.id===s.customer_id)||{};window.open('https://wa.me/'+waTel(c.phone)+'?text='+encodeURIComponent(termoTxt(sid)),'_blank','noopener')}
+function termoPrint(sid){const s=db.sales.find(x=>x.id===sid)||{},a=s.acordo;if(!a)return;const c=db.customers.find(x=>x.id===s.customer_id)||{},co=CO();
+  const P=db.installments.filter(i=>i.sale_id===sid&&!i.canceled_at).sort((x,y)=>x.number-y.number),tr=(k,v)=>`<tr><td>${k}</td><td style="text-align:right">${v}</td></tr>`;
+  printFrame(`<!doctype html><html><head><meta charset="utf-8"><title>Acordo ${a.numero}</title><style>body{font:13px Arial,sans-serif;color:#111;margin:28px}h1{font-size:18px;margin:0 0 2px}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px solid #ddd;padding:5px 4px;text-align:left}.sm{color:#555;font-size:11px}.ass{display:flex;gap:40px;margin-top:60px}.ass div{flex:1;border-top:1px solid #000;text-align:center;padding-top:4px}</style></head><body>
+  <h1>Termo de renegociação de dívida nº ${a.numero}</h1><div class="sm">${esc(coLine())}</div><p><b>Cliente:</b> ${esc(c.name||'')}${c.cpf?' · CPF/CNPJ '+esc(c.cpf):''}<br><b>Data:</b> ${fmtD(a.data)}</p>
+  <h3>Parcelas renegociadas</h3><table><tr><th>Vencimento</th><th>Parcela</th><th style="text-align:right">Valor</th><th style="text-align:right">Encargos</th></tr>${(a.parcelas_antigas||[]).map(p=>`<tr><td>${fmtD(p.vencimento)}</td><td>${p.numero}</td><td style="text-align:right">${R(p.valor)}</td><td style="text-align:right">${R(p.encargos)}</td></tr>`).join('')}</table>
+  <table>${tr('Valor das parcelas',R(a.principal))}${tr('Multa e juros',a.encargos_perdoados?'perdoados ('+R(a.encargos_perdoados)+')':R(a.encargos))}${a.desconto?tr('Desconto','− '+R(a.desconto)):''}${tr('<b>Valor do acordo</b>','<b>'+R(a.valor)+'</b>')}${a.juros_mes?tr('Juros do parcelamento',String(a.juros_mes).replace('.',',')+'% a.m. · total '+R(a.total)):''}</table>
+  <h3>Novo pagamento</h3><table><tr><th>Parcela</th><th>Vencimento</th><th style="text-align:right">Valor</th></tr>${P.map(i=>`<tr><td>${i.due_note==='Entrada do acordo'?'Entrada':i.number}</td><td>${fmtD(i.due_date)}</td><td style="text-align:right">${R(i.orig_amount||i.amount)}</td></tr>`).join('')}</table>
+  <p>O(A) cliente reconhece a dívida acima e se compromete a pagá-la nas datas combinadas. Em caso de atraso, valem multa de ${String(CFG.MULTA).replace('.',',')}% e juros de ${String(CFG.JURO_MES).replace('.',',')}% ao mês sobre a parcela atrasada.</p>
+  <div class="ass"><div>${esc(c.name||'Cliente')}</div><div>${esc(co.trade_name||'MultMix')}</div></div></body></html>`)}
+/* ===== Promessa de pagamento: cliente reconhece a dívida e combina uma data; a cobrança fica pausada até lá ===== */
+const PROM_ST={aguardando:['aguardando','#1e3a8a','#bfdbfe'],cumprida:['cumprida','#14532d','#bbf7d0'],quebrada:['não cumprida','#7f1d1d','#fecaca'],cancelada:['cancelada','#475569','#e2e8f0']};
+function promsDe(cid){return(db.promessas||[]).filter(p=>p.customer_id===cid).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))}
+function promAtiva(cid){const h=ld(now());return(db.promessas||[]).find(p=>p.customer_id===cid&&p.status==='aguardando'&&p.due>=h)||null}
+function promPago(p){return(db.parcel_payments||[]).filter(x=>!x.canceled_at&&x.customer_id===p.customer_id&&String(x.paid_at)>=String(p.created_at)).reduce((t,x)=>t+(+x.amount||0),0)}
+let promT=0;
+function promResolve(){if(Date.now()-promT<30000)return;promT=Date.now();const h=ld(now());let mud=0;
+  (db.promessas||[]).forEach(p=>{if(p.status!=='aguardando')return;
+    const ab=emAtrasoCli(p.customer_id).v;
+    if(promPago(p)>=(+p.amount||0)-0.01||(ab<=0.009&&promPago(p)>0)){put('promessas',{...p,status:'cumprida',resolved_at:now()},true);mud=1}
+    else if(p.due<h){put('promessas',{...p,status:'quebrada',resolved_at:now()},true);mud=1}});
+  if(mud)setTimeout(sync,50)}
+function emAtrasoCli(cid){const h=ld(now()),S=new Set(db.sales.filter(x=>x.customer_id===cid&&!x.canceled_at).map(x=>x.id));let v=0,n=0,dl=0;
+  db.installments.forEach(i=>{if(!S.has(i.sale_id)||i.paid_at||i.canceled_at||i.due_date>=h)return;const d=due(i);v+=d.v;n++;if(d.dl>dl)dl=d.dl});return{v:r2(v),n,dl}}
+function promProx(cid){const S=new Set(db.sales.filter(x=>x.customer_id===cid&&!x.canceled_at).map(x=>x.id)),L=db.installments.filter(i=>S.has(i.sale_id)&&!i.paid_at&&!i.canceled_at&&+i.amount>0).sort((a,b)=>a.due_date.localeCompare(b.due_date));return L.length?r2(+L[0].amount):0}
+function promTag(cid){const p=promAtiva(cid);return p?`<span class="tag" style="background:#1e3a8a;color:#bfdbfe;border-color:transparent;white-space:nowrap">🤝 Prometeu pagar ${fmtD(p.due).slice(0,5)}</span>`:''}
+function promOpen(cid){const c=db.customers.find(x=>x.id===cid)||{},a=emAtrasoCli(cid),L=promsDe(cid),at=promAtiva(cid),prox=a.v?0:promProx(cid);
+  const d7=ld(new Date(Date.now()+7*864e5).toISOString());
+  modal(`<h2>Promessa de pagamento</h2><p class="sm"><b>${esc(c.name||'')}</b>${c.phone?' · '+esc(fmtFone(c.phone)):''}</p>
+  <p>Em atraso: <b class="${a.v?'bad':''}">${R(a.v)}</b>${a.n?` <span class="sm">(${a.n} parcela${a.n>1?'s':''} · ${a.dl} dias)</span>`:''}</p>
+  ${at?`<p class="sm" style="border:1px solid #1d4ed8;border-radius:10px;padding:8px 10px">Já existe promessa para <b>${fmtD(at.due)}</b> (${R(at.amount)}). Salvar outra substitui esta.</p>`:''}
+  <div class="f"><div><label>Vai pagar até</label><input type="date" id="pm_d" value="${d7}" min="${ld(now())}"></div><div><label>Valor prometido</label><input id="pm_v" inputmode="decimal" value="${(a.v||prox)?String(a.v||prox).replace('.',','):''}"></div>
+  <div class="w"><label>Como combinou</label><div class="bar" id="pm_c">${['WhatsApp','Telefone','Na loja'].map((k,i)=>`<button type="button" class="btn ${i?'g':''} s" onclick="[...this.parentNode.children].forEach(b=>b.classList.add('g'));this.classList.remove('g');this.parentNode.dataset.v='${k}'">${k}</button>`).join('')}</div></div>
+  <div class="w"><label>Observação</label><input id="pm_o" maxlength="200" placeholder="Ex.: recebe o salário dia 20, vai pagar no Pix"></div></div>
+  <label class="sm" style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" checked disabled> Pausar cobranças e avisos deste cliente até a data</label>
+  <label class="sm" style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" style="width:auto" id="pm_l" checked> Avisar no dia anterior para lembrar o cliente pelo WhatsApp</label>
+  <div class="bar" style="margin-top:10px"><button class="btn" onclick="promSalvar('${cid}')">Salvar promessa</button><button class="btn g" onclick="closeM()">Cancelar</button></div>
+  ${L.length?`<h3 style="margin-top:16px">Histórico de promessas</h3><table>${L.map(p=>{const st=PROM_ST[p.status]||PROM_ST.aguardando;return`<tr><td>${fmtD(p.due)} · <b>${R(p.amount)}</b><div class="sm">${esc([p.canal?'via '+p.canal:'',p.created_by_name?'registrada por '+p.created_by_name:'',p.obs||''].filter(Boolean).join(' · '))}</div></td><td style="text-align:right;white-space:nowrap"><span class="tag" style="background:${st[1]};color:${st[2]};border-color:transparent">${st[0]}</span>${p.status==='aguardando'?` <button class="btn g s" onclick="promCancel('${p.id}','${cid}')">Cancelar</button>`:''}</td></tr>`}).join('')}</table>`:''}`);
+  $('#pm_c').dataset.v='WhatsApp';}
+function promSalvar(cid){const d=$('#pm_d').value,v=+String($('#pm_v').value||'').replace(/\./g,'').replace(',','.');
+  if(!d||d<ld(now()))return alert('Escolha a data (hoje ou depois).');if(!(v>0))return alert('Digite o valor prometido.');
+  (db.promessas||[]).filter(p=>p.customer_id===cid&&p.status==='aguardando').forEach(p=>put('promessas',{...p,status:'cancelada',resolved_at:now()},true));
+  put('promessas',{id:uid(),customer_id:cid,due:d,amount:r2(v),canal:$('#pm_c').dataset.v||'',obs:$('#pm_o').value.trim(),lembrete:$('#pm_l').checked,status:'aguardando',created_by:(me&&me.id)||null,created_by_name:(me&&me.name)||'',created_at:now()});
+  closeM();alert('Promessa salva. A cobrança deste cliente fica pausada até '+fmtD(d)+'.');render()}
+function promCancel(id,cid){const p=(db.promessas||[]).find(x=>x.id===id);if(!p||!confirm('Cancelar esta promessa? A cobrança volta ao normal.'))return;put('promessas',{...p,status:'cancelada',resolved_at:now()});promOpen(cid)}
+function promLembrar(cid){const p=promAtiva(cid),c=db.customers.find(x=>x.id===cid)||{},co=CO();if(!p)return;
+  const t=`Olá, ${String(c.name||'').split(' ')[0]}! Aqui é da ${co.trade_name||'MultMix'}.\nPassando para lembrar do pagamento combinado de ${R(p.amount)} para ${fmtD(p.due)}.\nQualquer dúvida é só chamar. Obrigado!`;
+  window.open('https://wa.me/'+waTel(c.phone)+'?text='+encodeURIComponent(t),'_blank','noopener')}
 function credPen(d,tol){return d<=tol?0:d<=30?0.35:d<=60?0.65:d<=90?0.85:1}
 function credito(cid){
   if(!cid)return null;const g=credCfg(),hoje=ld(now()),S=new Map();let desde='';
   db.sales.forEach(x=>{if(x.customer_id===cid&&!x.canceled_at){S.set(x.id,x);const d=ld(x.created_at||'');if(d&&(!desde||d<desde))desde=d}});
   if(!S.size)return{novo:true,classe:'N',nota:null};
   let W=0,B=0,pagoTot=0,pagoDia=0,vencDias=0,vencValor=0,n=0,maior=null,recTot=0;const fx=[0,0,0,0,0],rec=[];
-  db.installments.forEach(i=>{if(!S.has(i.sale_id)||i.canceled_at)return;
+  let reneg=0,renegDt='';
+  db.installments.forEach(i=>{if(!S.has(i.sale_id))return;
+    if(i.canceled_at&&i.reneg_sale){ // parcela renegociada: conta como atraso até o dia do acordo (o acordo não apaga o atraso)
+      const ref=ld(i.canceled_at),d=dayDiff(ref,i.due_date),v=+i.amount||0;if(!(v>0))return;
+      if(ref>renegDt)renegDt=ref;reneg++;
+      const age=dayDiff(hoje,ref);if(age<=365)recTot+=v;
+      if(d>g.tol){const rw=age<=365?1:age<=730?0.6:0.3,w=v*rw;W+=w;B+=w*credPen(d,g.tol);n++;fx[d<=30?1:d<=60?2:d<=90?3:4]+=v;if(age<=365&&d>30)rec.push([d,v]);if(!maior||d>maior.d)maior={d,v,ref,aberto:false}}
+      return}
+    if(i.canceled_at)return;
     const vv=i.paid_at?(+(i.orig_amount??i.amount)||+i.paid_total||+i.paid_amount||0):+i.amount; // parcela quitada fica com amount 0: usa o valor original
     if(!(vv>0))return;
     let d,ref,pago=false;
@@ -6102,15 +6228,19 @@ function credito(cid){
   // atraso grande e recente (último ano), com valor relevante (10%+ do que venceu no ano), limita a nota: não some no histórico bom
   const pior=rec.filter(([d,v])=>v>=recTot*0.1).reduce((m,[d])=>Math.max(m,d),0);
   if(pior>90)nota=Math.min(nota,449);else if(pior>60)nota=Math.min(nota,549);else if(pior>30)nota=Math.min(nota,699);
+  const P12=(db.promessas||[]).filter(p=>p.customer_id===cid&&dayDiff(hoje,ld(p.resolved_at||p.created_at))<=365),pq=P12.filter(p=>p.status==='quebrada').length,pc=P12.filter(p=>p.status==='cumprida').length;
+  nota=Math.max(0,Math.min(1000,nota-Math.min(150,60*pq)+Math.min(45,15*pc)));
   const bloq=vencDias>g.bloq,classe=bloq?'E':nota>=850?'A':nota>=700?'B':nota>=500?'C':nota>=300?'D':'E';
   const tot=fx.reduce((a,b)=>a+b,0);
-  return{nota,classe,bloq,q,n,pagoTot,pagoDia,pct:pagoTot?pagoDia/pagoTot:1,vencDias,vencValor,maior,desde,fx:fx.map(x=>tot?x/tot:0),tol:g.tol,bloqDias:g.bloq};
+  return{reneg,renegDt,pq,pc,nota,classe,bloq,q,n,pagoTot,pagoDia,pct:pagoTot?pagoDia/pagoTot:1,vencDias,vencValor,maior,desde,fx:fx.map(x=>tot?x/tot:0),tol:g.tol,bloqDias:g.bloq};
 }
 const CRED_NOME={A:'Ótimo pagador',B:'Bom pagador',C:'Crédito regular',D:'Crédito ruim',E:'Bloqueado',N:'Cliente novo'};
 const CRED_SUG={A:'limite cheio, aprova direto',B:'normal',C:'pedir entrada ou limite menor',D:'só com aprovação do gerente',E:'só à vista (ou liberação do gerente)',N:'sem histórico de carnê'};
-function credMotivo(r){if(!r)return'';if(r.novo)return'sem histórico de carnê';
+function credMotivo(r){if(!r)return'';if(r.novo)return'sem histórico de carnê';const ex=(r.pq?` · ${r.pq} promessa${r.pq>1?'s':''} não cumprida${r.pq>1?'s':''}`:'')+(r.reneg?` · renegociou em ${fmtD(r.renegDt).slice(3)}`:'');return credMotivo0(r)+ex}
+function credMotivo0(r){
+  if(!r.pagoTot&&!r.bloq&&r.vencDias<=r.tol)return r.maior?`nenhuma parcela paga ainda · maior atraso ${r.maior.d} dias (${R(r.maior.v)})`:'nenhuma parcela paga ainda';
   if(r.bloq)return`parcela vencida há ${r.vencDias} dias (${R(r.vencValor)})`;
-  if(r.vencDias>r.tol)return`atrasado há ${r.vencDias} dias agora · ${Math.round(r.pct*100)}% do valor pago em dia`;
+  if(r.vencDias>r.tol)return`atrasado há ${r.vencDias} dias agora · ${r.pagoTot?Math.round(r.pct*100)+'% do valor pago em dia':'nenhuma parcela paga ainda'}`;
   if(r.maior)return`${Math.round(r.pct*100)}% do valor pago em dia · maior atraso ${r.maior.d} dias (${R(r.maior.v)})`;
   return`${Math.round(r.pct*100)}% do valor pago em dia${r.desde?' · cliente desde '+r.desde.slice(0,4):''}`}
 function credBadge(r){if(!r)return'';return`<span class="scb sc${r.classe}">${r.novo?'Novo · sem histórico':r.classe==='E'&&r.bloq?'E · bloqueado':r.classe+' · '+r.nota}</span>`}
