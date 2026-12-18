@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.53'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.54'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -211,11 +211,40 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 input[type=checkbox],input[type=radio]{width:22px;height:22px}
 a.lnk,.lk,footer a,footer button{display:inline-block;padding:10px 6px;min-height:44px}
 }
+/* ===== PDV NO CELULAR (até 760px): topo enxuto, menu embaixo, busca com leitor, favoritos com foto ===== */
+#bnav,.htit,.pbl2,.fph,.fq,.scanb .ic{display:none}
+@media(max-width:760px){
+ body.in header{position:sticky;top:0;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;height:auto}
+ body.in header .brand{padding:0;gap:10px;min-width:0}body.in header .brand .lg{width:32px;height:32px}
+ body.in header h1,body.in header nav#nav,body.in header .appv,body.in header .ibtn,body.in header .fbtn{display:none!important}
+ body.in .htit{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.in header .sync{margin-left:auto;font-size:11px;white-space:nowrap;max-width:42%;overflow:hidden;text-overflow:ellipsis;padding:0}
+ body.in #bnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-right,0px));box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+ #bnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;padding:6px 2px;min-height:52px;cursor:pointer}
+ #bnav button .ic{width:24px;height:24px}#bnav button.on{color:var(--pri);font-weight:800}
+ #bnav .bd{position:absolute;top:4px;left:calc(50% + 8px);min-width:10px;height:10px;border-radius:99px;font-style:normal;font-size:10px;line-height:16px}#bnav .bd.ok{background:var(--ok)}#bnav .bd.bad{background:var(--bad)}#bnav .bd.n{background:var(--tag);color:#222;height:16px;padding:0 4px;top:2px}
+ html.kbd body.in #bnav{display:none}
+ body.in main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+ .pbar{bottom:calc(60px + env(safe-area-inset-bottom,0px));left:8px;right:8px;border-radius:16px;padding:8px 10px 8px 14px;background:#002e68;color:#fff;border:0}
+ .pbar .sm{color:rgba(255,255,255,.75)}.pbar .btn{background:var(--tag);color:#14213d;border:0;font-weight:800}
+ html.kbd .pbar{bottom:8px}
+ .pbl1{display:none}.pbl2{display:inline}
+ .pkeys{display:none}
+ .pdvl>h2{display:none}
+ .psr{flex-wrap:nowrap;align-items:stretch;gap:8px}.psr .pq{flex:1 1 auto;min-width:0}.psr .pq label{display:none}.pqq{display:none}
+ .psr .scanb{width:52px;min-width:52px;padding:0;display:grid;place-items:center;background:var(--tag);color:#14213d;border:0;height:auto;min-height:46px}
+ .psr .scanb span{display:none}.psr .scanb .ic{display:block;width:26px;height:26px}
+ .favg{grid-template-columns:1fr 1fr}
+ .fchip{padding:8px}.fph{display:grid;place-items:center;height:84px;border-radius:9px;background:#fff;overflow:hidden;margin-bottom:2px}.fph img{width:100%;height:100%;object-fit:contain}
+ .fq{display:block;position:absolute;top:6px;left:6px;background:var(--pri);color:#fff;font-style:normal;font-weight:800;font-size:12px;border-radius:99px;padding:1px 8px;z-index:1}
+ .fq:empty{display:none}.fph:empty::after{content:'sem foto';font-size:11px;color:#98a2b3}
+ .fchip>span:not(.fph){font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><img class="lg" src="logo-icon.png" alt="MultMix"><h1>Mult<span>Mix</span> PDV</h1></div>
+  <div class="brand"><img class="lg" src="logo-icon.png" alt="MultMix"><h1>Mult<span>Mix</span> PDV</h1><b id="htit" class="htit"></b></div>
   <nav id="nav"></nav>
   <button type="button" class="fbtn" onclick="moreOpen()" aria-label="Abrir menu">☰ Menu</button>
   <button class="ibtn" data-install hidden>Instalar app</button>
@@ -1568,6 +1597,7 @@ async function vArte(){
 /* ----- navegação ----- */
 function go(v){view=v;render()}
 const ICON={cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 001.6 1.6h7.7a2 2 0 002-1.5L21 8H6"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c.5-1 1.5-1.5 2.5-1.5 1.4 0 2.5.8 2.5 2s-1 1.7-2.5 2-2.5.8-2.5 2 1.1 2 2.5 2c1 0 2-.5 2.5-1.5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>'};
+Object.assign(ICON,{caixa:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',recibo:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lista:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',scan:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/>'});
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const AJ_OK=()=>!!ME&&view!=='login';window.AJ_SUP='';
 /* ========= Ajuda: chat que responde só pelo manual (manual.js) ========= */
@@ -1663,6 +1693,8 @@ function ajudaOpen(id){
 addEventListener('keydown',e=>{if(e.key==='F1'&&AJ_OK()){e.preventDefault();if(document.getElementById('ajp')&&!document.getElementById('ajp').classList.contains('mini'))ajClose();else ajudaOpen()}});
 
 
+addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'))document.documentElement.classList.add('kbd')});
+addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select')))document.documentElement.classList.remove('kbd')},120));
 /* ----- aparência (por aparelho) ----- */
 const ACCS=[['','Azul','#00539f'],['verde','Verde','#0e8a5f'],['roxo','Roxo','#7048c8'],['laranja','Laranja','#c2570c'],['grafite','Cinza','#475467']];
 const TEMAUI=()=>{try{const v=localStorage.mm_tema_ui;return v==='dark'||v==='light'||v==='graphite'?v:'auto'}catch(e){return'auto'}},ACC=()=>{try{return localStorage.mm_acc||''}catch(e){return''}};
@@ -1670,7 +1702,7 @@ function temaSet(k){try{if(k==='auto')localStorage.removeItem('mm_tema_ui');else
 function accSet(k){try{if(k)localStorage.mm_acc=k;else localStorage.removeItem('mm_acc')}catch(e){}if(k)document.documentElement.setAttribute('data-acc',k);else document.documentElement.removeAttribute('data-acc');temaOpen()}
 const LAY=()=>{try{return localStorage.mm_layout==='foco'?'foco':'side'}catch(e){return'side'}};
 function layoutSet(k){try{if(k==='foco')localStorage.mm_layout='foco';else localStorage.removeItem('mm_layout')}catch(e){}closeM();render()}
-function moreOpen(){const h=($('#nav').innerHTML||'').replace(/onclick="go\(/g,'onclick="closeM();go(').replace(/onclick="temaOpen\(\)"/g,'onclick="temaOpen()"').replace(/onclick="logout\(\)"/g,'onclick="closeM();logout()"');modal('<h2>Menu</h2><div class="moreg">'+h+'</div>')}
+function moreOpen(){const h=($('#nav').innerHTML||'').replace(/onclick="go\(/g,'onclick="closeM();go(').replace(/onclick="temaOpen\(\)"/g,'onclick="temaOpen()"').replace(/onclick="logout\(\)"/g,'onclick="closeM();logout()"');const v=(document.querySelector('[data-appver]')||{}).textContent||'';modal('<h2>Menu</h2><div class="moreg">'+h+'</div><div class="bar" style="margin-top:12px;justify-content:space-between;align-items:center"><span class="sm">'+esc(v)+' · '+esc(($('#sync')||{}).textContent||'')+'</span><button type="button" class="btn g s" onclick="closeM();(document.querySelector(\'[data-appforce]\')||{click(){}}).click()">⟳ Buscar atualização</button></div>')}
 function temaOpen(){const TE=TEMAUI();modal(`<h2>Aparência</h2><p class="sm">Vale só para este aparelho. Pode trocar quando quiser.</p>
   <b>Tema</b><div class="fchips" style="margin:6px 0 12px">${[['auto','Automático'],['light','Claro'],['dark','Escuro'],['graphite','Grafite']].map(([k,l])=>`<button class="chip ${TE===k?'on':''}" onclick="temaSet('${k}')">${l}</button>`).join('')}</div>
   <b>Layout do menu</b><div class="lay2" style="margin-bottom:12px"><button class="btn ${LAY()==='side'?'':'g'}" onclick="layoutSet('side')"><b>Lateral${LAY()==='side'?' ✓':''}</b><br><span class="sm" style="color:inherit;opacity:.85">Menu fixo à esquerda. É o padrão.</span></button><button class="btn ${LAY()==='foco'?'':'g'}" onclick="layoutSet('foco')"><b>Modo foco${LAY()==='foco'?' ✓':''}</b><br><span class="sm" style="color:inherit;opacity:.85">Sem menu na tela: só ☰ Menu no topo. Mais espaço para produtos e carrinho.</span></button></div>
@@ -1680,10 +1712,16 @@ function renderNav(){ // só o menu (sem redesenhar a tela: não apaga o que est
   const item=(v,l,i)=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${ic(i)}<span>${l}</span></button>`,pend=mine().length+FAIL.filter(f=>f.s._by===ME.id).length;
   $('#nav').innerHTML=item('venda','Nova venda','cart')+item('caixa','Caixa'+(CX&&CX.aberto?' <b class="bdg" style="background:var(--ok);color:#fff">●</b>':((ME.cfg||{}).exige_caixa?' <b class="bdg" style="background:var(--bad);color:#fff">!</b>':'')),'coin')+(ME.can_receber?item('receber','Receber parcela','coin'):'')+item('minhas','Minhas vendas'+(pend?` <b class="bdg" style="background:var(--tag);color:#222">${pend}</b>`:''),'coin')+item('arte','Arte e cartão','img')+`<button onclick="ajudaOpen()" title="Ajuda (F1)">${ic('help')}<span>Ajuda</span></button><button onclick="temaOpen()">${ic('img')}<span>Aparência</span></button><button class="out" onclick="logout()">${ic('logout')}<span>Sair (${esc((ME.name||'').split(' ')[0])})</span></button>`;
 }
-function navOnly(){if(ME&&view!=='login')renderNav()}
+const VIEW_T={venda:'Nova venda',caixa:'Caixa',receber:'Receber parcela',minhas:'Minhas vendas',arte:'Arte e cartão'};
+function bnavDraw(){ // celular: menu embaixo, perto do polegar
+  let b=document.getElementById('bnav');if(!b){b=document.createElement('nav');b.id='bnav';b.setAttribute('aria-label','Menu');document.body.appendChild(b)}
+  const pend=mine().length+FAIL.filter(f=>f.s._by===ME.id).length,it=(v,l,i,x)=>`<button type="button" class="${view===v?'on':''}" onclick="go('${v}')">${ic(i)}<span>${l}</span>${x||''}</button>`;
+  b.innerHTML=it('venda','Venda','cart')+it('caixa','Caixa','caixa',CX&&CX.aberto?'<i class="bd ok"></i>':((ME.cfg||{}).exige_caixa?'<i class="bd bad"></i>':''))+(ME.can_receber?it('receber','Receber','recibo'):'')+it('minhas','Vendas','lista',pend?`<i class="bd n">${pend}</i>`:'')+`<button type="button" onclick="moreOpen()">${ic('menu')}<span>Mais</span></button>`;
+  const t=document.getElementById('htit');if(t)t.textContent=VIEW_T[view]||'';}
+function navOnly(){if(ME&&view!=='login'){renderNav();bnavDraw()}}
 function render(){
   if(!ME||view==='login'){view='login';return vLogin()}
-  renderNav();
+  renderNav();bnavDraw();
   ({venda:vPdv,caixa:vCx,minhas:vMin,arte:vArte,receber:(ME.can_receber?vRec:vPdv)}[view]||vPdv)();
 }
 
@@ -1704,7 +1742,7 @@ function vPdv(){
    <p class="sm pkeys">Atalhos: <b>F2</b> buscar · <b>F4</b> finalizar · <b>F6</b> quantidade · <b>F8</b> limpar carrinho · <b>3*código</b> para 3 unidades</p>
    ${PT?`<div id="ptchip" class="sm" style="margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${ptChip()}</div>`:''}<div class="psr"><div class="pq"><label for="p_q">Buscar produto (nome, categoria ou código de barras)</label><input id="p_q" type="search" autocomplete="off" placeholder="Digite para buscar…" oninput="pdvSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}"></div>
     <div class="pqq"><label for="s_q">Qtd</label><input id="s_q" type="number" min="1" value="1"></div>
-    <button type="button" class="btn g" onclick="scanOpen(pdvScanned,true)">Escanear</button></div>
+    <button type="button" class="btn g scanb" onclick="scanOpen(pdvScanned,true)" aria-label="Escanear código de barras">${ic('scan')}<span>Escanear</span></button></div>
    <p id="p_msg" class="sm pmsg" role="status" aria-live="polite"></p><div id="p_res" class="pgrid"></div></section>
   <section class="pdvr box" id="pdvcart" aria-label="Carrinho"><h2>Carrinho</h2>
    <div class="cact"><button class="btn fin" id="btnfin" onclick="finish()">Finalizar venda</button></div>
@@ -1719,7 +1757,7 @@ function vPdv(){
    <div class="f cli"><div class="w"><label id="c_l">Cliente (opcional)</label><input id="c_n" autocomplete="off" placeholder="Digite o nome para buscar" oninput="selCli=null;CRED=null;pdvCredShow();cliSug()"><div id="cs" class="cs" aria-live="polite" style="margin-top:6px"></div><button type="button" class="btn g s" style="margin-top:6px" onclick="cliNovo()">+ Cadastrar cliente novo</button></div><div><label>CPF / CNPJ</label><input id="c_c" inputmode="numeric" autocomplete="off"></div><div><label>Telefone</label><input id="c_p" inputmode="tel" autocomplete="off"></div></div>
    </section>
   </div>
-  <div class="pbar" id="pbar"><div><span class="sm">Carrinho</span><b id="pbt">R$ 0,00</b></div><button class="btn" onclick="document.getElementById('pdvcart').scrollIntoView({behavior:'smooth',block:'start'})">Ver carrinho</button></div>`;cartView();
+  <div class="pbar" id="pbar"><div><span class="sm">Carrinho</span><b id="pbt">R$ 0,00</b></div><button class="btn" onclick="document.getElementById('pdvcart').scrollIntoView({behavior:'smooth',block:'start'})"><span class="pbl1">Ver carrinho</span><span class="pbl2">Finalizar ›</span></button></div>`;cartView();
 }
 /* busca de cliente para o carnê (precisa de internet; sem ela, digite os dados) */
 let cliT=null;
@@ -1815,8 +1853,9 @@ function favItems(){
 function favBlock(){
   const t=($('#s_t')||{}).value||'avista',L=favItems();
   const head=`<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Favoritos</b><button type="button" class="btn g s" onclick="favEdit()">Escolher favoritos</button></div>`;
+  setTimeout(favQ,0);
   if(!L.length)return`<div style="grid-column:1/-1">${head}<p class="sm">Os produtos que você mais vender aparecem aqui em botões grandes. Toque em "Escolher favoritos" para fixar os seus.</p></div>`;
-  return`<div style="grid-column:1/-1">${head}<div class="favg">${L.map(({p,pin})=>`<button type="button" class="fchip ${pAv(p)>0?'':'off'}" onclick="pdvPick('${p.id}')">${pin?'<i title="Fixado">★</i>':''}<span>${esc(p.name)}</span><b>${R(unit(p,t))}</b></button>`).join('')}</div></div>`;
+  return`<div style="grid-column:1/-1">${head}<div class="favg">${L.map(({p,pin})=>`<button type="button" class="fchip ${pAv(p)>0?'':'off'}" data-fid="${p.id}" onclick="pdvPick('${p.id}')">${pin?'<i title="Fixado">★</i>':''}<em class="fq"></em><span class="fph">${pPhoto(p)?`<img src="${esc(pPhoto(p))}" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span>${esc(p.name)}</span><b>${R(unit(p,t))}</b></button>`).join('')}</div></div>`;
 }
 function pdvSearch(){
   pdvSearch0();const b=$('#p_res'),q=$('#p_q');if(!b||!q||q.value.trim()||!P.length)return;
@@ -1945,6 +1984,7 @@ function itemDiscOk(ix){
   if(!(i.disc>0))delete i.disc;closeM();cartView();
 }
 function itemDiscClr(ix){delete cart[ix].disc;closeM();cartView()}
+function favQ(){document.querySelectorAll('.fchip[data-fid]').forEach(b=>{const q=cart.filter(i=>i.id===b.dataset.fid).reduce((a,i)=>a+i.qty,0),e=b.querySelector('.fq');if(e){e.textContent=q||'';e.style.display=q?'':'none'}})}
 function cartView(){
   pdvSearch();
   const t=$('#s_t').value,cc=cartCalc(t),tot=cc.total,e=+$('#s_e').value||0,n=+$('#s_n').value||1,un=cart.reduce((a,i)=>a+i.qty,0);
@@ -1960,7 +2000,7 @@ function cartView(){
     <b class="lt">${R(l.line)}</b><button type="button" class="rx" aria-label="Remover item" onclick="cart.splice(${ix},1);cartView()">×</button></div>`}).join('')}</div>`
    :'<p class="cempty">Carrinho vazio.<br><span class="sm">Busque, toque num produto ou escaneie o código de barras.</span></p>')
    +`<div class="ctot"><span>${un} ${un===1?'item':'itens'}</span><div>${cc.disc>0.004?`<span class="sm">Subtotal ${R(cc.gross)} · desconto −${R(cc.disc)}</span>`:''}<span class="sm">Total</span><b>${R(tot)}</b>${t==='crediario'&&tot?`<span class="sm">restante ${n}x de ${R((tot-e)/n)}</span>`:''}</div></div>`;
-  const pb=$('#pbt');if(pb)pb.textContent=R(tot)+(un?` · ${un} ${un===1?'item':'itens'}`:'');
+  const pb=$('#pbt');if(pb)pb.textContent=R(tot)+(un?` · ${un} ${un===1?'item':'itens'}`:'');favQ();
   const bf=$('#btnfin');if(bf)bf.textContent=tot?'Finalizar venda · '+R(tot):'Finalizar venda';
 }
 
