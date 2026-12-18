@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.54'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.55'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -212,7 +212,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px}
 a.lnk,.lk,footer a,footer button{display:inline-block;padding:10px 6px;min-height:44px}
 }
 /* ===== PDV NO CELULAR (até 760px): topo enxuto, menu embaixo, busca com leitor, favoritos com foto ===== */
-#bnav,.htit,.pbl2,.fph,.fq,.scanb .ic{display:none}
+#bnav,.htit,.pbl2,.fph,.fq,.scanb .ic,.segt,.hback,.phd{display:none}
 @media(max-width:760px){
  body.in header{position:sticky;top:0;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;height:auto}
  body.in header .brand{padding:0;gap:10px;min-width:0}body.in header .brand .lg{width:32px;height:32px}
@@ -237,14 +237,33 @@ a.lnk,.lk,footer a,footer button{display:inline-block;padding:10px 6px;min-heigh
  .favg{grid-template-columns:1fr 1fr}
  .fchip{padding:8px}.fph{display:grid;place-items:center;height:84px;border-radius:9px;background:#fff;overflow:hidden;margin-bottom:2px}.fph img{width:100%;height:100%;object-fit:contain}
  .fq{display:block;position:absolute;top:6px;left:6px;background:var(--pri);color:#fff;font-style:normal;font-weight:800;font-size:12px;border-radius:99px;padding:1px 8px;z-index:1}
- .fq:empty{display:none}.fph:empty::after{content:'sem foto';font-size:11px;color:#98a2b3}
+ .fq:empty{display:none}
+ .pbar.vz{display:none}
+ .pdv{display:grid;grid-template-columns:minmax(0,1fr)!important}.pdvr,.pdvl{min-width:0;max-width:100%}.pdvr{max-height:none!important;overflow:visible!important}
+ html:not(.pcart) .pdvr{display:none}
+ html.pcart .pdvl,html.pcart #bnav,html.pcart .pbar{display:none!important}
+ html.pcart body.in header .lg{display:none}
+ .hback{display:none}html.pcart .hback{display:grid;place-items:center;width:40px;height:40px;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer;padding:0 0 4px}
+ html.pcart body.in main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+ .pdvr{padding:12px}.pdvr>h2{display:none}
+ .pdvr .cact{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:25;margin:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.14)}
+ .pdvr .cact .fin{background:#0f8a5f;border-color:#0f8a5f;color:#fff;font-size:17px;padding:14px;border-radius:14px}
+ .pdvr .bar{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}.pdvr .bar::-webkit-scrollbar{display:none}.pdvr .bar .btn{white-space:nowrap;flex:0 0 auto}
+ .segt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:4px 0 8px}
+ .segt button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-weight:700;padding:10px 4px;min-height:46px;cursor:pointer}
+ .segt button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+ .pay>div:first-child{display:none}
+ .pay{margin-top:0}.cli{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+ .phd{display:block!important;font-size:15px;font-weight:800;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+ .cli::before{content:'Cliente (opcional)';display:block;font-weight:800;font-size:15px;margin-bottom:4px;grid-column:1/-1}
+ .cli #c_l{display:none}.fph:empty::after{content:'sem foto';font-size:11px;color:#98a2b3}
  .fchip>span:not(.fph){font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><img class="lg" src="logo-icon.png" alt="MultMix"><h1>Mult<span>Mix</span> PDV</h1><b id="htit" class="htit"></b></div>
+  <div class="brand"><button type="button" id="hback" class="hback" onclick="pcartClose()" aria-label="Voltar aos produtos">‹</button><img class="lg" src="logo-icon.png" alt="MultMix"><h1>Mult<span>Mix</span> PDV</h1><b id="htit" class="htit"></b></div>
   <nav id="nav"></nav>
   <button type="button" class="fbtn" onclick="moreOpen()" aria-label="Abrir menu">☰ Menu</button>
   <button class="ibtn" data-install hidden>Instalar app</button>
@@ -1595,7 +1614,18 @@ async function vArte(){
 }
 
 /* ----- navegação ----- */
-function go(v){view=v;render()}
+function go(v){view=v;pcartOff();render()}
+/* celular: produtos e carrinho em telas separadas */
+const isPhone=()=>matchMedia('(max-width:760px)').matches;
+function pcartOff(){document.documentElement.classList.remove('pcart');const t=document.getElementById('htit');try{if(t)t.textContent=VIEW_T[view]||''}catch(e){}}
+function pcartOpen(){if(!isPhone()){const c=document.getElementById('pdvcart');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});return}
+  document.documentElement.classList.add('pcart');try{history.pushState({pcart:1},'')}catch(e){}window.scrollTo(0,0);pcartTit()}
+function pcartClose(){if(!document.documentElement.classList.contains('pcart'))return;if(history.state&&history.state.pcart){history.back();return}pcartOff();window.scrollTo(0,0)}
+function pcartTit(){if(!document.documentElement.classList.contains('pcart'))return;const t=document.getElementById('htit'),un=cart.reduce((a,i)=>a+i.qty,0);if(t)t.textContent='Carrinho ('+un+')'}
+addEventListener('popstate',()=>{if(document.documentElement.classList.contains('pcart')){pcartOff();window.scrollTo(0,0)}});
+function segUpdate(){const g=document.getElementById('segt'),sel=document.getElementById('s_t');if(!g||!sel)return;
+  const nm={avista:'À vista',cartao:'Cartão',crediario:'Carnê'};
+  g.innerHTML=[...sel.options].map(o=>`<button type="button" class="${o.value===sel.value?'on':''}" onclick="const s=document.getElementById('s_t');s.value='${o.value}';s.dispatchEvent(new Event('change'))">${nm[o.value]||esc(o.textContent)}</button>`).join('')}
 const ICON={cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 001.6 1.6h7.7a2 2 0 002-1.5L21 8H6"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c.5-1 1.5-1.5 2.5-1.5 1.4 0 2.5.8 2.5 2s-1 1.7-2.5 2-2.5.8-2.5 2 1.1 2 2.5 2c1 0 2-.5 2.5-1.5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',logout:'<path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>'};
 Object.assign(ICON,{caixa:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',recibo:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',lista:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',scan:'<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/>'});
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -1736,7 +1766,7 @@ const stockMin=()=>3,pdvNarrow=()=>matchMedia('(max-width:899px)').matches;
 const maxInst=()=>Math.max(1,Math.min(24,...cart.map(i=>(P.find(p=>p.id===i.id)||{}).max_inst||12)));
 
 function vPdv(){
-  selCli=null;CRED=null;const carne=!!(ME&&ME.can_carne);
+  pcartOff();selCli=null;CRED=null;const carne=!!(ME&&ME.can_carne);
   $('#app').innerHTML=`<div class="pdv">
   <section class="pdvl box" aria-label="Produtos"><h2>Nova venda</h2>
    <p class="sm pkeys">Atalhos: <b>F2</b> buscar · <b>F4</b> finalizar · <b>F6</b> quantidade · <b>F8</b> limpar carrinho · <b>3*código</b> para 3 unidades</p>
@@ -1748,16 +1778,17 @@ function vPdv(){
    <div class="cact"><button class="btn fin" id="btnfin" onclick="finish()">Finalizar venda</button></div>
    <div class="bar" style="margin:0 0 8px"><button type="button" class="btn g s" onclick="holdSave()">Pausar venda</button><button type="button" class="btn g s" id="hbtn" onclick="holdList()">Em espera (0)</button><button type="button" class="btn g s" onclick="propOpen()" title="Monta uma proposta com fotos, preços e condições para mandar ao cliente">Enviar proposta</button><button type="button" class="btn g s" onclick="propList()">Propostas</button></div>
    <div id="cartv"></div>
+   <b class="phd">Pagamento</b><div class="segt" id="segt" role="group" aria-label="Forma de pagamento"></div>
    <div class="f pay"><div><label>Forma de pagamento</label><select id="s_t" onchange="cartView()"><option value="avista">À vista</option><option value="cartao">Cartão</option>${carne?'<option value="crediario">Carnê (crediário)</option>':(ME&&ME.role!=='admin'?'<option value="crediario">Carnê (com autorização do administrador)</option>':'')}</select></div>
    <div><label>Meio de pagamento</label><select id="s_m"><option>Dinheiro</option><option>Pix</option>${CO.mp_pix_on&&CO.pix_provider==='both'?'<option value="__mp">Gerar com Mercado Pago (QR Pix automático)</option><option value="__ip">Gerar com InfinitePay (link/QR automático)</option>':''}<option>Cartão débito</option><option>Cartão crédito</option></select></div>
    <div class="cr"><label>Entrada</label><input id="s_e" type="number" step="0.01" min="0" value="0" oninput="cartView()"></div>
    <div class="cr"><label>Parcelas</label><input id="s_n" type="number" min="1" max="24" value="6" oninput="cartView()"></div>
    <div class="cr"><label>1º vencimento</label><input id="s_d" type="date" value="${new Date(Date.now()+30*864e5).toISOString().slice(0,10)}"></div></div>
-   <div class="f"><div><label for="sd_v">Desconto da venda</label><div class="pwd"><select id="sd_m" onchange="sdSet()" style="max-width:90px"><option value="val">R$</option><option value="pct">%</option></select><input id="sd_v" type="number" step="0.01" min="0" value="0" inputmode="decimal" oninput="sdSet()"></div></div></div>
+   <div class="f pdesc"><div><label for="sd_v">Desconto da venda</label><div class="pwd"><select id="sd_m" onchange="sdSet()" style="max-width:90px"><option value="val">R$</option><option value="pct">%</option></select><input id="sd_v" type="number" step="0.01" min="0" value="0" inputmode="decimal" oninput="sdSet()"></div></div></div>
    <div class="f cli"><div class="w"><label id="c_l">Cliente (opcional)</label><input id="c_n" autocomplete="off" placeholder="Digite o nome para buscar" oninput="selCli=null;CRED=null;pdvCredShow();cliSug()"><div id="cs" class="cs" aria-live="polite" style="margin-top:6px"></div><button type="button" class="btn g s" style="margin-top:6px" onclick="cliNovo()">+ Cadastrar cliente novo</button></div><div><label>CPF / CNPJ</label><input id="c_c" inputmode="numeric" autocomplete="off"></div><div><label>Telefone</label><input id="c_p" inputmode="tel" autocomplete="off"></div></div>
    </section>
   </div>
-  <div class="pbar" id="pbar"><div><span class="sm">Carrinho</span><b id="pbt">R$ 0,00</b></div><button class="btn" onclick="document.getElementById('pdvcart').scrollIntoView({behavior:'smooth',block:'start'})"><span class="pbl1">Ver carrinho</span><span class="pbl2">Finalizar ›</span></button></div>`;cartView();
+  <div class="pbar" id="pbar"><div><span class="sm">Carrinho</span><b id="pbt">R$ 0,00</b></div><button class="btn" onclick="pcartOpen()"><span class="pbl1">Ver carrinho</span><span class="pbl2">Ver carrinho ›</span></button></div>`;cartView();
 }
 /* busca de cliente para o carnê (precisa de internet; sem ela, digite os dados) */
 let cliT=null;
@@ -2002,6 +2033,7 @@ function cartView(){
    +`<div class="ctot"><span>${un} ${un===1?'item':'itens'}</span><div>${cc.disc>0.004?`<span class="sm">Subtotal ${R(cc.gross)} · desconto −${R(cc.disc)}</span>`:''}<span class="sm">Total</span><b>${R(tot)}</b>${t==='crediario'&&tot?`<span class="sm">restante ${n}x de ${R((tot-e)/n)}</span>`:''}</div></div>`;
   const pb=$('#pbt');if(pb)pb.textContent=R(tot)+(un?` · ${un} ${un===1?'item':'itens'}`:'');favQ();
   const bf=$('#btnfin');if(bf)bf.textContent=tot?'Finalizar venda · '+R(tot):'Finalizar venda';
+  {const pbr=$('#pbar');if(pbr)pbr.classList.toggle('vz',!un)}segUpdate();pcartTit();
 }
 
 /* ----- venda em espera (fica só neste aparelho, por vendedor) ----- */
