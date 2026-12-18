@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.50'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.51'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -2062,52 +2062,67 @@ async function propPrep(){
     if(navigator.onLine!==false){try{const{data,error}=await sb.rpc('pdv_proposta_salvar',{p:{customer_id:PR.cli,customer_name:D.nome,phone:D.fone,itens:D.itens,conds:D.conds,valid_until:D.valid}});if(!error&&data){PR.saved.numero=data.numero;PR.saved.id=data.id}}catch(e){}}
   }
   D.numero=PR.saved.numero;return D}
-async function propImg(D){ // monta a imagem (largura 1000)
-  const co=CO||{},nome=co.trade_name||co.legal_name||'MultMix',W=1000,F='system-ui,Segoe UI,Arial,sans-serif',AZ1='#002e68',AZ2='#00468f',AM='#ffc21a',TX='#0b1f44';
-  const cv0=document.createElement('canvas');cv0.width=W;cv0.height=6000;const g=cv0.getContext('2d');
+async function propImg(D){ // estilo do catálogo: foto grande + preço na pílula amarela com a forma ao lado
+  const co=CO||{},nome=co.trade_name||co.legal_name||'MultMix',W=1080,F='system-ui,Segoe UI,Arial,sans-serif',BG='#0e1630',CARD='#161f3a',AZ='#00468f',AM='#ffc21a',MU='#9aa5c4';
+  const cv0=document.createElement('canvas');cv0.width=W;cv0.height=7000;const g=cv0.getContext('2d');
   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
-  const fit=(t,px,wt,max)=>{let f=px;do{g.font=`${wt} ${f}px ${F}`;f-=2}while(g.measureText(t).width>max&&f>14)};
+  const fit=(t,px,wt,max)=>{let f=px;do{g.font=`${wt} ${f}px ${F}`;f-=2}while(g.measureText(t).width>max&&f>16)};
   const wrap=(t,font,max,lim)=>{g.font=font;const L=[];let c='';String(t).split(' ').forEach(w=>{const n=c?c+' '+w:w;if(g.measureText(n).width>max&&c){L.push(c);c=w}else c=n});if(c)L.push(c);return lim&&L.length>lim?[...L.slice(0,lim-1),L.slice(lim-1).join(' ').slice(0,40)+'…']:L};
   const img=u=>!u?Promise.resolve(null):Promise.race([(async()=>{try{const r=await fetch(u,{mode:'cors'});if(!r.ok)return null;return await createImageBitmap(await r.blob())}catch(e){return null}})(),new Promise(ok=>setTimeout(()=>ok(null),8000))]); // foto lenta não trava a proposta
-  const fotos=await Promise.all(D.itens.slice(0,12).map(i=>img(i.photo))),lg=await img('logo.jpg');
-  g.fillStyle='#f4f6fb';g.fillRect(0,0,W,6000);
-  let gr=g.createLinearGradient(0,0,W,220);gr.addColorStop(0,AZ1);gr.addColorStop(1,AZ2);g.fillStyle=gr;g.fillRect(0,0,W,220);g.fillStyle=AM;g.fillRect(0,220,W,12);
-  let tx=60;if(lg){g.save();rr(50,35,150,150,30);g.clip();g.drawImage(lg,50,35,150,150);g.restore();tx=235}
-  g.textAlign='left';g.fillStyle='#fff';fit(nome,56,'900',W-tx-50);g.fillText(nome,tx,100);
-  g.fillStyle='rgba(255,255,255,.88)';const sub=[co.phone?'Fone '+co.phone:'',co.city?co.city+(co.uf?'/'+co.uf:''):''].filter(Boolean).join(' · ');if(sub){fit(sub,28,'600',W-tx-50);g.fillText(sub,tx,146)}
-  g.fillStyle='rgba(255,255,255,.75)';g.font=`600 24px ${F}`;g.fillText('Vendedor: '+(ME.name||''),tx,186);
-  let y=300;g.fillStyle=AZ2;g.font=`900 50px ${F}`;g.fillText('PROPOSTA'+(D.numero?' Nº '+D.numero:''),50,y);
-  g.textAlign='right';g.fillStyle='#475569';g.font=`600 28px ${F}`;g.fillText(new Date().toLocaleDateString('pt-BR'),W-50,y);g.textAlign='left';
-  if(D.nome){y+=50;g.fillStyle=TX;fit('Para: '+D.nome,36,'700',W-100);g.fillText('Para: '+D.nome,50,y)}
-  y+=40;
-  D.itens.forEach((it,ix)=>{const f=fotos[ix],h=200;
-    g.save();g.shadowColor='rgba(0,46,104,.12)';g.shadowBlur=16;g.shadowOffsetY=4;rr(50,y,W-100,h,24);g.fillStyle='#fff';g.fill();g.restore();
-    rr(70,y+20,160,160,18);g.fillStyle='#eef2f8';g.fill();
-    if(f){g.save();rr(70,y+20,160,160,18);g.clip();const s=Math.min(160/f.width,160/f.height),w=f.width*s,hh=f.height*s;g.drawImage(f,70+(160-w)/2,y+20+(160-hh)/2,w,hh);g.restore()}
-    else{g.fillStyle='#94a3b8';g.font=`700 22px ${F}`;g.textAlign='center';g.fillText('sem foto',150,y+108);g.textAlign='left'}
-    const L=wrap(it.name,`800 32px ${F}`,W-100-220-40,2);g.fillStyle=TX;g.font=`800 32px ${F}`;L.forEach((t,k)=>g.fillText(t,260,y+62+k*40));
-    g.fillStyle='#475569';g.font=`600 26px ${F}`;g.fillText((it.qty>1?it.qty+' unidades · ':'')+'à vista '+R(it.price)+(it.qty>1?' cada':''),260,y+62+L.length*40+6);
-    g.textAlign='right';g.fillStyle=AZ2;g.font=`900 36px ${F}`;g.fillText(R(it.price*it.qty),W-76,y+h-30);g.textAlign='left';
-    y+=h+18});
-  if(D.itens.length>1){g.textAlign='right';g.fillStyle=TX;g.font=`800 32px ${F}`;g.fillText('Total à vista: '+R(D.totAv),W-60,y+30);g.textAlign='left';y+=60}
-  y+=20;g.fillStyle='#64748b';g.font=`800 24px ${F}`;try{g.letterSpacing='3px'}catch(e){}g.fillText('FORMAS DE PAGAMENTO',50,y);try{g.letterSpacing='0px'}catch(e){}y+=24;
-  D.conds.forEach(c=>{const h=150,big=c.tipo==='avista';
-    rr(50,y,W-100,h,26);g.fillStyle=big?AZ2:'#fff';g.fill();if(!big){g.strokeStyle='#dfe6f0';g.lineWidth=3;g.stroke()}
-    g.fillStyle=big?AM:AZ2;g.fillRect(50,y+30,10,h-60);
-    g.fillStyle=big?'#ffd966':'#64748b';g.font=`800 26px ${F}`;g.fillText(PROP_T[c.tipo].toUpperCase()+(c.tipo==='cartao'?' DE CRÉDITO':c.tipo==='carne'?' (CREDIÁRIO)':''),90,y+48);
-    const lin=c.tipo==='avista'?R(c.parcela):c.n+'x de '+R(c.parcela);g.fillStyle=big?'#fff':TX;fit(lin,64,'900',W-200);g.fillText(lin,90,y+118);
-    g.textAlign='right';g.fillStyle=big?'rgba(255,255,255,.85)':'#475569';g.font=`600 24px ${F}`;
-    if(c.tipo==='carne'&&c.entrada>0)g.fillText('entrada '+R(c.entrada),W-80,y+48);
-    if(c.tipo!=='avista')g.fillText('total '+R(c.total),W-80,y+118);
-    g.textAlign='left';y+=h+16});
-  y+=10;rr(50,y,W-100,84,20);g.fillStyle='#fff8e1';g.fill();g.strokeStyle=AM;g.lineWidth=3;g.stroke();
-  g.fillStyle='#8a6100';g.font=`700 28px ${F}`;g.fillText('Proposta válida até '+fmtD(D.valid)+' · sujeita ao estoque',80,y+53);y+=84+40;
-  gr=g.createLinearGradient(0,y,W,y+110);gr.addColorStop(0,AZ1);gr.addColorStop(1,AZ2);g.fillStyle=gr;g.fillRect(0,y,W,110);g.fillStyle=AM;g.fillRect(0,y,W,8);
-  g.textAlign='center';g.fillStyle='#fff';fit('Gostou? Responda esta mensagem que separamos para você!',30,'700',W-80);g.fillText('Gostou? Responda esta mensagem que separamos para você!',W/2,y+50);
-  g.fillStyle='rgba(255,255,255,.8)';const rod=nome+(co.cnpj?' · CNPJ '+docBR(co.cnpj):'');fit(rod,24,'600',W-80);g.fillText(rod,W/2,y+88);
-  const H=y+110,cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
+  // produto principal = o de maior valor; os outros vão numa lista menor
+  const IT=D.itens.map((it,ix)=>({...it,ix})).sort((a,b)=>b.price*b.qty-a.price*a.qty),MAIN=IT[0],OUT=IT.slice(1,13);
+  const fotos=await Promise.all([MAIN,...OUT].map(i=>img(i.photo))),lg=await img(logoIcon()).then(x=>x||img('logo.jpg'));
+  g.fillStyle=BG;g.fillRect(0,0,W,7000);
+  // topo azul igual ao catálogo
+  g.fillStyle=AZ;g.fillRect(0,0,W,170);
+  let tx=40;if(lg){g.save();rr(40,37,96,96,22);g.clip();g.drawImage(lg,40,37,96,96);g.restore();tx=156}
+  g.textAlign='left';const mm=/^multmix/i.test(nome);
+  if(mm){g.font=`900 48px ${F}`;g.fillStyle='#fff';g.fillText('Mult',tx,104);const wm=g.measureText('Mult').width;g.fillStyle=AM;g.fillText('Mix',tx+wm,104)}
+  else{g.fillStyle='#fff';fit(nome,44,'900',W-tx-380);g.fillText(nome,tx,104)}
+  const cli=String(D.nome||'').trim().split(/\s+/)[0];
+  g.textAlign='right';g.fillStyle=AM;g.font=`900 30px ${F}`;g.fillText('PROPOSTA'+(D.numero?' Nº '+D.numero:''),W-40,80);
+  g.fillStyle='rgba(255,255,255,.82)';g.font=`600 24px ${F}`;g.fillText((cli?'para '+cli+' · ':'')+new Date().toLocaleDateString('pt-BR'),W-40,118);g.textAlign='left';
+  // cartão do produto: foto grande em fundo branco
+  const cx=40,cw=W-80,phH=cw;let y=210;
+  const nmL=wrap(MAIN.name,`900 46px ${F}`,cw-60,2),cardH=phH+60+nmL.length*54+(MAIN.qty>1?44:0)+70;
+  rr(cx,y,cw,cardH,36);g.fillStyle=CARD;g.fill();
+  g.save();rr(cx,y,cw,cardH,36);g.clip();g.fillStyle='#fff';g.fillRect(cx,y,cw,phH);
+  const f0=fotos[0];if(f0){const k=Math.min((cw-40)/f0.width,(phH-40)/f0.height),pw=f0.width*k,ph=f0.height*k;g.imageSmoothingQuality='high';g.drawImage(f0,cx+(cw-pw)/2,y+(phH-ph)/2,pw,ph)}
+  else{g.fillStyle='#94a3b8';g.font=`700 40px ${F}`;g.textAlign='center';g.fillText('sem foto',W/2,y+phH/2);g.textAlign='left'}
+  g.restore();
+  let ty=y+phH+70;g.fillStyle='#fff';g.font=`900 46px ${F}`;nmL.forEach(t=>{g.fillText(t,cx+30,ty);ty+=54});
+  if(MAIN.qty>1){g.fillStyle=MU;g.font=`600 28px ${F}`;g.fillText(MAIN.qty+' unidades',cx+30,ty);ty+=44}
+  const uma=D.conds.length===1;g.fillStyle=MU;g.font=`600 26px ${F}`;g.fillText(OUT.length?(uma?'Condição de pagamento (total da compra):':'Escolha a forma de pagamento (total da compra):'):(uma?'Condição de pagamento:':'Escolha a forma de pagamento:'),cx+30,ty);
+  y+=cardH+24;
+  // outros produtos (se tiver)
+  OUT.forEach((it,k)=>{const f=fotos[k+1],h=150;rr(cx,y,cw,h,28);g.fillStyle=CARD;g.fill();
+    rr(cx+20,y+15,120,120,18);g.fillStyle='#fff';g.fill();
+    if(f){g.save();rr(cx+20,y+15,120,120,18);g.clip();const s=Math.min(110/f.width,110/f.height),w=f.width*s,hh=f.height*s;g.drawImage(f,cx+80-w/2,y+75-hh/2,w,hh);g.restore()}
+    const L=wrap(it.name,`800 30px ${F}`,cw-200-230,2);g.fillStyle='#fff';g.font=`800 30px ${F}`;L.forEach((t,j)=>g.fillText(t,cx+164,y+(L.length>1?62:84)+j*38));
+    g.textAlign='right';g.fillStyle=AM;g.font=`900 34px ${F}`;g.fillText(R(it.price*it.qty),cx+cw-26,y+72);g.fillStyle=MU;g.font=`600 22px ${F}`;g.fillText((it.qty>1?it.qty+' un. · ':'')+'à vista',cx+cw-26,y+108);g.textAlign='left';
+    y+=h+14});
+  if(OUT.length){g.textAlign='right';g.fillStyle='#fff';g.font=`800 30px ${F}`;g.fillText(D.itens.reduce((a,i)=>a+i.qty,0)+' itens no total',cx+cw-26,y+30);g.textAlign='left';y+=60}
+  // formas de pagamento: pílula amarela com o valor e a forma escrita ao lado (como no catálogo)
+  const K=uma?1.35:1;
+  D.conds.forEach(c=>{const h=uma?230:180,v=R(c.tipo==='avista'?c.parcela:c.parcela),pre=c.tipo==='avista'?'':c.n+'x ',lab=c.tipo==='avista'?'à vista':c.tipo==='cartao'?'no cartão':'no carnê';
+    const sub=c.tipo==='avista'?'no Pix ou dinheiro':(c.entrada>0?'entrada '+R(c.entrada)+' + parcelas · ':'sem entrada · ')+'total '+R(c.total);
+    rr(cx,y,cw,h,32);g.fillStyle=CARD;g.fill();
+    g.font=`900 ${64*K}px ${F}`;let tw=g.measureText(v).width;g.font=`900 ${40*K}px ${F}`;const wp=pre?g.measureText(pre).width:0;
+    let pw2=tw+wp+60;const maxP=cw-60-g.measureText(lab).width-40;let kk=1;if(pw2>maxP){kk=maxP/pw2;pw2=maxP}
+    rr(cx+30,y+30,pw2,96*K,24);g.fillStyle=AM;g.fill();
+    g.fillStyle='#1b1b1b';let x=cx+60*kk;if(pre){g.font=`900 ${40*K*kk}px ${F}`;g.fillText(pre,x,y+30+66*K);x+=wp*kk}g.font=`900 ${64*K*kk}px ${F}`;g.fillText(v,x,y+30+71*K);
+    g.fillStyle='#fff';g.font=`600 ${36*K}px ${F}`;g.fillText(lab,cx+30+pw2+22,y+30+62*K);
+    g.fillStyle=MU;fit(sub,28*K,'600',cw-60);g.fillText(sub,cx+30,y+h-22);y+=h+20});
+  // contato do vendedor (botão verde como o "Chamar no WhatsApp" do catálogo)
+  const vs=(typeof SEL==='function'?SEL():{})||{},vn=vs.name||ME.name||'',vf=fmtTel(vs.phone||co.whatsapp||co.phone||'');
+  y+=10;rr(cx,y,cw,120,28);g.fillStyle='#25c46a';g.fill();g.fillStyle='#fff';g.textAlign='center';fit('Responda aqui'+(vn?': '+vn:''),36,'800',cw-60);g.fillText('Responda aqui'+(vn?': '+vn:''),W/2,y+58);
+  g.font=`600 26px ${F}`;g.fillText(vf?'WhatsApp '+vf:'Responda esta mensagem',W/2,y+98);
+  y+=170;g.fillStyle=MU;fit('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,24,'600',W-80);g.fillText('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,W/2,y);
+  if(co.cnpj){y+=36;g.font=`600 22px ${F}`;g.fillText('CNPJ '+docBR(co.cnpj),W/2,y)}
+  g.textAlign='left';
+  const H=y+50,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g2=cv.getContext('2d');g2.fillStyle=BG;g2.fillRect(0,0,W,H);g2.drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
 function propPages(cv){const ph=Math.round(cv.width*842/595),N=Math.max(1,Math.ceil(cv.height/ph)),out=[];
-  for(let k=0;k<N;k++){const p=document.createElement('canvas');p.width=cv.width;p.height=ph;const g=p.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,p.width,ph);g.drawImage(cv,0,k*ph,cv.width,ph,0,0,cv.width,ph);out.push(p)}return out}
+  for(let k=0;k<N;k++){const p=document.createElement('canvas');p.width=cv.width;p.height=ph;const g=p.getContext('2d');g.fillStyle='#0e1630';g.fillRect(0,0,p.width,ph);g.drawImage(cv,0,k*ph,cv.width,ph,0,0,cv.width,ph);out.push(p)}return out}
 function propPdf(pages){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;const push=u=>{parts.push(u);len+=u.length},str=t=>push(enc.encode(t)),N=2+pages.length*3;
   str('%PDF-1.4\n');const obj=(n,f)=>{offs[n]=len;str(n+' 0 obj\n');f();str('endobj\n')};
