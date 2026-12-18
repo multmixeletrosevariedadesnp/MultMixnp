@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.52'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.53'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -2016,6 +2016,7 @@ function propDraw(){const k=PR;
   <div><label for="pr_v">Válida por</label><select id="pr_v" onchange="PR.dias=+this.value">${[1,2,3,5,7,15].map(d=>`<option value="${d}" ${d===k.dias?'selected':''}>${d} dia${d>1?'s':''}</option>`).join('')}</select></div></div>
   <div id="pr_c">${k.conds.map((c,ix)=>propRow(c,ix)).join('')}</div>
   <div class="bar" style="margin:6px 0 10px"><button type="button" class="btn g s" onclick="propAdd('carne')">+ outra opção no carnê</button><button type="button" class="btn g s" onclick="propAdd('cartao')">+ outra opção no cartão</button></div>
+  <label style="display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px" ${propResp()?'checked':''} onchange="LS.set(PROP_RK(),this.checked?1:0);PR.saved=PR.saved"><span><b>Mostrar "Responda aqui" com meu nome e WhatsApp</b><br><span class="sm">O PDV lembra a sua escolha para as próximas propostas</span></span></label>
   <p id="pr_m" class="sm" role="status" style="display:none;overflow-wrap:anywhere;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></p>
   <div class="bar" style="flex-wrap:wrap"><button class="btn" onclick="propSend('img')">Imagem no WhatsApp</button><button class="btn g" onclick="propSend('pdf')">PDF no WhatsApp</button><button class="btn g" onclick="propSend('print')">Imprimir</button><button class="btn g" onclick="propSend('txt')">Copiar texto</button></div>`)}
 function propRow(c,ix){const f=propFalta(c),min=propMin(c.tipo);
@@ -2036,6 +2037,7 @@ function propCliSug(){clearTimeout(prT);const v=($('#pr_n')||{}).value.trim(),bo
     b.innerHTML=window.PRCLIS.length?window.PRCLIS.map((c,i)=>`<button type="button" class="btn g s" onclick="propCliPick(${i})">${esc(c.name)}${c.phone?' · '+esc(c.phone):''}</button>`).join(' '):'<span class="sm">Não está no cadastro. Fica o nome digitado.</span>'},350)}
 function propCliPick(i){const c=(window.PRCLIS||[])[i];if(!c)return;PR.cli=c.id;PR.nome=c.name;if(c.phone)PR.fone=c.phone;PR.saved=null;
   $('#pr_n').value=c.name;if(c.phone)$('#pr_f').value=c.phone;$('#pr_cs').innerHTML='<span class="sm" style="color:var(--ok)">✓ cliente do cadastro</span>'}
+const PROP_RK=()=>'pdv_prop_resp_'+((ME&&ME.id)||''),propResp=()=>LS.get(PROP_RK(),1)!==0;
 function propLinha(c){return c.tipo==='avista'?R(c.parcela):(c.entrada>0?'Entrada '+R(c.entrada)+' + ':'')+c.n+'x de '+R(c.parcela)}
 function propSet(ix,campo,v){const c=PR.conds[ix];
   if(campo==='n'){c.n=v;const keep=+c.parcela;propRule(c);if(c.tipo==='avista')c.parcela=keep}
@@ -2126,9 +2128,9 @@ async function propImg(D){ // estilo do catálogo: foto grande + preço na pílu
     g.fillStyle=MU;fit(sub,28*K,'600',cw-60);g.fillText(sub,cx+30,y+h-22);y+=h+20});
   // contato do vendedor (botão verde como o "Chamar no WhatsApp" do catálogo)
   const vs=(typeof SEL==='function'?SEL():{})||{},vn=vs.name||ME.name||'',vf=fmtTel(vs.phone||co.whatsapp||co.phone||'');
-  y+=10;rr(cx,y,cw,120,28);g.fillStyle='#25c46a';g.fill();g.fillStyle='#fff';g.textAlign='center';fit('Responda aqui'+(vn?': '+vn:''),36,'800',cw-60);g.fillText('Responda aqui'+(vn?': '+vn:''),W/2,y+58);
-  g.font=`600 26px ${F}`;g.fillText(vf?'WhatsApp '+vf:'Responda esta mensagem',W/2,y+98);
-  y+=170;g.fillStyle=MU;fit('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,24,'600',W-80);g.fillText('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,W/2,y);
+  g.textAlign='center';
+  if(propResp()){y+=10;rr(cx,y,cw,120,28);g.fillStyle='#25c46a';g.fill();g.fillStyle='#fff';fit('Responda aqui'+(vn?': '+vn:''),36,'800',cw-60);g.fillText('Responda aqui'+(vn?': '+vn:''),W/2,y+58);
+  g.font=`600 26px ${F}`;g.fillText(vf?'WhatsApp '+vf:'Responda esta mensagem',W/2,y+98);y+=170}else y+=50;g.fillStyle=MU;fit('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,24,'600',W-80);g.fillText('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,W/2,y);
   if(co.cnpj){y+=36;g.font=`600 22px ${F}`;g.fillText('CNPJ '+docBR(co.cnpj),W/2,y)}
   g.textAlign='left';
   const H=y+50,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g2=cv.getContext('2d');g2.fillStyle=BG;g2.fillRect(0,0,W,H);g2.drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
@@ -2147,7 +2149,7 @@ function propPdf(pages){
   const xr=len;str(`xref\n0 ${N+1}\n0000000000 65535 f \n`);for(let n=1;n<=N;n++)str(String(offs[n]).padStart(10,'0')+' 00000 n \n');
   str(`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 function propTxt(D){const co=CO||{},nm=String(D.nome||'').split(' ')[0];
-  return `*Proposta${D.numero?' nº '+D.numero:''} · ${co.trade_name||'MultMix'}*\n${nm?'Olá, '+nm+'! ':''}Segue a proposta:\n\n${D.itens.map(i=>`• ${i.qty>1?i.qty+'x ':''}${i.name} · ${R(i.price*i.qty)} à vista`).join('\n')}\n\n*Formas de pagamento*\n${D.conds.map(c=>(c.tipo==='avista'?'✅ À vista: ':c.tipo==='cartao'?'💳 Cartão: ':'📒 Carnê: ')+propLinha(c)+(c.tipo==='avista'?'':' (total '+R(c.total)+')')).join('\n')}\n\nVálida até ${fmtD(D.valid)}, sujeita ao estoque.\nVendedor: ${ME.name||''}`}
+  return `*Proposta${D.numero?' nº '+D.numero:''} · ${co.trade_name||'MultMix'}*\n${nm?'Olá, '+nm+'! ':''}Segue a proposta:\n\n${D.itens.map(i=>`• ${i.qty>1?i.qty+'x ':''}${i.name} · ${R(i.price*i.qty)} à vista`).join('\n')}\n\n*Formas de pagamento*\n${D.conds.map(c=>(c.tipo==='avista'?'✅ À vista: ':c.tipo==='cartao'?'💳 Cartão: ':'📒 Carnê: ')+propLinha(c)+(c.tipo==='avista'?'':' (total '+R(c.total)+')')).join('\n')}\n\nVálida até ${fmtD(D.valid)}, sujeita ao estoque.`+(propResp()?`\nVendedor: ${ME.name||''}`:'')}
 const propArq=(D,ext)=>'proposta'+(D.numero?'-'+D.numero:'')+'.'+ext;
 async function propSend(modo){
   const D=await propPrep();if(!D)return;
