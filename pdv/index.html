@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.51'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.52'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -2062,13 +2062,24 @@ async function propPrep(){
     if(navigator.onLine!==false){try{const{data,error}=await sb.rpc('pdv_proposta_salvar',{p:{customer_id:PR.cli,customer_name:D.nome,phone:D.fone,itens:D.itens,conds:D.conds,valid_until:D.valid}});if(!error&&data){PR.saved.numero=data.numero;PR.saved.id=data.id}}catch(e){}}
   }
   D.numero=PR.saved.numero;return D}
+/* Foto para a proposta: tenta direto; se o site da foto não deixar (link de outro site), o servidor baixa e devolve */
+const propFotoCache=new Map();
+function propFoto(u){if(!u)return Promise.resolve(null);if(propFotoCache.has(u))return propFotoCache.get(u);
+  const lim=(p,ms)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(null),ms))]);
+  const pr=(async()=>{
+    const direto=await lim((async()=>{try{const r=await fetch(u,{mode:'cors',cache:'force-cache'});if(!r.ok)return null;return await createImageBitmap(await r.blob())}catch(e){return null}})(),15000);
+    if(direto)return direto;
+    if(!/^https?:/i.test(u)||navigator.onLine===false)return null;
+    return await lim((async()=>{try{const{data,error}=await sb.functions.invoke('smart-service',{body:{action:'img_proxy',url:u}});
+      if(error||!data||!data.ok||!data.data)return null;const b=await (await fetch(data.data)).blob();return await createImageBitmap(b)}catch(e){return null}})(),20000)})();
+  propFotoCache.set(u,pr);pr.then(x=>{if(!x)propFotoCache.delete(u)});return pr}
 async function propImg(D){ // estilo do catálogo: foto grande + preço na pílula amarela com a forma ao lado
   const co=CO||{},nome=co.trade_name||co.legal_name||'MultMix',W=1080,F='system-ui,Segoe UI,Arial,sans-serif',BG='#0e1630',CARD='#161f3a',AZ='#00468f',AM='#ffc21a',MU='#9aa5c4';
   const cv0=document.createElement('canvas');cv0.width=W;cv0.height=7000;const g=cv0.getContext('2d');
   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
   const fit=(t,px,wt,max)=>{let f=px;do{g.font=`${wt} ${f}px ${F}`;f-=2}while(g.measureText(t).width>max&&f>16)};
   const wrap=(t,font,max,lim)=>{g.font=font;const L=[];let c='';String(t).split(' ').forEach(w=>{const n=c?c+' '+w:w;if(g.measureText(n).width>max&&c){L.push(c);c=w}else c=n});if(c)L.push(c);return lim&&L.length>lim?[...L.slice(0,lim-1),L.slice(lim-1).join(' ').slice(0,40)+'…']:L};
-  const img=u=>!u?Promise.resolve(null):Promise.race([(async()=>{try{const r=await fetch(u,{mode:'cors'});if(!r.ok)return null;return await createImageBitmap(await r.blob())}catch(e){return null}})(),new Promise(ok=>setTimeout(()=>ok(null),8000))]); // foto lenta não trava a proposta
+  const img=propFoto;
   // produto principal = o de maior valor; os outros vão numa lista menor
   const IT=D.itens.map((it,ix)=>({...it,ix})).sort((a,b)=>b.price*b.qty-a.price*a.qty),MAIN=IT[0],OUT=IT.slice(1,13);
   const fotos=await Promise.all([MAIN,...OUT].map(i=>img(i.photo))),lg=await img(logoIcon()).then(x=>x||img('logo.jpg'));
@@ -2083,7 +2094,7 @@ async function propImg(D){ // estilo do catálogo: foto grande + preço na pílu
   g.textAlign='right';g.fillStyle=AM;g.font=`900 30px ${F}`;g.fillText('PROPOSTA'+(D.numero?' Nº '+D.numero:''),W-40,80);
   g.fillStyle='rgba(255,255,255,.82)';g.font=`600 24px ${F}`;g.fillText((cli?'para '+cli+' · ':'')+new Date().toLocaleDateString('pt-BR'),W-40,118);g.textAlign='left';
   // cartão do produto: foto grande em fundo branco
-  const cx=40,cw=W-80,phH=cw;let y=210;
+  const cx=40,cw=W-80,phH=fotos[0]?cw:360;let y=210; // sem foto: área menor
   const nmL=wrap(MAIN.name,`900 46px ${F}`,cw-60,2),cardH=phH+60+nmL.length*54+(MAIN.qty>1?44:0)+70;
   rr(cx,y,cw,cardH,36);g.fillStyle=CARD;g.fill();
   g.save();rr(cx,y,cw,cardH,36);g.clip();g.fillStyle='#fff';g.fillRect(cx,y,cw,phH);
