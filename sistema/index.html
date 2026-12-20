@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.106'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.108'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -551,7 +551,7 @@ const $=s=>document.querySelector(s);
 const TEMAS={
  padrao:{n:'Padrão (azul MultMix)'},
  blackfriday:{n:'Black Friday',e:'🖤',faixa:'BLACK FRIDAY',v:{bg:'#0a0a0d',card:'#16161b',ink:'#f4f4f6',mut:'#a3a3ad',line:'#2a2a32',pri:'#ffc400',tag:'#ffc400',brand:'#1b1b22',b2:'#000',on:'#111',dark:1}},
- natal:{n:'Natal',e:'🎄',faixa:'FELIZ NATAL',v:{pri:'#b3122a',tag:'#ffd166',brand:'#8f0e22',b2:'#0f5132',on:'#fff'}},
+ natal:{n:'Natal',e:'🎄',faixa:'FELIZ NATAL',v:{pri:'#b3122a',tag:'#ffd166',brand:'#c8102e',b2:'#6e0b17',on:'#fff'}},
  anonovo:{n:'Ano Novo',e:'🎆',faixa:'FELIZ ANO NOVO',v:{pri:'#1f3a8a',tag:'#ffd54f',brand:'#12234f',b2:'#050b22',on:'#fff'}},
  maes:{n:'Dia das Mães',e:'🌸',faixa:'DIA DAS MÃES',v:{pri:'#b0125a',tag:'#ffd1e3',brand:'#c2185b',b2:'#7a0c3e',on:'#fff'}},
  pais:{n:'Dia dos Pais',e:'👔',faixa:'DIA DOS PAIS',v:{pri:'#0b4f8a',tag:'#ffc21a',brand:'#0b4f8a',b2:'#062c50',on:'#fff'}},
@@ -2152,7 +2152,17 @@ function vEmp(){
   <div><label>Emoji da faixa (vazio = o do tema; digite - para nenhum)</label><input id="e_temo" maxlength="4" value="${(c.theme_cfg||{}).emoji===''?'-':esc((c.theme_cfg||{}).emoji||'')}"></div>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_tshow" style="width:auto" ${(c.theme_cfg||{}).show!==false?'checked':''}> Mostrar a faixa no catálogo</label>
   <div><label>Valer de (opcional)</label><input id="e_tfrom" type="date" value="${esc((c.theme_cfg||{}).from||'')}"></div>
-  <div><label>até (opcional)</label><input id="e_tto" type="date" value="${esc((c.theme_cfg||{}).to||'')}"></div></div>
+  <div><label>até (opcional)</label><input id="e_tto" type="date" value="${esc((c.theme_cfg||{}).to||'')}"></div>
+  <div class="w"><label>Logo do tema no catálogo (opcional)</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="hidden" id="e_tlogo" value="${esc((c.theme_cfg||{}).logo||'')}">
+   <img id="e_tlogo_v" alt="Logo do tema" src="${esc((c.theme_cfg||{}).logo||'')}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line);${(c.theme_cfg||{}).logo?'':'display:none'}">
+   <label class="btn g s" style="margin:0;cursor:pointer">Escolher imagem<input type="file" accept="image/*" style="display:none" onchange="temaLogoUp(this)"></label>
+   <button type="button" class="btn g s" id="e_tlogo_rm" style="${(c.theme_cfg||{}).logo?'':'display:none'}" onclick="$('#e_tlogo').value='';$('#e_tlogo_v').style.display='none';this.style.display='none';temaPrev()">Tirar logo do tema</button>
+   <span class="sm" id="e_tlogo_st">Ex.: o logo com gorro de Natal. Aparece no topo e no quadro de boas-vindas do catálogo só enquanto o tema estiver valendo; depois volta o logo normal.</span></div></div>
+  <div class="w"><label>Enfeites no catálogo (só enquanto o tema estiver valendo)</label>${(()=>{const e=temaEnf(c);return`<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+   <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="e_ef_p" style="width:auto" ${e.pisca?'checked':''} onchange="temaPrev()"> Pisca-pisca no topo</label>
+   <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="e_ef_l" style="width:auto" ${e.luz?'checked':''} onchange="temaPrev()"> Luz em volta do quadro de boas-vindas</label>
+   <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="e_ef_n" style="width:auto" ${e.neve?'checked':''} onchange="temaPrev()"> Neve caindo</label>
+   <label style="display:flex;gap:6px;align-items:center;margin:0">Cores <select id="e_ef_c" style="width:auto" onchange="temaPrev()">${[['multi','Coloridas'],['dour','Douradas'],['vb','Vermelho e branco']].map(([k,l])=>`<option value="${k}" ${e.cores===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`})()}</div></div>
   <p class="sm">Com datas preenchidas, o tema só vale dentro do período; depois volta sozinho ao padrão. Para um visual mais sóbrio, digite um traço (-) no campo do emoji.</p>
   <button class="btn g s" type="button" onclick="temaPrev()">Pré-visualizar neste aparelho</button></div>
   ${mascUi(c)}
@@ -2232,10 +2242,18 @@ function mascUi(c){const m=(c.theme_cfg||{}).masc||{},img=m.img||'robo-natal';
   <div class="w"><label>Botão do balão</label><select id="e_mbtn"><option value="ver" ${m.btn!=='whats'?'selected':''}>Ver produtos (fecha o balão)</option><option value="whats" ${m.btn==='whats'?'selected':''}>Chamar no WhatsApp da loja</option></select></div></div></div></div>`;
 }
 function temaForm(){
-  const g={pri:$('#e_tpri').value,tag:$('#e_ttag').value,dark:$('#e_tdark').checked,faixa:$('#e_tfaixa').value.trim(),emoji:(v=>v==='-'?'':(v||null))($('#e_temo').value.trim()),show:$('#e_tshow').checked,from:$('#e_tfrom').value||null,to:$('#e_tto').value||null};
+  const g={pri:$('#e_tpri').value,tag:$('#e_ttag').value,dark:$('#e_tdark').checked,faixa:$('#e_tfaixa').value.trim(),emoji:(v=>v==='-'?'':(v||null))($('#e_temo').value.trim()),show:$('#e_tshow').checked,enf:$('#e_ef_p')?{pisca:$('#e_ef_p').checked,luz:$('#e_ef_l').checked,neve:$('#e_ef_n').checked,cores:$('#e_ef_c').value}:((CO().theme_cfg||{}).enf||null),from:$('#e_tfrom').value||null,to:$('#e_tto').value||null,logo:($('#e_tlogo')||{}).value||null};
   if($('#e_mon'))g.masc={on:$('#e_mon').checked,img:$('#e_mimg').value,tit:$('#e_mtit').value.trim(),txt:$('#e_mtxt').value.trim(),btn:$('#e_mbtn').value};else if((CO().theme_cfg||{}).masc)g.masc=CO().theme_cfg.masc;
   return g;
 }
+function temaEnf(c){const g=(c&&c.theme_cfg)||{};return g.enf||{pisca:true,luz:true,neve:false,cores:'multi'}}
+async function temaLogoUp(inp){const f=inp.files&&inp.files[0];if(!f)return;const st=$('#e_tlogo_st');
+  if(!sb)return alert('Precisa estar conectado para enviar a imagem.');if(f.size>8*1024*1024)return alert('Imagem grande demais (até 8 MB).');
+  st.textContent='Enviando…';try{
+    const blob=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('imagem')),'image/png')};im.onerror=()=>no(new Error('Não consegui abrir a imagem.'));im.src=URL.createObjectURL(f)});
+    const path='tema-logo-'+uid()+'.png',{error}=await sb.storage.from(CFG.BUCKET).upload(path,blob,{contentType:'image/png'});if(error)throw error;
+    const url=sb.storage.from(CFG.BUCKET).getPublicUrl(path).data.publicUrl;$('#e_tlogo').value=url;const v=$('#e_tlogo_v');v.src=url;v.style.display='';$('#e_tlogo_rm').style.display='';
+    st.textContent='Logo enviado. Clique em Salvar dados da empresa para valer.';temaPrev()}catch(e){st.textContent='Não consegui enviar: '+(e.message||e)}inp.value=''}
 function temaPrev(){applyTema({theme:$('#e_theme').value,theme_cfg:temaForm()})}
 function saveEmp(){
   const row={id:1,logo_url:$('#e_logo_url').value};
