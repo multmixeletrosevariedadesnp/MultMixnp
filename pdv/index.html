@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.55'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.57'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -259,6 +259,16 @@ a.lnk,.lk,footer a,footer button{display:inline-block;padding:10px 6px;min-heigh
  .cli #c_l{display:none}.fph:empty::after{content:'sem foto';font-size:11px;color:#98a2b3}
  .fchip>span:not(.fph){font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+.prbox{max-width:1080px!important;width:100%}
+.prw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:16px;align-items:start}@media(max-width:820px){.prw{grid-template-columns:1fr}}
+.prr{position:sticky;top:0}.prpv{background:#0e1630;border-radius:12px;min-height:200px;display:grid;place-items:center;overflow:hidden;max-height:62vh;overflow-y:auto}.prpv img{width:100%;display:block}.prpv .sm{color:#9aa5c4}
+.prbt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.prbt .btn{margin:0}
+.prc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.prh{display:block;margin-bottom:8px}
+.prths{display:flex;gap:8px;flex-wrap:wrap}.prth{width:72px;height:72px;border-radius:10px;border:2px solid var(--line);background:#fff;padding:3px;cursor:pointer;display:grid;place-items:center;overflow:hidden;color:#334155;font-size:20px}.prth img{width:100%;height:100%;object-fit:contain}.prth.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}
+.prup{flex-direction:column;font-size:18px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:2px}.prup span{font-size:11px}
+.prrow2{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.prrow2:first-child{border-top:0}.prrow2.off .prvals{opacity:.45}
+.prcor{display:flex;align-items:center;gap:6px;padding:5px 0}.prcor>span{width:64px;font-size:13px}.prdot{width:30px;height:30px;min-height:30px!important;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer}.prdot.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--pri)}
+.prck{display:flex;gap:6px;align-items:center;margin:0;font-weight:800}.prvals{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.prst{grid-column:2}
 </style>
 </head>
 <body>
@@ -2082,22 +2092,63 @@ function propOpen(){
   const conds=[propRule({tipo:'avista',n:1,on:true}),propRule({tipo:'cartao',n:nc,on:true})];if(carne||ME.role!=='admin')conds.push(propRule({tipo:'carne',n:Math.min(mi,6),entrada:0,on:true}));
   PR={conds,nome:($('#c_n')&&$('#c_n').value.trim())||'',fone:($('#c_p')&&$('#c_p').value.trim())||'',cli:selCli||null,dias:3,saved:null,auth:''};
   propDraw()}
+function propMainId(){return cart.map(i=>{const p=P.find(x=>x.id===i.id)||{};return{id:i.id,v:unit(p,'avista')*i.qty}}).sort((a,b)=>b.v-a.v)[0].id}
+const PROP_CORES=[['#ffc21a','#1b1b1b','Amarelo'],['#22c55e','#06240f','Verde'],['#ef3b2d','#ffffff','Vermelho'],['#ff8a00','#1b1b1b','Laranja'],['#38bdf8','#062033','Azul'],['#ffffff','#0b1f44','Branco']];
+const PROP_CK=()=>'pdv_prop_cor_'+((ME&&ME.id)||''),propCor=()=>{const c=LS.get(PROP_CK(),null);return c&&c.avista!=null?c:{una:true,avista:0,cartao:0,carne:0}};
+function propCorUi(){const e=$('#pr_cor');if(!e)return;const c=propCor(),L=c.una?[['avista','Todas']]:[['avista','À vista'],['cartao','Cartão'],['carne','Carnê']];
+  e.innerHTML=L.map(([k,l])=>`<div class="prcor"><span>${l}</span>${PROP_CORES.map((x,j)=>`<button type="button" class="prdot ${c[k]===j?'on':''}" style="background:${x[0]}" title="${x[2]}" aria-label="${x[2]}" onclick="propCorSet('${k}',${j})"></button>`).join('')}</div>`).join('')}
+function propCorSet(k,j){const c=propCor();if(k==='una'){c.una=!!j;if(c.una){c.cartao=c.carne=c.avista}}else if(k==='pad'){c.una=true;c.avista=c.cartao=c.carne=0}else{c[k]=j;if(c.una)c.cartao=c.carne=c.avista=j}
+  LS.set(PROP_CK(),c);const u=$('#pr_una');if(u)u.checked=c.una;propCorUi();propPrev()}
+const PROP_TK=()=>'pdv_prop_txt_'+((ME&&ME.id)||'');
+function propRespPadrao(){const vs=(typeof SEL==='function'?SEL():{})||{},co=CO||{},vn=vs.name||ME.name||'',vf=fmtTel(vs.phone||co.whatsapp||co.phone||'');return{r1:'Responda aqui'+(vn?': '+vn:''),r2:vf?'WhatsApp '+vf:'Responda esta mensagem'}}
+function propRespLoja(){const co=CO||{},nm=co.trade_name||co.legal_name||'MultMix',f=fmtTel(co.whatsapp||co.phone||'');return{r1:'Fale com a '+nm.split(' ').slice(0,2).join(' '),r2:(f?'WhatsApp '+f:'')+(co.city?' · '+co.city+(co.uf?'/'+co.uf:''):'')}}
 function propDraw(){const k=PR;
-  modal(`<h2>Proposta para o cliente</h2><p class="sm">${cart.reduce((a,i)=>a+i.qty,0)} item(ns) do carrinho. Marque as formas de pagamento que vão na proposta e ajuste como o cliente pediu (ex.: <b>3x de 150</b>).</p>
-  <div class="f"><div class="w"><label for="pr_n">Cliente</label><input id="pr_n" autocomplete="off" value="${esc(k.nome)}" oninput="PR.nome=this.value;PR.cli=null;propCliSug()" placeholder="Digite o nome para buscar no cadastro (ou deixe só o nome)"><div id="pr_cs" style="margin-top:6px">${k.cli?'<span class="sm" style="color:var(--ok)">✓ cliente do cadastro</span>':''}</div></div><div><label for="pr_f">WhatsApp</label><input id="pr_f" inputmode="tel" value="${esc(k.fone)}" oninput="PR.fone=this.value" placeholder="(93) 99999-0000"></div>
-  <div><label for="pr_v">Válida por</label><select id="pr_v" onchange="PR.dias=+this.value">${[1,2,3,5,7,15].map(d=>`<option value="${d}" ${d===k.dias?'selected':''}>${d} dia${d>1?'s':''}</option>`).join('')}</select></div></div>
-  <div id="pr_c">${k.conds.map((c,ix)=>propRow(c,ix)).join('')}</div>
-  <div class="bar" style="margin:6px 0 10px"><button type="button" class="btn g s" onclick="propAdd('carne')">+ outra opção no carnê</button><button type="button" class="btn g s" onclick="propAdd('cartao')">+ outra opção no cartão</button></div>
-  <label style="display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px" ${propResp()?'checked':''} onchange="LS.set(PROP_RK(),this.checked?1:0);PR.saved=PR.saved"><span><b>Mostrar "Responda aqui" com meu nome e WhatsApp</b><br><span class="sm">O PDV lembra a sua escolha para as próximas propostas</span></span></label>
-  <p id="pr_m" class="sm" role="status" style="display:none;overflow-wrap:anywhere;padding:8px 10px;border:1px solid var(--line);border-radius:10px"></p>
-  <div class="bar" style="flex-wrap:wrap"><button class="btn" onclick="propSend('img')">Imagem no WhatsApp</button><button class="btn g" onclick="propSend('pdf')">PDF no WhatsApp</button><button class="btn g" onclick="propSend('print')">Imprimir</button><button class="btn g" onclick="propSend('txt')">Copiar texto</button></div>`)}
-function propRow(c,ix){const f=propFalta(c),min=propMin(c.tipo);
-  return`<div class="prrow" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;${c.on?'':'opacity:.55'}">
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:800"><input type="checkbox" style="width:auto" ${c.on?'checked':''} onchange="PR.conds[${ix}].on=this.checked;propDraw()"> ${PROP_T[c.tipo]}</label>
-   <span class="sm">regra da loja: ${R(min)}</span>${ix>2?`<button type="button" class="btn g s" style="margin-left:auto" onclick="PR.conds.splice(${ix},1);propDraw()">Remover</button>`:''}</div>
-  ${c.on?`<div class="f" style="margin-top:6px">${c.tipo==='avista'?`<div><label>Valor à vista</label><input inputmode="decimal" value="${nBR(c.parcela)}" onchange="propSet(${ix},'parcela',this.value)"></div>`
-   :`${c.tipo==='carne'?`<div><label>Entrada</label><input inputmode="decimal" value="${nBR(c.entrada||0)}" onchange="propSet(${ix},'entrada',this.value)"></div>`:''}<div><label>Parcelas</label><input type="number" min="1" max="24" value="${c.n}" onchange="propSet(${ix},'n',this.value)"></div><div><label>Valor de cada</label><input inputmode="decimal" value="${nBR(c.parcela)}" onchange="propSet(${ix},'parcela',this.value)"></div>`}</div>
-   <div class="sm" style="margin-top:4px">${propLinha(c)} · total <b>${R(propTot(c))}</b> ${f>0.009?`<span class="bad">· ⚠ abaixo da regra em ${R(f)}${ME.role==='admin'?'':' (precisa do administrador)'}</span>`:'<span style="color:var(--ok)">· ✓ dentro da regra</span>'}</div>`:''}</div>`}
+  if(!k.mainId)k.mainId=propMainId();
+  if(k.r1==null){const t=LS.get(PROP_TK(),null)||propRespPadrao();k.r1=t.r1;k.r2=t.r2;k.rSave=true}
+  const mp=P.find(x=>x.id===k.mainId)||{},fotos=(mp.photos||[]).filter(Boolean);if(k.foto===undefined)k.foto=fotos[0]||null;
+  const multi=cart.length>1;
+  modal(`<h2>Proposta para o cliente</h2>
+  <div class="prw"><div class="prl">
+   <div class="prc"><b class="prh">Foto da proposta</b>
+    ${multi?`<label class="sm" style="display:block;margin:0 0 6px">Produto em destaque <select onchange="PR.mainId=this.value;PR.foto=undefined;propDraw()" style="margin-top:4px">${cart.map(i=>{const p=P.find(x=>x.id===i.id)||{};return`<option value="${i.id}" ${i.id===k.mainId?'selected':''}>${esc(p.name||'')}</option>`}).join('')}</select></label>`:''}
+    <div class="prths">${fotos.map(u=>`<button type="button" class="prth ${k.foto===u?'on':''}" onclick="PR.foto=this.dataset.u;propFotoSel()" data-u="${esc(u)}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}
+     ${k.foto&&!fotos.includes(k.foto)?`<button type="button" class="prth on" data-u="__own" onclick="propFotoSel()"><img src="${esc(k.foto)}" alt=""></button>`:''}
+     <label class="prth prup" title="Usar uma foto do aparelho só nesta proposta">⬆<span>Outra</span><input type="file" accept="image/*" style="display:none" onchange="propFotoUp(this)"></label></div>
+    <p class="sm" style="margin:4px 0 0">${fotos.length?'Toque na foto que vai na proposta.':'Este produto não tem foto no cadastro.'} "Outra" usa uma foto do aparelho só nesta proposta.</p></div>
+   <div class="prc"><b class="prh">Cliente</b>
+    <div class="f" style="margin:0"><div class="w"><label for="pr_n">Nome</label><input id="pr_n" autocomplete="off" value="${esc(k.nome)}" oninput="PR.nome=this.value;PR.cli=null;propCliSug();propPrev()" placeholder="Digite para buscar no cadastro (ou deixe só o nome)"><div id="pr_cs" style="margin-top:6px">${k.cli?'<span class="sm" style="color:var(--ok)">✓ cliente do cadastro</span>':''}</div></div><div><label for="pr_f">WhatsApp</label><input id="pr_f" inputmode="tel" value="${esc(k.fone)}" oninput="PR.fone=this.value" placeholder="(93) 99999-0000"></div>
+    <div><label for="pr_v">Válida por</label><select id="pr_v" onchange="PR.dias=+this.value;propPrev()">${[1,2,3,5,7,15].map(d=>`<option value="${d}" ${d===k.dias?'selected':''}>${d} dia${d>1?'s':''}</option>`).join('')}</select></div></div></div>
+   <div class="prc"><b class="prh">Formas de pagamento <span class="sm" style="font-weight:400">ajuste como o cliente pediu (ex.: 3x de 150)</span></b>
+    <div id="pr_c"></div>
+    <div class="bar" style="margin:6px 0 0"><button type="button" class="btn g s" onclick="propAdd('carne')">+ opção no carnê</button><button type="button" class="btn g s" onclick="propAdd('cartao')">+ opção no cartão</button></div></div>
+   <div class="prc"><b class="prh" style="display:flex;align-items:center;gap:8px">Cor do balão de preço<label class="sm" style="margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="pr_una" style="width:auto" ${propCor().una?'checked':''} onchange="propCorSet('una',this.checked?1:0)"> mesma cor em todos</label></b>
+    <div id="pr_cor"></div><div class="bar" style="margin:6px 0 0"><button type="button" class="btn g s" onclick="propCorSet('pad')">Voltar ao padrão (amarelo)</button></div></div>
+   <div class="prc"><b class="prh" style="display:flex;align-items:center;gap:8px">Quadro "Responda aqui"<label class="sm" style="margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" style="width:auto" ${propResp()?'checked':''} onchange="LS.set(PROP_RK(),this.checked?1:0);propRespUi();propPrev()"> mostrar</label></b>
+    <div id="pr_rq"><label for="pr_r1">Linha 1</label><input id="pr_r1" maxlength="60" value="${esc(k.r1)}" oninput="PR.r1=this.value;propPrev()"><label for="pr_r2" style="margin-top:6px">Linha 2</label><input id="pr_r2" maxlength="70" value="${esc(k.r2)}" oninput="PR.r2=this.value;propPrev()">
+    <div class="bar" style="margin:8px 0 0;flex-wrap:wrap"><button type="button" class="btn g s" onclick="propRespSet(propRespPadrao())">Usar meu contato</button><button type="button" class="btn g s" onclick="propRespSet(propRespLoja())">Usar contato da loja</button></div>
+    <label class="sm" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" style="width:auto" ${k.rSave?'checked':''} onchange="PR.rSave=this.checked"> Guardar como meu padrão</label></div></div>
+  </div>
+  <div class="prr"><p class="sm" style="margin:0 0 6px">Prévia</p><div class="prpv" id="pr_pv"><span class="sm">Montando…</span></div>
+   <p id="pr_m" class="sm" role="status" style="display:none;overflow-wrap:anywhere;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:8px 0 0"></p>
+   <div class="prbt"><button class="btn" onclick="propSend('img')">Imagem no WhatsApp</button><button class="btn g" onclick="propSend('pdf')">PDF no WhatsApp</button><button class="btn g" onclick="propSend('print')">Imprimir</button><button class="btn g" onclick="propSend('txt')">Copiar texto</button></div></div>
+  </div>`);
+  const bx=document.querySelector('#modal .box');if(bx)bx.classList.add('prbox');
+  propConds();propRespUi();propCorUi();propPrev()}
+function propConds(){const e=$('#pr_c');if(e)e.innerHTML=PR.conds.map((c,ix)=>propRow(c,ix)).join('')}
+function propRespUi(){const e=$('#pr_rq');if(e)e.style.display=propResp()?'':'none'}
+function propRespSet(t){PR.r1=t.r1;PR.r2=t.r2;const a=$('#pr_r1'),b=$('#pr_r2');if(a)a.value=t.r1;if(b)b.value=t.r2;propPrev()}
+function propFotoSel(){document.querySelectorAll('.prth[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===PR.foto||(b.dataset.u==='__own'&&PR.foto&&PR.foto.startsWith('data:'))));PR.saved=null;propPrev()}
+async function propFotoUp(inp){const f=inp.files&&inp.files[0];if(!f)return;const u=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+  PR.foto=(typeof mdJpeg==='function'?await mdJpeg(u,1400):null)||u;propDraw()}
+let prPvT=0,prPvN=0;
+function propPrev(){clearTimeout(prPvT);prPvT=setTimeout(async()=>{const box=$('#pr_pv');if(!box||!PR)return;const n=++prPvN;
+  try{const D=propDados();D.numero=(PR.saved&&PR.saved.numero)||null;const cv=await propImg(D);if(n!==prPvN||!$('#pr_pv'))return;
+    box.innerHTML='';const im=new Image();im.src=cv.toDataURL('image/jpeg',.8);im.alt='Prévia da proposta';box.appendChild(im)}catch(e){box.innerHTML='<span class="sm">Não consegui montar a prévia.</span>'}},450)}
+function propRow(c,ix){const f=propFalta(c),fora=f>0.009,ok=`<span class="${fora?'bad':''}" style="${fora?'':'color:var(--ok)'}">${fora?'⚠ abaixo da regra em '+R(f)+(ME.role==='admin'?'':' (precisa do administrador)'):'✓ na regra'}</span>`;
+  const inp=(campo,v,w,lab)=>`<input aria-label="${lab}" inputmode="${campo==='n'?'numeric':'decimal'}" style="width:${w}px;min-height:38px;padding:6px 8px" value="${campo==='n'?v:nBR(v)}" onchange="propSet(${ix},'${campo}',this.value)">`;
+  return`<div class="prrow2 ${c.on?'':'off'}"><label class="prck"><input type="checkbox" style="width:auto" ${c.on?'checked':''} onchange="PR.conds[${ix}].on=this.checked;PR.saved=null;propConds();propPrev()"> ${PROP_T[c.tipo]}</label>
+   <div class="prvals">${c.tipo==='avista'?inp('parcela',c.parcela,96,'Valor à vista'):`${c.tipo==='carne'?`<span class="sm">entrada</span>${inp('entrada',c.entrada||0,74,'Entrada')}`:''}${inp('n',c.n,48,'Parcelas')}<span>x</span>${inp('parcela',c.parcela,86,'Valor de cada')}`}</div>
+   <div class="sm prst">${c.on?`total <b>${R(propTot(c))}</b> · regra ${R(propMin(c.tipo))} · ${ok}`:'não vai na proposta'}${ix>2?` · <a href="#" onclick="PR.conds.splice(${ix},1);PR.saved=null;propConds();propPrev();return false">remover</a>`:''}</div></div>`}
 let prT=0;
 function propCliSug(){clearTimeout(prT);const v=($('#pr_n')||{}).value.trim(),box=$('#pr_cs');if(!box)return;
   if(v.length<3||navigator.onLine===false){box.innerHTML='';return}
@@ -2115,14 +2166,14 @@ function propSet(ix,campo,v){const c=PR.conds[ix];
   if(campo==='n'){c.n=v;const keep=+c.parcela;propRule(c);if(c.tipo==='avista')c.parcela=keep}
   else if(campo==='entrada'){c.entrada=Math.min(pNum(v),propMin(c.tipo));propRule(c)}
   else c.parcela=pNum(v);
-  PR.saved=null;propDraw()}
-function propAdd(t){PR.conds.push(propRule({tipo:t,n:t==='carne'?Math.min(maxInst(),10):Math.min(12,maxInst()),entrada:0,on:true}));PR.saved=null;propDraw()}
+  PR.saved=null;propConds();propPrev()}
+function propAdd(t){PR.conds.push(propRule({tipo:t,n:t==='carne'?Math.min(maxInst(),10):Math.min(12,maxInst()),entrada:0,on:true}));PR.saved=null;propConds();propPrev()}
 function propMsg(t){const m=$('#pr_m');if(m){m.textContent=t;m.style.display=t?'block':'none'}}
 function propDados(){const cc=cartCalc('avista'),on=PR.conds.filter(c=>c.on);
   const val=new Date();val.setDate(val.getDate()+(PR.dias||3));
   return{itens:cart.map(i=>{const p=P.find(x=>x.id===i.id)||{};return{id:i.id,name:p.name||'',qty:i.qty,price:unit(p,'avista'),price_card:unit(p,'cartao'),price_credit:unit(p,'crediario'),photo:pPhoto(p)}}),
     conds:on.map(c=>({tipo:c.tipo,n:c.n,entrada:+c.entrada||0,parcela:+c.parcela,total:propTot(c)})),totAv:cc.total,
-    nome:String(PR.nome||'').trim(),fone:String(PR.fone||'').trim(),valid:val.toISOString().slice(0,10)}}
+    nome:String(PR.nome||'').trim(),fone:String(PR.fone||'').trim(),valid:val.toISOString().slice(0,10),mainId:PR.mainId,foto:PR.foto,cor:propCor(),rOn:propResp(),r1:String(PR.r1||'').trim(),r2:String(PR.r2||'').trim()}}
 async function propPrep(){
   const on=PR.conds.filter(c=>c.on);if(!on.length){alert('Marque pelo menos uma forma de pagamento.');return null}
   if(on.some(c=>!(c.parcela>0)))return alert('Tem condição com valor zerado.'),null;
@@ -2130,11 +2181,12 @@ async function propPrep(){
   const sigA=JSON.stringify([D.conds,D.itens.map(i=>[i.id,i.qty])]);
   if(falta>0.009&&ME.role!=='admin'&&PR.auth!==sigA){
     if(navigator.onLine===false){alert('Valor abaixo da regra da loja precisa do administrador e de internet.');return null}
-    const ok=await askAdmin(falta);if(!ok)return null;PR.auth=sigA;propDraw()}
+    const ok=await askAdmin(falta);if(!ok)return null;PR.auth=sigA}
   if(!PR.saved||PR.saved.sig!==sig){
     PR.saved={sig,numero:null,id:null};
     if(navigator.onLine!==false){try{const{data,error}=await sb.rpc('pdv_proposta_salvar',{p:{customer_id:PR.cli,customer_name:D.nome,phone:D.fone,itens:D.itens,conds:D.conds,valid_until:D.valid}});if(!error&&data){PR.saved.numero=data.numero;PR.saved.id=data.id}}catch(e){}}
   }
+  if(PR.rSave&&D.rOn)LS.set(PROP_TK(),{r1:D.r1,r2:D.r2});
   D.numero=PR.saved.numero;return D}
 /* Foto para a proposta: tenta direto; se o site da foto não deixar (link de outro site), o servidor baixa e devolve */
 const propFotoCache=new Map();
@@ -2155,7 +2207,7 @@ async function propImg(D){ // estilo do catálogo: foto grande + preço na pílu
   const wrap=(t,font,max,lim)=>{g.font=font;const L=[];let c='';String(t).split(' ').forEach(w=>{const n=c?c+' '+w:w;if(g.measureText(n).width>max&&c){L.push(c);c=w}else c=n});if(c)L.push(c);return lim&&L.length>lim?[...L.slice(0,lim-1),L.slice(lim-1).join(' ').slice(0,40)+'…']:L};
   const img=propFoto;
   // produto principal = o de maior valor; os outros vão numa lista menor
-  const IT=D.itens.map((it,ix)=>({...it,ix})).sort((a,b)=>b.price*b.qty-a.price*a.qty),MAIN=IT[0],OUT=IT.slice(1,13);
+  const IT=D.itens.map((it,ix)=>({...it,ix})).sort((a,b)=>(b.id===D.mainId)-(a.id===D.mainId)||b.price*b.qty-a.price*a.qty),MAIN={...IT[0],photo:D.foto!==undefined?D.foto:IT[0].photo},OUT=IT.slice(1,13);
   const fotos=await Promise.all([MAIN,...OUT].map(i=>img(i.photo))),lg=await img(logoIcon()).then(x=>x||img('logo.jpg'));
   g.fillStyle=BG;g.fillRect(0,0,W,7000);
   // topo azul igual ao catálogo
@@ -2194,15 +2246,15 @@ async function propImg(D){ // estilo do catálogo: foto grande + preço na pílu
     rr(cx,y,cw,h,32);g.fillStyle=CARD;g.fill();
     g.font=`900 ${64*K}px ${F}`;let tw=g.measureText(v).width;g.font=`900 ${40*K}px ${F}`;const wp=pre?g.measureText(pre).width:0;
     let pw2=tw+wp+60;const maxP=cw-60-g.measureText(lab).width-40;let kk=1;if(pw2>maxP){kk=maxP/pw2;pw2=maxP}
-    rr(cx+30,y+30,pw2,96*K,24);g.fillStyle=AM;g.fill();
-    g.fillStyle='#1b1b1b';let x=cx+60*kk;if(pre){g.font=`900 ${40*K*kk}px ${F}`;g.fillText(pre,x,y+30+66*K);x+=wp*kk}g.font=`900 ${64*K*kk}px ${F}`;g.fillText(v,x,y+30+71*K);
+    const cc=PROP_CORES[(D.cor||{})[c.tipo]]||PROP_CORES[0];rr(cx+30,y+30,pw2,96*K,24);g.fillStyle=cc[0];g.fill();
+    g.fillStyle=cc[1];let x=cx+60*kk;if(pre){g.font=`900 ${40*K*kk}px ${F}`;g.fillText(pre,x,y+30+66*K);x+=wp*kk}g.font=`900 ${64*K*kk}px ${F}`;g.fillText(v,x,y+30+71*K);
     g.fillStyle='#fff';g.font=`600 ${36*K}px ${F}`;g.fillText(lab,cx+30+pw2+22,y+30+62*K);
     g.fillStyle=MU;fit(sub,28*K,'600',cw-60);g.fillText(sub,cx+30,y+h-22);y+=h+20});
   // contato do vendedor (botão verde como o "Chamar no WhatsApp" do catálogo)
   const vs=(typeof SEL==='function'?SEL():{})||{},vn=vs.name||ME.name||'',vf=fmtTel(vs.phone||co.whatsapp||co.phone||'');
-  g.textAlign='center';
-  if(propResp()){y+=10;rr(cx,y,cw,120,28);g.fillStyle='#25c46a';g.fill();g.fillStyle='#fff';fit('Responda aqui'+(vn?': '+vn:''),36,'800',cw-60);g.fillText('Responda aqui'+(vn?': '+vn:''),W/2,y+58);
-  g.font=`600 26px ${F}`;g.fillText(vf?'WhatsApp '+vf:'Responda esta mensagem',W/2,y+98);y+=170}else y+=50;g.fillStyle=MU;fit('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,24,'600',W-80);g.fillText('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,W/2,y);
+  g.textAlign='center';const r1=D.r1!=null?D.r1:'Responda aqui'+(vn?': '+vn:''),r2=D.r2!=null?D.r2:(vf?'WhatsApp '+vf:'');
+  if((D.rOn!=null?D.rOn:propResp())&&(r1||r2)){y+=10;const hh=r1&&r2?120:90;rr(cx,y,cw,hh,28);g.fillStyle='#25c46a';g.fill();g.fillStyle='#fff';
+   if(r1){fit(r1,36,'800',cw-60);g.fillText(r1,W/2,y+(r2?58:57))}if(r2){g.font=`600 26px ${F}`;fit(r2,26,'600',cw-60);g.fillText(r2,W/2,r1?y+98:y+55)}y+=hh+50}else y+=50;g.fillStyle=MU;fit('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,24,'600',W-80);g.fillText('Válida até '+fmtD(D.valid)+' · sujeita ao estoque · '+nome,W/2,y);
   if(co.cnpj){y+=36;g.font=`600 22px ${F}`;g.fillText('CNPJ '+docBR(co.cnpj),W/2,y)}
   g.textAlign='left';
   const H=y+50,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g2=cv.getContext('2d');g2.fillStyle=BG;g2.fillRect(0,0,W,H);g2.drawImage(cv0,0,0,W,H,0,0,W,H);return cv}
@@ -2221,7 +2273,7 @@ function propPdf(pages){
   const xr=len;str(`xref\n0 ${N+1}\n0000000000 65535 f \n`);for(let n=1;n<=N;n++)str(String(offs[n]).padStart(10,'0')+' 00000 n \n');
   str(`trailer\n<< /Size ${N+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 function propTxt(D){const co=CO||{},nm=String(D.nome||'').split(' ')[0];
-  return `*Proposta${D.numero?' nº '+D.numero:''} · ${co.trade_name||'MultMix'}*\n${nm?'Olá, '+nm+'! ':''}Segue a proposta:\n\n${D.itens.map(i=>`• ${i.qty>1?i.qty+'x ':''}${i.name} · ${R(i.price*i.qty)} à vista`).join('\n')}\n\n*Formas de pagamento*\n${D.conds.map(c=>(c.tipo==='avista'?'✅ À vista: ':c.tipo==='cartao'?'💳 Cartão: ':'📒 Carnê: ')+propLinha(c)+(c.tipo==='avista'?'':' (total '+R(c.total)+')')).join('\n')}\n\nVálida até ${fmtD(D.valid)}, sujeita ao estoque.`+(propResp()?`\nVendedor: ${ME.name||''}`:'')}
+  return `*Proposta${D.numero?' nº '+D.numero:''} · ${co.trade_name||'MultMix'}*\n${nm?'Olá, '+nm+'! ':''}Segue a proposta:\n\n${D.itens.map(i=>`• ${i.qty>1?i.qty+'x ':''}${i.name} · ${R(i.price*i.qty)} à vista`).join('\n')}\n\n*Formas de pagamento*\n${D.conds.map(c=>(c.tipo==='avista'?'✅ À vista: ':c.tipo==='cartao'?'💳 Cartão: ':'📒 Carnê: ')+propLinha(c)+(c.tipo==='avista'?'':' (total '+R(c.total)+')')).join('\n')}\n\nVálida até ${fmtD(D.valid)}, sujeita ao estoque.`+(D.rOn&&(D.r1||D.r2)?'\n'+[D.r1,D.r2].filter(Boolean).join(' · '):'')}
 const propArq=(D,ext)=>'proposta'+(D.numero?'-'+D.numero:'')+'.'+ext;
 async function propSend(modo){
   const D=await propPrep();if(!D)return;
