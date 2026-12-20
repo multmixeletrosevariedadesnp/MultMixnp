@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.104'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==="dark"||_t==="light"||_t==="graphite")document.documentElement.setAttribute("data-theme",_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute("data-acc",_a)}catch(e){}</script><script>window.APP_VERSION='1.95.106'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Sistema"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Sistema"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Sistema</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--ok:#12805c;--bad:#c4321f}
@@ -430,6 +430,19 @@ body.in.L-foco .fbtn{display:inline-block;background:rgba(255,255,255,.16);color
 body.in.L-foco .fbtn:hover{background:rgba(255,255,255,.28)}
 body.in.L-foco .sync{margin:0 0 0 auto;padding:0}
 body:not(.in) .fbtn{display:none!important}
+.fnk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}@media(max-width:760px){.fnk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fnk>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fnk span{display:block;font-size:12px;color:var(--mut)}.fnk b{display:block;font-size:22px}
+.fnsv{max-width:720px;margin:0 auto}
+.fncols{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.fncol{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:160px;max-height:640px;overflow-y:auto}.fncol.ov{outline:2px dashed var(--pri)}
+.fncol h4{margin:0 0 8px;padding:0 0 6px;border-bottom:3px solid;display:flex;justify-content:space-between;gap:6px;font-size:14px}.fncol h4 span{font-weight:400;font-size:12px;color:var(--mut)}
+.fncd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 9px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:grab}.fncd[draggable=false]{cursor:default}
+.fntg{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin:3px 0}.fntg.am{background:#fef3c7;color:#92400e}.fntg.rd{background:#fee2e2;color:#991b1b}
+.fnac{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center}.fnac select{max-width:110px;min-height:32px;padding:3px 6px;font-size:12px}
+.fnbt{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:900px){.fnbt{grid-template-columns:1fr}}.fnbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.fnbar i{display:block;height:100%;background:#b91c1c}
+.pcpromo{display:inline-block;background:#dcfce7;color:#14532d;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:4px}.pcpromo.fut{background:#fef3c7;color:#92400e}
+.pcpbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0}.pcpbox.on{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.18)}
+.pcfaixa{background:#dcfce7;color:#14532d;border:1px solid #86efac;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:14px;font-weight:700}
 </style>
 <style>a:not(.btn):not(.skip),a:not(.btn):not(.skip):visited{color:color-mix(in srgb,var(--pri) 55%,var(--ink));text-decoration:underline}a:not(.btn):not(.skip):hover{color:var(--ink)}</style><style id="mm-mobile">
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -2095,6 +2108,7 @@ function vEmp(){
   <div><label>Cartão: % em cima do à vista</label><input id="e_pc_card" type="number" step="0.1" value="${esc(PCFG().card)}" placeholder="ex.: 12"></div>
   <div><label>Carnê: % em cima do à vista</label><input id="e_pc_credit" type="number" step="0.1" value="${esc(PCFG().credit)}" placeholder="ex.: 30"></div>
   <div><label>Arredondar preços calculados</label><select id="e_pc_round">${[['none','Não arredondar (centavos)'],['90','Terminar em ,90 (ex.: 201,90)'],['int','Real inteiro para cima (ex.: 202,00)']].map(([k,l])=>`<option value="${k}" ${PCFG().round===k?'selected':''}>${l}</option>`).join('')}</select></div></div></div>
+  ${pcPromoUi()}
   ${pcCatUi()}
   <div style="margin:14px 0"><b>Preços mostrados no catálogo</b>
   <p class="sm" style="margin:2px 0 8px">Desmarque o que você não quer exibir aos clientes. Vale para todos os produtos. Para esconder só em um produto, deixe o preço dele em branco.</p>
@@ -2242,8 +2256,9 @@ function saveEmp(){
     const pc={mk:pcN($('#e_pc_mk').value),card:pcN($('#e_pc_card').value),credit:pcN($('#e_pc_credit').value),round:$('#e_pc_round').value};
     if([pc.mk,pc.card,pc.credit].some(x=>x!=null&&(x<0||x>1000)))return alert('Porcentagem fora do normal (0 a 1000%).');
     let cr;try{cr=pcCatRead()}catch(e){return alert(e.message)}
-    window.__pcMud=cr.mud;
-    if(pc.mk!=null||pc.card!=null||pc.credit!=null||pc.round!=='none'||Object.keys(cr.cats).length||'price_cfg' in CO())row.price_cfg={mk:pc.mk??'',card:pc.card??'',credit:pc.credit??'',round:pc.round,cats:cr.cats};
+    let pp;try{pp=pcPromoRead()}catch(e){return alert(e.message)}
+    window.__pcMud=cr.mud;window.__pcPromoAntes=PCFG().pest;
+    if(pc.mk!=null||pc.card!=null||pc.credit!=null||pc.round!=='none'||Object.keys(cr.cats).length||pp.on||'price_cfg' in CO())row.price_cfg={mk:pc.mk??'',card:pc.card??'',credit:pc.credit??'',round:pc.round,cats:cr.cats,promo:pp,pest:PCFG().pest};
   }
   const cm=+$('#e_cob_multa').value,cj=+$('#e_cob_juro').value,cc=+$('#e_cob_car').value;
   if(!(cm>=0&&cm<=COB_MAX.multa))return alert('A multa por atraso não pode passar de 2% (Código de Defesa do Consumidor).');
@@ -2265,7 +2280,9 @@ function saveEmp(){
     alert('Dados da empresa salvos.');render();
     const mud=window.__pcMud||[];window.__pcMud=[];
     if(mud.length){const ks=mud.map(catKey),ids=db.products.filter(p=>p.active!==false&&ks.includes(catKey(p.category))).map(p=>p.id);
-      if(ids.length&&confirm(`A margem mudou em: ${mud.join(', ')}.\n\nQuer ver os preços novos desses ${ids.length} produto(s) agora? (você confere antes de aplicar)`))pcLote(ids)}});
+      if(ids.length&&confirm(`A margem mudou em: ${mud.join(', ')}.\n\nQuer ver os preços novos desses ${ids.length} produto(s) agora? (você confere antes de aplicar)`))return pcLote(ids)}
+    {const k=pcPromoKey(),ant=PCFG().pest||'{}';if(k!==ant){const cs=pcPromoCats(ant,k),base=db.products.filter(p=>p.active!==false&&cs.includes(catKey(p.category)));
+      if(pcPlanParc(base).length)pcLoteParc(base,k==='{}'?'A promoção terminou ou foi desligada: os preços de cartão e carnê voltam ao normal.':'A promoção muda os preços de cartão e carnê destes produtos.');else pcPromoMarca()}}});
 }
 
 /* ========= UX: busca global, tema, estados vazios, menu "Mais" ========= */
@@ -2282,7 +2299,7 @@ function searchOpen(){
 }
 function searchRun(){
   const raw=($('#kq')||{}).value||'',q=norm(raw),qd=digits(raw),out=[];
-  const T=[['ini','Início'],['pdv','Nova venda'],['ped','Pedidos'],['cli','Clientes'],['car','Carnês'],['cob','Cobrança'],...(ADM()?[['bal','Balcão (PDV)'],['pts','Pontos de venda'],['prod','Produtos'],['cx','Caixa'],['pag','Contas a pagar'],['fis','Fiscal'],['rtc','IBS / CBS / IS'],['dfe','Notas recebidas'],['com','Comissões'],['aud','Auditoria'],['rel','Relatórios (PDF)'],['arte','Arte do produto'],['emp','Empresa'],['usr','Usuários']]:[])];
+  const T=[['ini','Início'],['pdv','Nova venda'],['ped','Pedidos'],['cli','Clientes'],['car','Carnês'],['cob','Cobrança'],...(ADM()?[['bal','Balcão (PDV)'],['pts','Pontos de venda'],['prod','Produtos'],['cx','Caixa'],['pag','Contas a pagar'],['fis','Fiscal'],['rtc','IBS / CBS / IS'],['dfe','Notas recebidas'],['com','Comissões'],['funil','Funil de vendas'],['aud','Auditoria'],['rel','Relatórios (PDF)'],['arte','Arte do produto'],['emp','Empresa'],['usr','Usuários']]:[])];
   const add=(g,t,sub,a)=>out.push({g,t,sub,a});
   T.filter(([v,l])=>!q||norm(l).includes(q)).slice(0,q?5:8).forEach(([v,l])=>add('Ir para',l,'',{k:'go',v}));
   if(q.length>=2||qd.length>=3){
@@ -2664,7 +2681,7 @@ function render(){
     h+=`<button onclick="searchOpen()" title="Buscar (Ctrl+K)">${ic('search')}<span>Buscar</span></button>`;
     h+=`<button onclick="ajudaOpen()" title="Ajuda (F1)">${ic('help')}<span>Ajuda</span></button>`;
     h+=grp('Vendas',item('pdv','Nova venda','cart')+item('ped','Pedidos'+(np?` <b class="bdg">${np}</b>`:''),'clipboard')+item('cli','Clientes','users')+item('car','Carnês','ticket')+item('cob','Cobrança'+(nc?` <b class="bdg" ${ncl?'style="background:var(--bad);color:#fff"':''}>${nc}</b>`:''),'chatcoin')+(ADM()?'':item('com','Minhas comissões','pct')));
-    if(ADM())h+=grp('Gestão',item('ini','Início','home')+item('bal','Balcão (PDV)'+(pevNew().length?` <b class="bdg" style="background:var(--bad);color:#fff">${pevNew().length}</b>`:''),'register')+item('pts','Pontos de venda','clipboard')+item('prod','Produtos','box')+item('cx','Caixa','drawer')+item('pag','Contas a pagar'+(np2?` <b class="bdg" ${np2l?'style="background:var(--bad);color:#fff"':''}>${np2}</b>`:''),'calpay')+item('fis','Fiscal','nfok')+item('rtc','IBS / CBS / IS','pctdoc')+item('dfe','Notas recebidas'+(dfePend()?` <b class="bdg">${dfePend()}</b>`:''),'docin')+item('com','Comissões','pct')+item('aud','Auditoria','history')+item('rel','Relatórios (PDF)','bars')+item('arte','Arte do produto','palette')+item('emp','Empresa','building')+item('usr','Usuários','userkey'));
+    if(ADM())h+=grp('Gestão',item('ini','Início','home')+item('bal','Balcão (PDV)'+(pevNew().length?` <b class="bdg" style="background:var(--bad);color:#fff">${pevNew().length}</b>`:''),'register')+item('pts','Pontos de venda','clipboard')+item('prod','Produtos','box')+item('cx','Caixa','drawer')+item('pag','Contas a pagar'+(np2?` <b class="bdg" ${np2l?'style="background:var(--bad);color:#fff"':''}>${np2}</b>`:''),'calpay')+item('fis','Fiscal','nfok')+item('rtc','IBS / CBS / IS','pctdoc')+item('dfe','Notas recebidas'+(dfePend()?` <b class="bdg">${dfePend()}</b>`:''),'docin')+item('com','Comissões','pct')+item('funil','Funil de vendas','bars')+item('aud','Auditoria','history')+item('rel','Relatórios (PDF)','bars')+item('arte','Arte do produto','palette')+item('emp','Empresa','building')+item('usr','Usuários','userkey'));
     h+=grp('Conta',(sb?`<button onclick="pwForm()">${ic('lock')}<span>Alterar senha</span></button><button onclick="mfaOpen()">${ic('shield')}<span>Verificação em 2 etapas</span></button>`:'')+`<button onclick="layoutOpen()" title="Layout do menu">${ic('brush')}<span>Aparência</span></button>`,'gconta');
     if(sb)h+=`<button class="out" onclick="logout()">${ic('logout')}<span>Sair</span></button>`;
   }
@@ -2685,7 +2702,7 @@ function render(){
     h=bell+item('ini','Início','home')+item('pdv','Venda','cart')+item('cli','Clientes','users')+(ADM()?item('fis','Fiscal','nfok'):'')+`<button onclick="moreOpen()">${ic('menu')}<span>Mais</span></button>`;
   }
   $('#nav').innerHTML=h;try{dkApply()}catch(e){}
-  ({dfe:vDfe,ini:vIni,prod:vProd,pdv:vPdv,ped:vPed,cli:vCli,car:vCar,cob:vCob,pag:vPag,cx:vCx,fis:vFis,emp:vEmp,usr:vUsr,com:vCom,aud:vAud,bal:vBal,pts:vPts,rel:vRel,rtc:vRtc,arte:vArte,login:vLogin}[view]||vPdv)();
+  ({dfe:vDfe,ini:vIni,prod:vProd,pdv:vPdv,ped:vPed,cli:vCli,car:vCar,cob:vCob,pag:vPag,cx:vCx,fis:vFis,emp:vEmp,usr:vUsr,com:vCom,aud:vAud,bal:vBal,pts:vPts,rel:vRel,funil:vFunil,rtc:vRtc,arte:vArte,login:vLogin}[view]||vPdv)();try{pcFaixa()}catch(e){}
 }
 
 const prices=p=>({cash:+p.price_cash,card:+(p.price_card||p.price_cash),cred:+(p.price_credit||p.price_card||p.price_cash)});
@@ -3219,26 +3236,93 @@ function prodMarg(){
   el.innerHTML=`<div class="prices">${L||'<p class="sm">Digite o preço de venda para ver a margem.</p>'}</div>`;
 }
 /* ===== Preços automáticos por porcentagem: só PREENCHEM os três preços (à vista, cartão, carnê); venda e nota usam os preços como sempre ===== */
-const PCFG=()=>{const c=CO().price_cfg||{};return{mk:c.mk??'',card:c.card??'',credit:c.credit??'',round:['none','90','int'].includes(c.round)?c.round:'none',cats:(c.cats&&typeof c.cats==='object')?c.cats:{}}};
+const PCFG=()=>{const c=CO().price_cfg||{};return{mk:c.mk??'',card:c.card??'',credit:c.credit??'',round:['none','90','int'].includes(c.round)?c.round:'none',cats:(c.cats&&typeof c.cats==='object')?c.cats:{},promo:(c.promo&&typeof c.promo==='object')?c.promo:{},pest:c.pest||''}};
 function pcCatUi(){
   const d=PCFG(),n={};db.products.forEach(p=>{const c=String(p.category||'').trim();if(c)n[c]=(n[c]||0)+1});
-  const L=cats();
+  const L=cats(),hj=ld(now()),sel=(cl,i,m,pc,lab)=>`<select class="${cl}" data-i="${i}" style="max-width:150px;min-height:34px;padding:4px 6px" onchange="this.nextElementSibling.style.display=this.value==='p'?'':'none'"><option value="n" ${!m||m==='n'?'selected':''}>Normal${lab}</option><option value="z" ${m==='z'?'selected':''}>Sem acréscimo</option><option value="p" ${m==='p'?'selected':''}>Outra %</option></select><input type="number" class="${cl}p" data-i="${i}" step="0.1" min="0" style="max-width:70px;min-height:34px;padding:4px 6px;${m==='p'?'':'display:none'}" value="${pc??''}" placeholder="%">`;
   return`<div style="margin:14px 0"><b>Margem por categoria</b>
-  <p class="sm" style="margin:2px 0 8px">Marque <b>Ativa</b> e digite a margem para a categoria ter a sua própria porcentagem sobre o custo (ex.: Áudio e vídeo 60%). Desmarcada, a categoria usa a margem padrão acima (${d.mk===''?'—':d.mk+'%'}). Cartão e carnê continuam com as % de cima, sempre em cima do à vista.</p>
-  ${L.length?`<div class="tw" style="max-height:340px;overflow:auto"><table><tr><th>Categoria</th><th>Produtos</th><th>Ativa</th><th>Margem (%)</th></tr>${L.map((c,i)=>{const r=d.cats[catKey(c)]||{};return`<tr><td>${esc(c)}</td><td>${n[c]||0}</td>
+  <p class="sm" style="margin:2px 0 8px">Marque <b>Ativa</b> e digite a margem para a categoria ter a sua própria porcentagem sobre o custo (ex.: Áudio e vídeo 60%). Desmarcada, a categoria usa a margem padrão acima (${d.mk===''?'—':d.mk+'%'}). Em <b>Cartão</b> e <b>Carnê</b> dá para fazer promoção só na categoria: <b>Sem acréscimo</b> (igual ao à vista) ou <b>Outra %</b>, com data para acabar.</p>
+  ${L.length?`<div class="tw" style="max-height:380px;overflow:auto"><table><tr><th>Categoria</th><th>Produtos</th><th>Ativa</th><th>Margem (%)</th><th>Cartão</th><th>Carnê</th><th>Promoção até</th></tr>${L.map((c,i)=>{const r=d.cats[catKey(c)]||{},pa=pcCatPromoOn(r,hj);return`<tr><td>${esc(c)}${pa?' <span class="pcpromo">promo</span>':''}</td><td>${n[c]||0}</td>
   <td><input type="checkbox" class="pcc_on" data-i="${i}" style="width:22px;height:22px" ${r.on?'checked':''} onchange="this.closest('tr').querySelector('.pcc_mk').disabled=!this.checked"></td>
-  <td><input type="number" class="pcc_mk" data-i="${i}" step="0.1" style="max-width:110px" value="${r.mk??''}" placeholder="${d.mk===''?'ex.: 60':d.mk}" ${r.on?'':'disabled'}></td></tr>`}).join('')}</table></div>`:'<p class="sm">Cadastre categorias nos produtos para usar esta opção.</p>'}</div>`;
+  <td><input type="number" class="pcc_mk" data-i="${i}" step="0.1" style="max-width:110px" value="${r.mk??''}" placeholder="${d.mk===''?'ex.: 60':d.mk}" ${r.on?'':'disabled'}></td>
+  <td style="white-space:nowrap">${sel('pcc_cm',i,r.cm,r.cp,d.card===''?'':' (+'+d.card+'%)')}</td><td style="white-space:nowrap">${sel('pcc_km',i,r.km,r.kp,d.credit===''?'':' (+'+d.credit+'%)')}</td>
+  <td><input type="date" class="pcc_fim" data-i="${i}" style="max-width:150px;min-height:34px;padding:4px 6px" value="${r.fim||''}"></td></tr>`}).join('')}</table></div>`:'<p class="sm">Cadastre categorias nos produtos para usar esta opção.</p>'}</div>`;
 }
 function pcCatRead(){ // lê a tabela da Empresa; devolve {cats, mudou:[nomes]}
   const L=cats(),old=PCFG().cats,out={},mud=[];
   document.querySelectorAll('.pcc_on').forEach(cb=>{const c=L[+cb.dataset.i],mk=pcN(document.querySelector('.pcc_mk[data-i="'+cb.dataset.i+'"]').value);
     if(cb.checked&&mk==null)throw new Error('Digite a margem da categoria "'+c+'" ou desmarque Ativa.');
     if(mk!=null&&(mk<0||mk>1000))throw new Error('Margem fora do normal em "'+c+'" (0 a 1000%).');
-    const k=catKey(c),o=old[k]||{};if(cb.checked||mk!=null)out[k]={on:cb.checked,mk:mk??''};
+    const i=cb.dataset.i,q=c2=>document.querySelector(c2+'[data-i="'+i+'"]'),cm=(q('.pcc_cm')||{}).value||'n',km=(q('.pcc_km')||{}).value||'n',cp=pcN((q('.pcc_cmp')||{}).value),kp=pcN((q('.pcc_kmp')||{}).value),fim=(q('.pcc_fim')||{}).value||'';
+    if(cm==='p'&&(cp==null||cp<0||cp>1000))throw new Error('Digite a % do cartão na categoria "'+c+'".');
+    if(km==='p'&&(kp==null||kp<0||kp>1000))throw new Error('Digite a % do carnê na categoria "'+c+'".');
+    const pr=cm!=='n'||km!=='n'?{cm,km,cp:cm==='p'?cp:'',kp:km==='p'?kp:'',fim}:{};
+    const k=catKey(c),o=old[k]||{};if(cb.checked||mk!=null||pr.cm)out[k]={on:cb.checked,mk:mk??'',...pr};
     const antes=o.on&&pcN(o.mk)!=null?+o.mk:null,dep=cb.checked?mk:null;if(antes!==dep)mud.push(c)});
   Object.keys(old).forEach(k=>{if(!(k in out)&&!L.some(c=>catKey(c)===k))out[k]=old[k]}); // categoria sem produto hoje: mantém a regra
   return{cats:out,mud};
 }
+
+/* ===== Promoção de cartão e carnê (loja toda ou por categoria), com data para acabar ===== */
+function pcCatPromoOn(r,hj){return!!(r&&(r.cm&&r.cm!=='n'||r.km&&r.km!=='n')&&(!r.fim||(hj||ld(now()))<=r.fim))}
+function pcLojaPromoOn(pr,hj){hj=hj||ld(now());return!!(pr&&pr.on&&((pr.cm&&pr.cm!=='n')||(pr.km&&pr.km!=='n'))&&(!pr.ini||hj>=pr.ini)&&(!pr.fim||hj<=pr.fim))}
+function pcPromoPct(cat,kind,hj){ // kind 'card'|'credit' → % da promoção, ou null se não tem promoção valendo
+  const d=PCFG(),r=d.cats[catKey(cat)],mk=kind==='card'?'cm':'km',pk=kind==='card'?'cp':'kp';
+  if(pcCatPromoOn(r,hj)&&r[mk]&&r[mk]!=='n')return r[mk]==='z'?0:pcN(r[pk]);
+  const pr=d.promo;if(pcLojaPromoOn(pr,hj)&&pr[mk]&&pr[mk]!=='n'&&(!pr.cats||!pr.cats.length||pr.cats.includes(catKey(cat))))return pr[mk]==='z'?0:pcN(pr[pk]);
+  return null}
+function pcPromoKey(hj){const o={},cs=[...new Set(db.products.map(p=>catKey(p.category)))].sort();cs.forEach(k=>{const a=pcPromoPct(k,'card',hj),b=pcPromoPct(k,'credit',hj);if(a!=null||b!=null)o[k]=[a,b]});return JSON.stringify(o)}
+function pcPromoCats(k1,k2){const a=JSON.parse(k1||'{}'),b=JSON.parse(k2||'{}');return[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))}
+function pcPlanParc(base){ // só cartão e carnê, em cima do à vista atual (promoção liga/desliga); não mexe no % guardado do produto
+  const d=PCFG(),r=d.round,L=[];
+  for(const p of base){const cash=+p.price_cash||0;if(!(cash>0))continue;const n={};
+    const pa=pcPromoPct(p.category,'card'),pb=pcPromoPct(p.category,'credit');
+    const pc=pa!=null?pa:(p.pct_card!=null?+p.pct_card:pcN(d.card)),pr=pb!=null?pb:(p.pct_credit!=null?+p.pct_credit:pcN(d.credit));
+    if(pc!=null&&+p.price_card>0){const v=pcRound(cash*(1+pc/100),r);if(Math.abs(v-(+p.price_card||0))>0.004)n.price_card=v}
+    if(pr!=null&&+p.price_credit>0){const v=pcRound(cash*(1+pr/100),r);if(Math.abs(v-(+p.price_credit||0))>0.004)n.price_credit=v}
+    if(Object.keys(n).length)L.push({p,n})}
+  return L}
+function pcPromoMarca(){ // guarda no cadastro da empresa qual promoção já está nos preços
+  const k=pcPromoKey(),c=CO();if((c.price_cfg||{}).pest===k)return;put('company',{...c,price_cfg:{...(c.price_cfg||{}),pest:k}})}
+let pcTickT=0;
+function pcPromoTick(){ // começa/termina sozinha: quando o dia muda o estado da promoção, ajusta os preços
+  if(!ADM()||!db.products.length||!CO().id)return;if(Date.now()-pcTickT<60000)return;pcTickT=Date.now();
+  const k=pcPromoKey(),ant=PCFG().pest;if(k===ant)return;
+  if(ant===''&&k==='{}')return pcPromoMarca();
+  const cs=pcPromoCats(ant,k),base=db.products.filter(p=>p.active!==false&&cs.includes(catKey(p.category))),L=pcPlanParc(base);
+  L.forEach(({p,n})=>put('products',{...p,...n}));pcPromoMarca();
+  if(L.length){const liga=k!=='{}'&&Object.keys(JSON.parse(k)).length>=Object.keys(JSON.parse(ant||'{}')).length;
+    try{avisoToast((liga?'Promoção de cartão/carnê começou':'Promoção de cartão/carnê terminou')+': '+L.length+' preço(s) atualizado(s).')}catch(e){}}}
+setInterval(()=>{try{pcPromoTick()}catch(e){}},10*60*1000);setTimeout(()=>{try{pcPromoTick()}catch(e){}},20000);
+function pcFaixa(){if(!['ini','pdv','prod','emp'].includes(view))return;const t=pcPromoTexto();if(!t.length)return;const a=$('#app');if(!a||a.querySelector('.pcfaixa'))return;a.insertAdjacentHTML('afterbegin',`<div class="pcfaixa">🏷️ Promoção valendo: ${t.map(esc).join(' · ')}</div>`)}
+function pcPromoTexto(hj){const d=PCFG(),pr=d.promo,o=[];hj=hj||ld(now());const t=(m,p,n)=>m==='z'?n+' sem acréscimo':n+' só +'+pcFmt(+p)+'%';
+  if(pcLojaPromoOn(pr,hj)){const x=[pr.cm&&pr.cm!=='n'?t(pr.cm,pr.cp,'cartão'):'',pr.km&&pr.km!=='n'?t(pr.km,pr.kp,'carnê'):''].filter(Boolean).join(' e ');o.push(x+(pr.cats&&pr.cats.length?' em '+pr.cats.length+' categoria(s)':' na loja toda')+(pr.fim?' até '+fmtD(pr.fim).slice(0,5):''))}
+  cats().forEach(c=>{const r=d.cats[catKey(c)];if(pcCatPromoOn(r,hj)){const x=[r.cm&&r.cm!=='n'?t(r.cm,r.cp,'cartão'):'',r.km&&r.km!=='n'?t(r.km,r.kp,'carnê'):''].filter(Boolean).join(' e ');o.push(c+': '+x+(r.fim?' até '+fmtD(r.fim).slice(0,5):''))}});
+  return o}
+function pcPromoUi(){const d=PCFG(),pr=d.promo||{},hj=ld(now()),L=cats(),ativa=pcLojaPromoOn(pr,hj),fut=pr.on&&pr.ini&&hj<pr.ini;
+  const sel=(id,m,pc,lab)=>`<select id="${id}" style="max-width:280px" onchange="$('#${id}p').style.display=this.value==='p'?'':'none'"><option value="z" ${m==='z'?'selected':''}>Sem acréscimo</option><option value="p" ${m==='p'?'selected':''}>Acréscimo menor</option><option value="n" ${!m||m==='n'?'selected':''}>Normal${lab}</option></select><input type="number" id="${id}p" step="0.1" min="0" style="max-width:90px;${m==='p'?'':'display:none'}" value="${pc??''}" placeholder="%">`;
+  const per=pr.per||'sem';
+  return`<div class="pcpbox ${ativa?'on':''}"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>Promoção da loja</b>${ativa?'<span class="pcpromo">ativa</span>':fut?'<span class="pcpromo fut">agendada</span>':''}
+   <label style="margin-left:auto;display:flex;gap:6px;align-items:center"><input type="checkbox" id="pp_on" style="width:auto" ${pr.on?'checked':''}> ligada</label></div>
+  <p class="sm" style="margin:2px 0 8px">Tira ou diminui o acréscimo do cartão e do carnê por um tempo. A margem e o preço à vista não mudam. No fim, os preços voltam sozinhos ao normal.</p>
+  <div class="f" style="margin:0"><div><label>Cartão</label><div style="display:flex;gap:6px">${sel('pp_cm',pr.cm||'z',pr.cp,d.card===''?'':' (+'+d.card+'%)')}</div></div>
+   <div><label>Carnê</label><div style="display:flex;gap:6px">${sel('pp_km',pr.km||'n',pr.kp,d.credit===''?'':' (+'+d.credit+'%)')}</div></div>
+   <div class="w"><label>Quando</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="pp_per" style="max-width:220px" onchange="$('#pp_dts').style.display=this.value==='per'?'flex':'none'">${[['hoje','Só hoje'],['sem','Esta semana'],['per','De … até …']].map(([k,l])=>`<option value="${k}" ${per===k?'selected':''}>${l}</option>`).join('')}</select>
+    <span id="pp_dts" style="display:${per==='per'?'flex':'none'};gap:6px;align-items:center"><input type="date" id="pp_ini" style="max-width:160px" value="${pr.ini||hj}"> até <input type="date" id="pp_fim" style="max-width:160px" value="${pr.fim||''}"></span></div></div>
+   <div class="w"><label>Onde</label><select id="pp_onde" style="max-width:260px" onchange="$('#pp_cats').style.display=this.value==='cat'?'':'none'"><option value="all" ${pr.cats&&pr.cats.length?'':'selected'}>Todas as categorias</option><option value="cat" ${pr.cats&&pr.cats.length?'selected':''}>Escolher categorias…</option></select>
+    <div id="pp_cats" style="display:${pr.cats&&pr.cats.length?'':'none'};margin-top:6px;max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px">${L.map(c=>`<label style="display:flex;gap:6px;align-items:center;margin:3px 0"><input type="checkbox" class="pp_cat" value="${esc(catKey(c))}" style="width:auto" ${(pr.cats||[]).includes(catKey(c))?'checked':''}> ${esc(c)}</label>`).join('')||'<span class="sm">Sem categorias cadastradas.</span>'}</div></div>
+   <div class="w"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pp_selo" style="width:auto" ${pr.selo!==false?'checked':''}> Mostrar selo da promoção no PDV e no catálogo</label></div></div>
+  ${ativa?`<p class="sm" style="margin:8px 0 0;color:var(--ok)">✓ Valendo ${pr.fim?'até '+fmtD(pr.fim):'sem data para acabar'}.</p>`:fut?`<p class="sm" style="margin:8px 0 0">Começa em ${fmtD(pr.ini)}.</p>`:''}</div>`}
+function pcPromoRead(){const g=id=>$('#'+id);if(!g('pp_on'))return PCFG().promo;const hj=ld(now()),per=(g('pp_per')||{}).value||'sem';
+  const cm=g('pp_cm').value,km=g('pp_km').value,cp=pcN(g('pp_cmp').value),kp=pcN(g('pp_kmp').value);
+  if(g('pp_on').checked&&cm==='n'&&km==='n')throw new Error('Na promoção da loja, escolha "Sem acréscimo" ou "Acréscimo menor" no cartão ou no carnê.');
+  if(cm==='p'&&(cp==null||cp<0||cp>1000))throw new Error('Digite a % do cartão na promoção da loja.');
+  if(km==='p'&&(kp==null||kp<0||kp>1000))throw new Error('Digite a % do carnê na promoção da loja.');
+  let ini=hj,fim=hj;if(per==='sem'){const d=new Date();const dom=new Date(d);dom.setDate(d.getDate()+((7-d.getDay())%7));fim=ld(dom.toISOString())}
+  else if(per==='per'){ini=g('pp_ini').value||hj;fim=g('pp_fim').value||'';if(fim&&fim<ini)throw new Error('Na promoção da loja, a data final é antes da inicial.')}
+  const cs=g('pp_onde').value==='cat'?[...document.querySelectorAll('.pp_cat:checked')].map(x=>x.value):[];
+  if(g('pp_on').checked&&g('pp_onde').value==='cat'&&!cs.length)throw new Error('Marque ao menos uma categoria na promoção da loja.');
+  return{on:g('pp_on').checked,cm,km,cp:cm==='p'?cp:'',kp:km==='p'?kp:'',per,ini,fim,cats:cs,selo:g('pp_selo').checked}}
 const catKey=c=>String(c||'').trim().toLowerCase();
 function catRule(cat){const r=PCFG().cats[catKey(cat)];return r&&r.on&&pcN(r.mk)!=null?r:null} // margem da categoria, só se estiver ativa
 function catMk(cat){const r=catRule(cat);return r?+r.mk:pcN(PCFG().mk)} // margem que vale para a categoria (ou o padrão da loja)
@@ -3305,8 +3389,9 @@ function pcPlan(){
     const cr=$('#pl_catr')&&$('#pl_catr').checked?catRule(p.category):null,mk=cr?+cr.mk:def?pcN(d.mk):(p.mk_cash!=null?+p.mk_cash:catMk(p.category)),pc=def?pcN(d.card):(p.pct_card!=null?+p.pct_card:pcN(d.card)),pr=def?pcN(d.credit):(p.pct_credit!=null?+p.pct_credit:pcN(d.credit));
     let cash=+p.price_cash||0;const n={};
     if($('#pl_cash').checked&&+p.cost>0&&mk!=null){const v=pcRound(+p.cost*(1+mk/100),r);if(Math.abs(v-cash)>0.004){n.price_cash=v;n.mk_cash=mk}cash=v}
-    if($('#pl_card').checked&&cash>0&&pc!=null&&+p.price_card>0){const v=pcRound(cash*(1+pc/100),r);if(Math.abs(v-(+p.price_card||0))>0.004){n.price_card=v;n.pct_card=pc}}
-    if($('#pl_cred').checked&&cash>0&&pr!=null&&+p.price_credit>0){const v=pcRound(cash*(1+pr/100),r);if(Math.abs(v-(+p.price_credit||0))>0.004){n.price_credit=v;n.pct_credit=pr}}
+    const xa=pcPromoPct(p.category,'card'),xb=pcPromoPct(p.category,'credit'),pc2=xa!=null?xa:pc,pr2=xb!=null?xb:pr; // promoção valendo: usa a % dela sem gravar no produto
+    if($('#pl_card').checked&&cash>0&&pc2!=null&&+p.price_card>0){const v=pcRound(cash*(1+pc2/100),r);if(Math.abs(v-(+p.price_card||0))>0.004){n.price_card=v;if(xa==null)n.pct_card=pc}}
+    if($('#pl_cred').checked&&cash>0&&pr2!=null&&+p.price_credit>0){const v=pcRound(cash*(1+pr2/100),r);if(Math.abs(v-(+p.price_credit||0))>0.004){n.price_credit=v;if(xb==null)n.pct_credit=pr}}
     if(Object.keys(n).some(k=>k.startsWith('price_')))L.push({p,n});
   }
   return L;
@@ -3322,6 +3407,11 @@ function pcLoteOk(){
   L.forEach(({p,n})=>put('products',{...p,...n}));
   closeM();render();alert(`${L.length} produto(s) com preço atualizado.`);
 }
+function pcLoteParc(base,msg){const L=pcPlanParc(base);window.__PCP=base;
+  modal(`<h2>Promoção de cartão e carnê</h2><p class="sm">${esc(msg)} Nada muda até você confirmar. Se fechar, o sistema aplica sozinho na próxima verificação.</p>
+  <div class="tw" style="max-height:50vh;overflow:auto"><table><tr><th>Produto</th><th>À vista</th><th>Cartão</th><th>Carnê</th></tr>${L.slice(0,300).map(({p,n})=>{const f=k=>n[k]!=null?`<s class="sm">${R(+p[k])}</s> <b>${R(n[k])}</b>`:(+p[k]>0?R(+p[k]):'—');return`<tr><td>${esc(p.name)}</td><td>${R(+p.price_cash)}</td><td>${f('price_card')}</td><td>${f('price_credit')}</td></tr>`}).join('')}</table></div>${L.length>300?`<p class="sm">+${L.length-300} produto(s)</p>`:''}
+  <div class="bar"><button class="btn" onclick="pcLoteParcOk()">Aplicar em ${L.length} produto(s)</button><button class="btn g" onclick="closeM()">Fechar</button></div>`)}
+function pcLoteParcOk(){const L=pcPlanParc(window.__PCP||[]);L.forEach(({p,n})=>put('products',{...p,...n}));pcPromoMarca();closeM();render();alert(L.length+' produto(s) com preço de cartão/carnê atualizado.')}
 function pcXml(){const ids=[...new Set(window.XCOST||[])];window.XCOST=[];if(ids.length&&confirm(`${ids.length} produto(s) ficaram com custo novo. Quer ver os preços sugeridos pelas porcentagens? (você confirma antes de mudar)`))pcLote(ids)}
 async function upload(inp){
   const ta=$('#f_photos');
@@ -5724,7 +5814,7 @@ function deskBuild(wc,nAv){
   const d=deskGet(),co=CO(),nome=co.trade_name||co.legal_name||'',img=wc?'':'background-image:linear-gradient(135deg,color-mix(in srgb,var(--pri) 20%,var(--bg)),var(--bg))';
   if(d.app&&ADM()){
     const nb=NN(),late=db.installments.filter(i=>!i.paid_at&&!i.canceled_at&&String(i.due_date).slice(0,10)<ld(now())).length;
-    const T=[['pdv','Nova venda','cart'],['cli','Clientes','users'],['prod','Produtos','box'],['ped','Pedidos','clipboard',nb],['car','Carnês','ticket'],['cob','Cobrança','chatcoin',late],['cx','Caixa','drawer'],['pag','Contas a pagar','calpay'],['fis','Fiscal','nfok'],['bal','Balcão (PDV)','register'],['rel','Relatórios','bars'],['*busca','Buscar','search'],['*ajuda','Ajuda','help']];
+    const T=[['pdv','Nova venda','cart'],['cli','Clientes','users'],['prod','Produtos','box'],['ped','Pedidos','clipboard',nb],['car','Carnês','ticket'],['cob','Cobrança','chatcoin',late],['cx','Caixa','drawer'],['pag','Contas a pagar','calpay'],['fis','Fiscal','nfok'],['bal','Balcão (PDV)','register'],['funil','Funil de vendas','bars'],['rel','Relatórios','bars'],['*busca','Buscar','search'],['*ajuda','Ajuda','help']];
     $('#app').innerHTML=`<div class="appin"><div class="apban ${wc?'':'nw'}" style="${wc||img}"><button type="button" class="dkp" onclick="wallMenu()" aria-label="Aparência do Início">⚙ Aparência</button>${d.aviso&&nAv?`<button type="button" class="dkv" onclick="deskAv()">🔔 ${nAv} pendência(s)</button>`:''}</div>
     ${d.rel?`<div class="aprow"><div class="dkt" id="dkT"></div><div class="dkd" id="dkD"></div></div>`:''}
     <div class="agrid">${T.map(([v,l,i,b])=>`<button type="button" class="atile" onclick="${v[0]==='*'?(v==='*busca'?'searchOpen()':'ajudaOpen()'):`go('${v}')`}">${ic(i)}<span>${l}</span>${b?`<b class="bdg">${b}</b>`:''}</button>`).join('')}</div></div>`;
@@ -7183,6 +7273,80 @@ function relHtml(d,forPdf){
   return`<table class="rt"><thead><tr>${d.head.map((h,i)=>`<th${al(i)}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody>
   ${(G||d.rows.length)?`<tfoot><tr>${d.foot.map((c,i)=>`<td${al(i)}><b>${esc(c)}</b></td>`).join('')}</tr></tfoot>`:''}</table>`;
 }
+/* ===== Funil de vendas (propostas do PDV) — só lê as propostas; SQL v65 ===== */
+const FN={per:'mes',vend:'',L:null,prev:null,err:'',busy:false,k:''};
+const FN_MOT=['Achou mais barato','Desistiu da compra','Sem estoque','Crédito não aprovado','Não respondeu','Outro'];
+const FN_ET=[['enviada','Enviada','#1d4ed8'],['negociando','Negociando','#0f766e'],['vendida','Vendida','#15803d'],['perdida','Perdida','#b91c1c']];
+function fnRange(per){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),iso=x=>ld(x.toISOString());
+  if(per==='7d'){const a=new Date(d);a.setDate(a.getDate()-6);const b=new Date(a);b.setDate(b.getDate()-7);return{a:iso(a),b:iso(d),pa:iso(b)}}
+  if(per==='mp')return{a:iso(new Date(y,m-1,1)),b:iso(new Date(y,m,0)),pa:iso(new Date(y,m-2,1))};
+  if(per==='90d'){const a=new Date(d);a.setDate(a.getDate()-89);const b=new Date(a);b.setDate(b.getDate()-90);return{a:iso(a),b:iso(d),pa:iso(b)}}
+  return{a:iso(new Date(y,m,1)),b:iso(d),pa:iso(new Date(y,m-1,1))}}
+function fnEt(x){if(x.status==='vendida')return'vendida';if(x.status==='cancelada')return'perdida';if(x.valid_until&&x.valid_until<ld(now()))return'perdida';return x.etapa==='negociando'?'negociando':'enviada'}
+function fnMot(x){return x.status==='aberta'&&x.valid_until&&x.valid_until<ld(now())?'Venceu sem resposta':(x.motivo||'')}
+function fnVal(x){return(x.itens||[]).reduce((t,i)=>t+(+i.price||0)*(+i.qty||1),0)}
+async function fnLoad(force){const r=fnRange(FN.per),k=FN.per;if(!force&&FN.L&&FN.k===k)return;FN.busy=true;FN.err='';
+  try{const{data,error}=await sb.from('propostas').select('*').gte('created_at',r.pa+'T00:00:00').order('created_at',{ascending:false}).limit(3000);
+    if(error)throw error;const A=data||[],ini=r.a+'T00:00:00';FN.L=A.filter(x=>x.created_at>=ini);FN.prev=A.filter(x=>x.created_at<ini);FN.k=k}
+  catch(e){FN.err=/propostas|relation|does not exist/i.test(e.message||'')?'Falta rodar a atualização do banco (supabase-v63.sql e supabase-v65.sql).':(e.message||String(e));FN.L=[];FN.prev=[]}
+  FN.busy=false;if(view==='funil')vFunil()}
+function vFunil(){
+  if(!ADM()){$('#app').innerHTML='<div class="box"><p>Somente o administrador vê o funil de vendas.</p></div>';return}
+  if(!FN.L){$('#app').innerHTML='<div class="box"><h2>Funil de vendas</h2><p class="sm">Carregando propostas…</p></div>';fnLoad();return}
+  const vend=[...new Set([...FN.L,...FN.prev].map(x=>x.seller_name||'—'))].sort(),F=x=>!FN.vend||(x.seller_name||'—')===FN.vend;
+  const L=FN.L.filter(F),P=FN.prev.filter(F),cnt=(A,e)=>A.filter(x=>fnEt(x)===e),sum=A=>A.reduce((t,x)=>t+fnVal(x),0);
+  const vd=cnt(L,'vendida'),ng=cnt(L,'negociando'),pd=cnt(L,'perdida'),conv=L.length?vd.length/L.length:0,pconv=P.length?cnt(P,'vendida').length/P.length:null;
+  const tf=vd.filter(x=>x.vendida_at).map(x=>(new Date(x.vendida_at)-new Date(x.created_at))/864e5),tmed=tf.length?tf.reduce((a,b)=>a+b,0)/tf.length:null;
+  const pct=v=>Math.round(v*100)+'%',n1=v=>v.toFixed(1).replace('.',',');
+  const lv=[['Enviadas',L.length,sum(L),'100%','#1d4ed8'],['Responderam / negociando',ng.length+vd.length,sum(ng)+sum(vd),L.length?pct((ng.length+vd.length)/L.length):'—','#0f766e'],['Vendidas',vd.length,sum(vd),L.length?pct(conv):'—','#15803d']];
+  const svg=`<svg viewBox="0 0 680 196" width="100%" role="img" aria-label="Funil de vendas"><title>Funil de vendas</title>${lv.map((l,i)=>{const t=i*62,x0=40+i*54,x1=640-i*54,b=t+56;return`<path d="M${x0} ${t} H${x1} L${x1-50} ${b} H${x0+50} Z" fill="${l[4]}" opacity=".92"/><text x="340" y="${t+25}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">${l[0]} · ${l[1]} · ${R(l[2])}</text><text x="340" y="${t+45}" text-anchor="middle" fill="#fff" font-size="12" opacity=".9">${l[3]}</text>`}).join('')}</svg>`;
+  const hoje=ld(now()),am=new Date();am.setDate(am.getDate()+1);const amanha=ld(am.toISOString());
+  const card=x=>{const e=fnEt(x),ab=e==='enviada'||e==='negociando',mp=(x.itens||[])[0]||{},vence=ab&&x.valid_until&&(x.valid_until===hoje||x.valid_until===amanha),dias=Math.max(0,Math.floor((Date.now()-new Date(x.created_at))/864e5));
+    return`<div class="fncd" draggable="${ab?'true':'false'}" ondragstart="event.dataTransfer.setData('text','${x.id}')" data-id="${x.id}">
+    <b>Nº ${x.numero} · ${esc(x.customer_name||'sem nome')}</b><div>${esc((mp.name||'').slice(0,34))}${(x.itens||[]).length>1?' +'+((x.itens||[]).length-1):''}</div><div><b>${R(fnVal(x))}</b> <span class="sm">à vista</span></div>
+    ${vence?`<span class="fntg am">vence ${x.valid_until===hoje?'hoje':'amanhã'}</span>`:''}${e==='perdida'&&fnMot(x)?`<span class="fntg rd">${esc(fnMot(x))}</span>`:''}
+    ${x.notas?`<div class="sm" style="font-style:italic">“${esc(x.notas)}”</div>`:''}
+    <div class="sm">${esc(x.seller_name||'—')} · ${dias?'há '+dias+' dia'+(dias>1?'s':''):'hoje'}</div>
+    ${ab?`<div class="fnac">${x.phone?`<button type="button" class="btn s" onclick="fnLembrar('${x.id}')">Lembrar cliente</button>`:''}<button type="button" class="btn g s" onclick="fnNota('${x.id}')">Anotação</button>
+     <select aria-label="Mover para" onchange="if(this.value)fnMover('${x.id}',this.value);this.value=''"><option value="">Mover…</option>${e!=='enviada'?'<option value="enviada">Enviada</option>':''}${e!=='negociando'?'<option value="negociando">Negociando</option>':''}<option value="perdida">Perdida</option></select></div>`:''}</div>`};
+  const cols=FN_ET.map(([k,l,c])=>{const A=cnt(L,k);return`<div class="fncol" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');fnMover(event.dataTransfer.getData('text'),'${k}')">
+    <h4 style="border-color:${c}">${l}<span>${A.length} · ${R(sum(A))}</span></h4>${A.slice(0,60).map(card).join('')||'<p class="sm">—</p>'}${A.length>60?`<p class="sm">+${A.length-60} mais</p>`:''}</div>`}).join('');
+  const rk=vend.map(v=>{const A=L.filter(x=>(x.seller_name||'—')===v),V=cnt(A,'vendida');return{v,n:A.length,vd:V.length,val:sum(V)}}).filter(r=>r.n).sort((a,b)=>b.val-a.val||b.vd-a.vd);
+  const mot={};pd.forEach(x=>{const m=fnMot(x)||'Sem motivo informado';mot[m]=(mot[m]||0)+1});const motL=Object.entries(mot).sort((a,b)=>b[1]-a[1]);
+  $('#app').innerHTML=`<div class="box" style="max-width:none"><div class="bar" style="align-items:center;flex-wrap:wrap"><h2 style="margin:0 auto 0 0">Funil de vendas</h2>
+   ${[['mes','Este mês'],['7d','Últimos 7 dias'],['mp','Mês passado'],['90d','Últimos 90 dias']].map(([k,l])=>`<button type="button" class="btn ${FN.per===k?'':'g'} s" onclick="FN.per='${k}';FN.L=null;vFunil()">${l}</button>`).join('')}
+   <select style="max-width:200px" onchange="FN.vend=this.value;vFunil()"><option value="">Todos os vendedores</option>${vend.map(v=>`<option ${FN.vend===v?'selected':''}>${esc(v)}</option>`).join('')}</select>
+   <button type="button" class="btn g s" onclick="FN.L=null;vFunil()">⟳ Atualizar</button></div>
+  ${FN.err?`<p class="bad" style="margin:10px 0">${esc(FN.err)}</p>`:''}
+  <div class="fnk"><div><span>Propostas</span><b>${L.length}</b><span>${R(sum(L))}</span></div><div><span>Vendidas</span><b style="color:var(--ok)">${vd.length}</b><span>${R(sum(vd))}</span></div>
+   <div><span>Conversão</span><b>${L.length?pct(conv):'—'}</b><span>${pconv==null?'período anterior sem propostas':'período anterior '+pct(pconv)}</span></div><div><span>Tempo até fechar</span><b>${tmed==null?'—':n1(tmed)+' dia'+(tmed>=2?'s':'')}</b><span>média das vendidas</span></div></div>
+  <div class="fnsv">${svg}<div class="sm" style="text-align:center">Perdidas: <b>${pd.length}</b> · ${R(sum(pd))} (canceladas ou vencidas)</div></div>
+  <h3 style="margin:16px 0 6px">Acompanhamento <span class="sm" style="font-weight:400">arraste o cartão ou use "Mover…". Vendida acontece sozinha quando a proposta vira venda no PDV.</span></h3>
+  <div class="fncols">${cols}</div>
+  <div class="fnbt"><div><h3 style="margin:16px 0 6px">Por vendedor</h3>${rk.length?`<table><tr><th>Vendedor</th><th>Propostas</th><th>Vendidas</th><th>Conversão</th><th style="text-align:right">Valor vendido</th></tr>${rk.map(r=>`<tr><td>${esc(r.v)}</td><td>${r.n}</td><td>${r.vd}</td><td>${pct(r.vd/r.n)}</td><td style="text-align:right">${R(r.val)}</td></tr>`).join('')}</table>`:'<p class="sm">Sem propostas no período.</p>'}</div>
+   <div><h3 style="margin:16px 0 6px">Por que não compraram</h3>${motL.length?`<table>${motL.map(([m,q])=>`<tr><td>${esc(m)}</td><td style="text-align:right"><b>${q}</b></td><td style="width:45%"><div class="fnbar"><i style="width:${Math.round(q/pd.length*100)}%"></i></div></td></tr>`).join('')}</table>`:'<p class="sm">Nenhuma proposta perdida no período.</p>'}</div></div></div>`}
+function fnAll(){return[...(FN.L||[]),...(FN.prev||[])]}
+async function fnMover(id,et){const x=fnAll().find(p=>p.id===id);if(!x)return;const e=fnEt(x);if(et===e)return;
+  if(et==='vendida')return alert('A proposta vira "Vendida" sozinha quando é aberta no carrinho do PDV e a venda é finalizada.');
+  if(e==='vendida')return alert('Esta proposta já virou venda.');
+  if(et==='perdida')return fnMotivo(id);
+  await fnEtapa(id,et)}
+async function fnEtapa(id,et,nota,mot){const{error}=await sb.rpc('pdv_proposta_etapa',{p_id:id,p_etapa:et,p_nota:nota==null?null:nota,p_motivo:mot||null});
+  if(error)return alert(/function|does not exist/i.test(error.message)?'Falta rodar a atualização do banco (supabase-v65.sql).':error.message);
+  const x=fnAll().find(p=>p.id===id);if(x){x.etapa=et;if(nota!=null)x.notas=nota;if(et==='perdida'){x.status='cancelada';x.motivo=mot}else if(x.status!=='vendida')x.status='aberta'}
+  closeM();vFunil()}
+function fnMotivo(id){const x=fnAll().find(p=>p.id===id)||{};
+  modal(`<h2>Proposta nº ${x.numero} perdida</h2><p class="sm">Por que o cliente não comprou?</p><div class="bar" style="flex-wrap:wrap">${FN_MOT.map(m=>`<button type="button" class="btn g" onclick="fnEtapa('${id}','perdida',null,${JSON.stringify(m).replace(/"/g,'&quot;')})">${m}</button>`).join('')}</div>`)}
+function fnNota(id){const x=fnAll().find(p=>p.id===id)||{};
+  modal(`<h2>Anotação · proposta nº ${x.numero}</h2><p class="sm">${esc(x.customer_name||'')}</p><textarea id="fn_nt" rows="3" maxlength="500" placeholder="Ex.: pediu 6x no carnê; vai ver com o marido">${esc(x.notas||'')}</textarea>
+  <div class="bar" style="margin-top:8px"><button class="btn" onclick="fnSalvaNota('${id}')">Salvar</button><button class="btn g" onclick="closeM()">Cancelar</button></div>`)}
+async function fnSalvaNota(id){const t=$('#fn_nt').value.trim(),{error}=await sb.rpc('pdv_proposta_nota',{p_id:id,p_nota:t});
+  if(error)return alert(/function|does not exist/i.test(error.message)?'Falta rodar a atualização do banco (supabase-v65.sql).':error.message);
+  const x=fnAll().find(p=>p.id===id);if(x)x.notas=t;closeM();vFunil()}
+function fnLembrar(id){const x=fnAll().find(p=>p.id===id);if(!x)return;const nm=String(x.customer_name||'').split(' ')[0],mp=(x.itens||[])[0]||{},co=CO();
+  const t=`Olá${nm?', '+nm:''}! Aqui é da ${co.trade_name||'MultMix'}.\nPassando para lembrar da sua proposta nº ${x.numero}${mp.name?' ('+mp.name+')':''}${x.valid_until?', válida até '+fmtD(x.valid_until):''}.\nPosso separar para você?`;
+  window.open('https://wa.me/'+waTel(x.phone)+'?text='+encodeURIComponent(t),'_blank','noopener')}
+
 function vRel(){
   if(!REL.from){const n=ld(now());REL.from=n.slice(0,8)+'01';REL.to=n}
   const k=REL.k,needP=['vendas','caixa','extrato','atraso','com','abc','dre','lucro','compras'].includes(k)||(k==='pagar'&&REL.pg==='pagas');
