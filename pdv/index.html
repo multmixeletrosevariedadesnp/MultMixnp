@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.60'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
+<script>try{var _t=localStorage.mm_tema_ui;if(_t==='dark'||_t==='light'||_t==='graphite')document.documentElement.setAttribute('data-theme',_t);var _a=localStorage.mm_acc;if(_a)document.documentElement.setAttribute('data-acc',_a)}catch(e){}</script><script>window.APP_VERSION='1.33.62'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix PDV"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix PDV"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · PDV</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 .pmsg{min-height:1.3em;margin:6px 0}.pmsg.ok{color:#0a7a3d}.pmsg.bad{color:#b42318;font-weight:600}.pkeys{margin:-4px 0 10px}.lk{background:none;border:0;padding:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline}
@@ -305,6 +305,7 @@ a.lnk,.lk,footer a,footer button{display:inline-block;padding:10px 6px;min-heigh
 .prrow2{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.prrow2:first-child{border-top:0}.prrow2.off .prvals{opacity:.45}
 .prcor{display:flex;align-items:center;gap:6px;padding:5px 0}.prcor>span{width:64px;font-size:13px}.prdot{width:30px;height:30px;min-height:30px!important;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer}.prdot.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--pri)}
 .prck{display:flex;gap:6px;align-items:center;margin:0;font-weight:800}.prvals{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.prst{grid-column:2}
+.lpromo{background:#dcfce7;color:#14532d;border:1px solid #86efac;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
@@ -1814,7 +1815,7 @@ const maxInst=()=>Math.max(1,Math.min(24,...cart.map(i=>(P.find(p=>p.id===i.id)|
 function vPdv(){
   pcartOff();selCli=null;CRED=null;const carne=!!(ME&&ME.can_carne);
   $('#app').innerHTML=`<div class="pdv">
-  <section class="pdvl box" aria-label="Produtos"><h2>Nova venda</h2>
+  <section class="pdvl box" aria-label="Produtos"><h2>Nova venda</h2>${(()=>{const nm={};P.forEach(p=>{const c=String(p.category||'').trim();if(c)nm[c.toLowerCase()]=c});const t=lojaPromoTxt(nm);return t.length?`<div class="lpromo">🏷️ ${t.map(esc).join(' · ')}</div>`:''})()}
    <p class="sm pkeys">Atalhos: <b>F2</b> buscar · <b>F4</b> finalizar · <b>F6</b> quantidade · <b>F8</b> limpar carrinho · <b>3*código</b> para 3 unidades</p>
    ${PT?`<div id="ptchip" class="sm" style="margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${ptChip()}</div>`:''}<div class="psr"><div class="pq"><label for="p_q">Buscar produto (nome, categoria ou código de barras)</label><input id="p_q" type="search" autocomplete="off" placeholder="Digite para buscar…" oninput="pdvSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}"></div>
     <div class="pqq"><label for="s_q">Qtd</label><input id="s_q" type="number" min="1" value="1"></div>
@@ -2111,6 +2112,14 @@ function holdResume(id){
 }
 function holdDel(id){if(!confirm('Descartar esta venda em espera?'))return;LS.set(holdKey(),holdGet().filter(v=>v.id!==id));holdList();cartView()}
 
+
+/* Promoção de cartão/carnê da loja (configurada no Sistema · Empresa · Preços) — só mostra o selo */
+function lojaPromoTxt(nomes){const c=(CO&&CO.price_cfg)||{},o=[],d=new Date(),hj=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const dm=x=>x?String(x).slice(8,10)+'/'+String(x).slice(5,7):'',t=(m,p,n)=>m==='z'?n+' sem acréscimo':n+' só +'+String(+p).replace('.',',')+'%',
+    mods=x=>[x.cm&&x.cm!=='n'?t(x.cm,x.cp,'cartão'):'',x.km&&x.km!=='n'?t(x.km,x.kp,'carnê'):''].filter(Boolean).join(' e ');
+  const pr=c.promo||{};if(pr.on&&pr.selo!==false&&mods(pr)&&(!pr.ini||hj>=pr.ini)&&(!pr.fim||hj<=pr.fim)){const s=mods(pr);o.push(s[0].toUpperCase()+s.slice(1)+(pr.cats&&pr.cats.length?' em produtos selecionados':'')+(pr.fim?' até '+dm(pr.fim):''))}
+  if(pr.selo!==false)Object.entries(c.cats||{}).forEach(([k,r])=>{if(r&&mods(r)&&(!r.fim||hj<=r.fim)){const nm=(nomes&&nomes[k])||k;o.push(nm+': '+mods(r)+(r.fim?' até '+dm(r.fim):''))}});
+  return o.slice(0,3)}
 /* ===== Proposta de venda: fotos, preços e as condições que o cliente pediu (ex.: 3x de 150), em imagem, PDF, impressão ou texto ===== */
 let PR=null,PROP_FROM=null;
 const PROP_T={avista:'À vista',cartao:'Cartão',carne:'Carnê'};
@@ -2411,10 +2420,10 @@ async function propList(){
   modal('<h2>Propostas enviadas</h2><p class="sm">Carregando…</p>');
   const{data,error}=await sb.rpc('pdv_propostas',{p_dias:60});
   if(error)return modal(`<h2>Propostas enviadas</h2><p class="bad">${/function|does not exist/i.test(error.message)?'Falta rodar a atualização do banco (supabase-v63.sql).':esc(error.message)}</p>`);
-  const L=data||[],st={aberta:['aberta','#1e3a8a','#bfdbfe'],vendida:['vendida','#14532d','#bbf7d0'],cancelada:['cancelada','#475569','#e2e8f0']};window.__PL=L;
+  const L=data||[],st={negociando:['negociando','#0f766e','#ccfbf1'],aberta:['aberta','#1e3a8a','#bfdbfe'],vendida:['vendida','#14532d','#bbf7d0'],cancelada:['cancelada','#475569','#e2e8f0']};window.__PL=L;
   modal(`<h2>Propostas enviadas</h2><p class="sm">Últimos 60 dias${ME.role==='admin'?' (todos os vendedores)':''}. <b>Abrir no carrinho</b> traz os produtos de volta com o preço de hoje.</p>
-  ${L.length?L.map((x,k)=>{const s0=st[x.status]||st.aberta,venc=x.valid_until&&x.valid_until<new Date().toISOString().slice(0,10)&&x.status==='aberta';return`<div class="citem" style="grid-template-columns:minmax(0,1fr) auto"><div class="cn"><b>Nº ${x.numero} · ${esc(x.customer_name||'sem nome')}</b><span class="sm">${new Date(x.created_at).toLocaleDateString('pt-BR')} · ${(x.itens||[]).map(i=>esc(i.name)).join(', ').slice(0,90)}</span><span class="sm">${(x.conds||[]).map(c=>PROP_T[c.tipo]+' '+propLinha(c)).join(' · ')}${ME.role==='admin'&&x.seller_name?' · '+esc(x.seller_name):''}</span></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center"><span class="tag" style="background:${s0[1]};color:${s0[2]};border-color:transparent;padding:2px 8px;border-radius:99px;font-size:12px">${venc?'vencida':s0[0]}</span>${x.status==='aberta'?`<button class="btn s" onclick="propLoad(${k})">Abrir no carrinho</button><button class="btn g s" onclick="propCanc(${k})">Cancelar</button>`:''}</div></div>`}).join(''):'<p class="sm">Nenhuma proposta ainda.</p>'}`)}
+  ${L.length?L.map((x,k)=>{const s0=(x.status==='aberta'&&x.etapa==='negociando'?st.negociando:st[x.status])||st.aberta,venc=x.valid_until&&x.valid_until<new Date().toISOString().slice(0,10)&&x.status==='aberta';return`<div class="citem" style="grid-template-columns:minmax(0,1fr) auto"><div class="cn"><b>Nº ${x.numero} · ${esc(x.customer_name||'sem nome')}</b><span class="sm">${new Date(x.created_at).toLocaleDateString('pt-BR')} · ${(x.itens||[]).map(i=>esc(i.name)).join(', ').slice(0,90)}</span><span class="sm">${(x.conds||[]).map(c=>PROP_T[c.tipo]+' '+propLinha(c)).join(' · ')}${ME.role==='admin'&&x.seller_name?' · '+esc(x.seller_name):''}</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center"><span class="tag" style="background:${s0[1]};color:${s0[2]};border-color:transparent;padding:2px 8px;border-radius:99px;font-size:12px">${venc?'vencida':s0[0]}</span>${x.status==='aberta'&&!venc?`${x.etapa==='negociando'?'':`<button class="btn g s" onclick="propEt(${k},'negociando')" title="Cliente respondeu / está negociando">Negociando</button>`}<button class="btn g s" onclick="propNota(${k})">Anotação</button><button class="btn s" onclick="propLoad(${k})">Abrir no carrinho</button><button class="btn g s" onclick="propCanc(${k})">Perdida</button>`:''}</div>${x.notas?`<div class="sm" style="grid-column:1/-1;font-style:italic">“${esc(x.notas)}”</div>`:''}${x.status==='cancelada'&&x.motivo?`<div class="sm bad" style="grid-column:1/-1">${esc(x.motivo)}</div>`:''}</div>`}).join(''):'<p class="sm">Nenhuma proposta ainda.</p>'}`)}
 function propLoad(k){const x=(window.__PL||[])[k];if(!x)return;
   if(cart.length&&!confirm('O carrinho atual vai para "Em espera". Continuar?'))return;if(cart.length)holdSave(true);
   const falt=[];cart=[];(x.itens||[]).forEach(i=>{if(P.find(p=>p.id===i.id))cart.push({id:i.id,qty:+i.qty||1});else falt.push(i.name)});
@@ -2422,8 +2431,17 @@ function propLoad(k){const x=(window.__PL||[])[k];if(!x)return;
   if($('#c_n'))$('#c_n').value=x.customer_name||'';if($('#c_p'))$('#c_p').value=x.phone||'';selCli=x.customer_id||null;
   if(c0&&$('#s_t')){$('#s_t').value=c0.tipo==='carne'?'crediario':c0.tipo;if(c0.tipo==='carne'){if($('#s_n'))$('#s_n').value=c0.n;if($('#s_e'))$('#s_e').value=c0.entrada||0}}
   closeM();cartView();pdvMsg('Proposta nº '+x.numero+' no carrinho. Confira a forma de pagamento e finalize.'+(falt.length?' Sem cadastro/estoque: '+falt.join(', '):''),true)}
-async function propCanc(k){const x=(window.__PL||[])[k];if(!x||!confirm('Cancelar a proposta nº '+x.numero+'?'))return;
-  const{error}=await sb.rpc('pdv_proposta_status',{p_id:x.id,p_status:'cancelada'});if(error)return alert(error.message);propList()}
+const PROP_MOT=['Achou mais barato','Desistiu da compra','Sem estoque','Crédito não aprovado','Não respondeu','Outro'];
+function propCanc(k){const x=(window.__PL||[])[k];if(!x)return;
+  modal(`<h2>Proposta nº ${x.numero} perdida</h2><p class="sm">Por que o cliente não comprou?</p><div class="bar" style="flex-wrap:wrap">${PROP_MOT.map((m,i)=>`<button type="button" class="btn g" onclick="propEt(${k},'perdida',${i})">${m}</button>`).join('')}</div><div class="bar" style="margin-top:10px"><button class="btn g" onclick="propList()">Voltar</button></div>`)}
+async function propEt(k,et,mi){const x=(window.__PL||[])[k];if(!x)return;let r=await sb.rpc('pdv_proposta_etapa',{p_id:x.id,p_etapa:et,p_nota:null,p_motivo:mi!=null?PROP_MOT[mi]:null});
+  if(r.error&&/function|does not exist/i.test(r.error.message)){if(et!=='perdida')return alert('Falta rodar a atualização do banco (supabase-v65.sql).');r=await sb.rpc('pdv_proposta_status',{p_id:x.id,p_status:'cancelada'})}
+  if(r.error)return alert(r.error.message);propList()}
+function propNota(k){const x=(window.__PL||[])[k];if(!x)return;
+  modal(`<h2>Anotação · proposta nº ${x.numero}</h2><p class="sm">${esc(x.customer_name||'')}</p><textarea id="pn_t" rows="3" maxlength="500" placeholder="Ex.: pediu 6x no carnê; vai ver com o marido">${esc(x.notas||'')}</textarea>
+  <div class="bar" style="margin-top:8px"><button class="btn" onclick="propNotaOk(${k})">Salvar</button><button class="btn g" onclick="propList()">Voltar</button></div>`)}
+async function propNotaOk(k){const x=(window.__PL||[])[k],t=$('#pn_t').value.trim(),{error}=await sb.rpc('pdv_proposta_nota',{p_id:x.id,p_nota:t});
+  if(error)return alert(/function|does not exist/i.test(error.message)?'Falta rodar a atualização do banco (supabase-v65.sql).':error.message);propList()}
 
 /* ----- autorização do administrador (e-mail e senha dele, numa sessão à parte; nada fica gravado) ----- */
 function askAdmin(valor,kind){
