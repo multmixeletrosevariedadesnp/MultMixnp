@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>window.APP_VERSION='1.12.6'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Catálogo"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Catálogo"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Catálogo</title>
+<script>window.APP_VERSION='1.12.7'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Catálogo"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Catálogo"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Catálogo</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--wa:#128c4a}
@@ -149,6 +149,7 @@ body.instbar-on.hasbag #top{bottom:calc(162px + env(safe-area-inset-bottom,0px))
   #modal .box{margin-bottom:84px}
 }
 .appv{text-align:center;padding:0 0 22px}.appv button{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+.lpromo{background:#dcfce7;color:#14532d;border:1px solid #86efac;border-radius:14px;padding:10px 14px;margin:8px 0 12px;font-weight:800;font-size:15px;text-align:center}
 </style>
 </head>
 <body>
@@ -163,6 +164,7 @@ body.instbar-on.hasbag #top{bottom:calc(162px + env(safe-area-inset-bottom,0px))
     </div></div>
   <div class="cats"><button class="arr l" aria-label="Rolar categorias para a esquerda" onclick="chipScroll(-1)">‹</button><div class="chips" id="chips" role="group" aria-label="Categorias"></div><button class="arr r" aria-label="Rolar categorias para a direita" onclick="chipScroll(1)">›</button></div>
   <div class="rs" id="rs" aria-live="polite"></div></div>
+  <div id="lpromo"></div>
   <div class="grid" id="grid"></div>
 </main>
 <button class="btn" id="fab" onclick="bagView()"></button>
@@ -182,6 +184,15 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let P=[],cat='Todos',q='',pay='avista',nin=0;
+/* Promoção de cartão/carnê da loja (configurada no Sistema · Empresa · Preços) — só mostra o selo */
+function lojaPromoTxt(nomes){const c=(CO&&CO.price_cfg)||{},o=[],d=new Date(),hj=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const dm=x=>x?String(x).slice(8,10)+'/'+String(x).slice(5,7):'',t=(m,p,n)=>m==='z'?n+' sem acréscimo':n+' só +'+String(+p).replace('.',',')+'%',
+    mods=x=>[x.cm&&x.cm!=='n'?t(x.cm,x.cp,'cartão'):'',x.km&&x.km!=='n'?t(x.km,x.kp,'carnê'):''].filter(Boolean).join(' e ');
+  const pr=c.promo||{};if(pr.on&&pr.selo!==false&&mods(pr)&&(!pr.ini||hj>=pr.ini)&&(!pr.fim||hj<=pr.fim)){const s=mods(pr);o.push(s[0].toUpperCase()+s.slice(1)+(pr.cats&&pr.cats.length?' em produtos selecionados':'')+(pr.fim?' até '+dm(pr.fim):''))}
+  if(pr.selo!==false)Object.entries(c.cats||{}).forEach(([k,r])=>{if(r&&mods(r)&&(!r.fim||hj<=r.fim)){const nm=(nomes&&nomes[k])||k;o.push(nm+': '+mods(r)+(r.fim?' até '+dm(r.fim):''))}});
+  return o.slice(0,3)}
+function lpromoShow(){const e=document.getElementById('lpromo');if(!e)return;const nm={};(P||[]).forEach(p=>{const c=String(p.category||'').trim();if(c)nm[c.toLowerCase()]=c});const t=lojaPromoTxt(nm);const h=t.length?`<div class="lpromo">🏷️ ${t.map(x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))).join(' · ')}</div>`:'';if(e.innerHTML!==h)e.innerHTML=h}
+setInterval(()=>{try{lpromoShow()}catch(e){}},2000);
 let cust=(()=>{try{return JSON.parse(localStorage.mmcli||'{}')}catch(e){return{}}})();
 const setC=(k,v)=>{cust[k]=v;localStorage.mmcli=JSON.stringify(cust)};
 let bag=[];try{bag=JSON.parse(localStorage.mmbag||'[]')}catch(e){}
