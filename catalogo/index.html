@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>window.APP_VERSION='1.12.7'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Catálogo"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Catálogo"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Catálogo</title>
+<script>window.APP_VERSION='1.12.9'</script><link rel="icon" href="favicon.png"><meta name="application-name" content="MultMix Catálogo"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00468f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MultMix Catálogo"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>MultMix · Catálogo</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f1f3f7;--card:#fff;--ink:#101828;--mut:#667085;--line:#e4e7ec;--pri:#1f4fff;--tag:#ffc93c;--wa:#128c4a}
@@ -202,7 +202,7 @@ const prod=id=>P.find(p=>p.id===id);
 const TEMAS={
  padrao:{n:'Padrão (azul MultMix)'},
  blackfriday:{n:'Black Friday',e:'🖤',faixa:'BLACK FRIDAY',v:{bg:'#0a0a0d',card:'#16161b',ink:'#f4f4f6',mut:'#a3a3ad',line:'#2a2a32',pri:'#ffc400',tag:'#ffc400',brand:'#1b1b22',b2:'#000',on:'#111',dark:1}},
- natal:{n:'Natal',e:'🎄',faixa:'FELIZ NATAL',v:{pri:'#b3122a',tag:'#ffd166',brand:'#8f0e22',b2:'#0f5132',on:'#fff'}},
+ natal:{n:'Natal',e:'🎄',faixa:'FELIZ NATAL',v:{pri:'#b3122a',tag:'#ffd166',brand:'#c8102e',b2:'#6e0b17',on:'#fff'}},
  anonovo:{n:'Ano Novo',e:'🎆',faixa:'FELIZ ANO NOVO',v:{pri:'#1f3a8a',tag:'#ffd54f',brand:'#12234f',b2:'#050b22',on:'#fff'}},
  maes:{n:'Dia das Mães',e:'🌸',faixa:'DIA DAS MÃES',v:{pri:'#b0125a',tag:'#ffd1e3',brand:'#c2185b',b2:'#7a0c3e',on:'#fff'}},
  pais:{n:'Dia dos Pais',e:'👔',faixa:'DIA DOS PAIS',v:{pri:'#0b4f8a',tag:'#ffc21a',brand:'#0b4f8a',b2:'#062c50',on:'#fff'}},
@@ -232,8 +232,35 @@ function temaDef(k,g){
   if(g.dark)return{n:'Personalizado',v:{bg:'#0a0a0d',card:'#16161b',ink:'#f4f4f6',mut:'#a3a3ad',line:'#2a2a32',pri:tag,tag,brand:_mix(pri,.45),b2:'#000',on:_lum(tag)>.4?'#111':'#fff',dark:1}};
   return{n:'Personalizado',v:{pri,tag,brand:pri,b2:_mix(pri,.5),on:_lum(pri)>.4?'#111':'#fff'}};
 }
+/* Enfeites de época (pisca-pisca, luz no quadro, neve) — só enquanto o tema vale */
+function enfeites(c){const g=(c&&c.theme_cfg)||{},k=temaKey(c),def={natal:{pisca:true,luz:true,neve:false,cores:'multi'},anonovo:{pisca:true,luz:true,neve:false,cores:'dour'}}[k],e=k==='padrao'?null:(g.enf||def||null);
+  const sig=JSON.stringify([k,e]);if(window.__enf===sig)return;window.__enf=sig;
+  document.querySelectorAll('.mmenf').forEach(x=>x.remove());const hero=document.querySelector('.hero');if(hero)hero.classList.remove('enfluz');
+  if(!e)return;
+  if(!document.getElementById('enfcss')){const st=document.createElement('style');st.id='enfcss';st.textContent=`@keyframes enfpk{0%,100%{opacity:1;filter:brightness(1.25)}50%{opacity:.3;filter:brightness(.6)}}@keyframes enfnv{to{transform:translateY(110vh)}}
+.enffio{position:relative;height:28px;pointer-events:none;overflow:hidden}.enffio svg{position:absolute;left:0;top:0;width:100%;height:28px}
+.enflp{position:absolute;top:10px;width:10px;height:15px;border-radius:50% 50% 45% 45%;animation:enfpk 1.4s ease-in-out infinite}.enflp::before{content:'';position:absolute;left:3px;top:-5px;width:4px;height:6px;background:#2f3a2f;border-radius:2px}
+.hero.enfluz{box-shadow:0 0 0 3px #ffd166,0 0 18px 2px rgba(255,209,102,.6)}
+.enfnv{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}.enfnv span{position:absolute;top:-20px;color:#a9c8ee;opacity:.9;text-shadow:0 0 3px #fff;animation:enfnv linear infinite}
+@media (prefers-reduced-motion:reduce){.enflp,.enfnv span{animation:none}.enfnv{display:none}}`;document.head.appendChild(st)}
+  const PAL={multi:['#ff3b30','#ffd60a','#34c759','#0a84ff','#ff9f0a','#bf5af2'],dour:['#ffd166','#ffe7a3','#f4b400'],vb:['#ff3b30','#ffffff']}[e.cores]||['#ff3b30','#ffd60a','#34c759','#0a84ff'];
+  if(e.pisca){const f=document.createElement('div');f.className='mmenf enffio';f.setAttribute('aria-hidden','true');
+    const ref=document.getElementById('mmfaixa')||document.querySelector('header');ref.parentNode.insertBefore(f,ref.nextSibling);
+    const draw=()=>{const W=f.clientWidth||innerWidth,n=Math.max(8,Math.round(W/40));let d='M0 6';for(let i=0;i<n;i++)d+=` Q ${(i+.5)*1000/n} 18 ${(i+1)*1000/n} 6`;
+      f.innerHTML=`<svg viewBox="0 0 1000 28" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#2f3a2f" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`+Array.from({length:n},(_,i)=>{const c=PAL[i%PAL.length];return`<span class="enflp" style="left:${((i+.5)*100/n).toFixed(2)}%;margin-left:-5px;background:${c};box-shadow:0 0 10px 3px ${c};animation-delay:${(i%3)*.45}s"></span>`}).join('')};
+    draw();clearTimeout(window.__enfT);addEventListener('resize',()=>{clearTimeout(window.__enfT);window.__enfT=setTimeout(()=>{if(f.isConnected)draw()},200)})}
+  if(e.luz&&hero)hero.classList.add('enfluz');
+  if(e.neve){const n=document.createElement('div');n.className='mmenf enfnv';n.setAttribute('aria-hidden','true');
+    n.innerHTML=Array.from({length:28},()=>`<span style="left:${(Math.random()*100).toFixed(1)}%;font-size:${(9+Math.random()*9).toFixed(0)}px;animation-duration:${(7+Math.random()*8).toFixed(1)}s;animation-delay:${(-Math.random()*12).toFixed(1)}s">❄</span>`).join('');document.body.appendChild(n)}}
+function logoTema(c){ // logo de época (ex.: com gorro de Natal) só enquanto o tema vale
+  const g=(c&&c.theme_cfg)||{},k=temaKey(c),lg=k!=='padrao'&&/^https:\/\//.test(g.logo||'')?g.logo:null;
+  const h=document.querySelector('header .lg'),hl=document.getElementById('hlogo');
+  if(h){const v=lg||'logo-icon.png';if(h.getAttribute('src')!==v)h.setAttribute('src',v)}
+  if(hl){const v=lg||(c&&c.logo_url)||'logo.jpg';if(hl.getAttribute('src')!==v)hl.setAttribute('src',v)}}
 function applyTema(c){
   const g=(c&&c.theme_cfg)||{},k=temaKey(c),sig=k+'|'+JSON.stringify(g);
+  try{logoTema(c)}catch(e){}
+  try{enfeites(c)}catch(e){}
   if(window.__tema===sig)return;window.__tema=sig;
   let st=document.getElementById('mmtema');if(!st){st=document.createElement('style');st.id='mmtema';document.head.appendChild(st)}
   const T=temaDef(k,g);
@@ -279,7 +306,7 @@ const zapSet=()=>{$('#zap').href='https://wa.me/'+wa();$('#wafab').href='https:/
 zapSet();
 function brand(){
   zapSet();
-  if(CO.logo_url)$('#hlogo').src=CO.logo_url;
+  if(CO.logo_url)$('#hlogo').src=CO.logo_url;try{logoTema(CO)}catch(e){}
   const nm=CO.trade_name||CO.legal_name;if(nm)document.title=nm+' · Catálogo';
   const ad=[CO.street&&`${CO.street}${CO.number?', '+CO.number:''}${CO.district?' - '+CO.district:''}`,CO.city&&`${CO.city}${CO.uf?'/'+CO.uf:''}`].filter(Boolean).join(' · ');
   const ln=[nm,CO.cnpj&&'CNPJ '+CO.cnpj,ad,CO.phone,CO.hours,CO.instagram&&'@'+CO.instagram.replace('@','')].filter(Boolean).map(esc).join(' · ');
